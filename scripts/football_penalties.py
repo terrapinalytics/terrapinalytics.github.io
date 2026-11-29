@@ -50,15 +50,26 @@ REVIEWED_CALLS = {
     # False start directly precedes a punt in the official sequence.
     # https://msuspartans.com/documents/download/2023/11/4/Michigan_vs._Nebraska_Game_Book_-_Nov_4.pdf
     "401520369102925609": {"unit": "S"},
+    # Indiana is in punt formation at its 18. The broadcast clock shows 3:43.
+    # https://www.youtube.com/watch?v=XRfawOFpTqs&t=2020s
+    # The game book identifies Anthony Brown (#24). ESPN names his teammate Markevious Brown.
+    # https://storage.googleapis.com/purduesports-com-prod/2025/05/16/hnfDSIyzUg4EfDN94By731rPaZFagYeagwqt8T6Y.pdf
+    "401520438103954106": {"unit": "S", "player": "Anthony Brown"},
     # Maryland punted on the same down after the quarter break.
     # https://scarletknights.com/documents/download/2023/11/25/RU12.PDF
     "401520439103999601": {"unit": "S"},
+    # The replay of Busic’s flag shows Indiana in shotgun with an offset back.
+    # https://www.youtube.com/watch?v=2PnWyrNGNRE&t=1040s
+    "401628476102944001": {"unit": "D"},
     # Illinois' next snap after the fourth-and-goal false start was a field goal.
     # https://plus.philsteele.com/Pdf/BOXSCORES/2024/Week_05/illinois_penn%20st.pdf
     "401628495102986404": {"unit": "S"},
     # ESPN lists Wyatt's recovery as a rush. The game book records a blocked punt.
     # https://static.iuhoosiers.com/custompages/stats/fb/2024/24-FB-Game05.pdf
     "401628496104989202": {"unit": "S"},
+    # The fourth-and-one formation is Northwestern’s scrimmage offense.
+    # https://www.youtube.com/watch?v=VeQt5daoa1U&t=760s
+    "401628503102887301": {"unit": "D"},
     # Game book places the false start directly before Penn State's fourth-down punt.
     # https://uwbadgers.com/sports/football/stats/2024/penn-state/boxscore/15304
     "401628531103924703": {"unit": "S"},
@@ -73,6 +84,9 @@ REVIEWED_CALLS = {
     # https://ohiostatebuckeyes.com/documents/download/2025/9/27/Ohio_State_vs._Washington_Final_Stats_9-27-25.PDF
     "401752852101919905": {"kind": "Sideline Interference", "yards": 11},
     "401752852101938606": {"kind": "Unsportsmanlike Conduct", "yards": 8},
+    # UCLA has its offense in shotgun on fourth-and-one.
+    # https://www.youtube.com/watch?v=0GqxeKSxcM0&t=2170s
+    "401752855104908601": {"unit": "D"},
     # Oregon holding on a rush. The three-yard loss was on an interception return,
     # followed by a distinct unsportsmanlike flag charged to Oregon's defense.
     # https://goducks.com/documents/download/2025/10/19/7_-__8_Oregon_56__Rutgers_10.PDF
@@ -225,7 +239,7 @@ def summarize(records):
         kind = review.get("kind") or penalty_type(play["penalty_detail"], clause)
         if review.get("discard") and kind == review["expected_kind"]:
             continue
-        name = named_player(clause)
+        name = review.get("player") or named_player(clause)
         unit = review.get("unit") or penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
         key = (team, kind, name, declined, unit)
         counts[key] += 1
