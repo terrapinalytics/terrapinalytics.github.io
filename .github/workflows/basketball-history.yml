@@ -1,0 +1,53 @@
+name: Backfill basketball officiating history
+on:
+  push:
+    paths: ['scripts/backfill-basketball.py', '.github/workflows/basketball-history.yml']
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  season:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        year: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas==2.3.3
+      - run: python scripts/backfill-basketball.py ${{ matrix.year }} packed
+      - uses: actions/upload-artifact@v4
+        with: {name: 'basketball-${{ matrix.year }}', path: packed}
+  publish:
+    needs: season
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'basketball-*', path: packed, merge-multiple: true}
+      - run: |
+          cp packed/*.gz assets/fouls/
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('assets/fouls/meta.json')
+          meta=json.loads(p.read_text())
+          years={r['year']:r for r in meta['seasons']}
+          for f in Path('packed').glob('*.json'):
+              row=json.loads(f.read_text())
+              years[row['year']]=row
+          meta['seasons']=[years[y] for y in sorted(years)]
+          p.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
+          PY
+          git add assets/fouls
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Publish audited 2009–10 through 2017–18 basketball officiating seasons'
+            git pull --rebase origin main
+            git push origin HEAD:main
+            gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=dashboard-data-updated
+          fi
+        env: {GH_TOKEN: '${{ github.token }}'}
