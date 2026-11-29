@@ -15,7 +15,7 @@ els.source.value='EADA';els.metric.value='fbrev';els.year.value='2024';els.windo
 // Real current player data and positional joins, search-independent cohort.
 f=fs.readFileSync('assets/fouls/dashboard.js','utf8').split("document.querySelectorAll('[data-view]').forEach(b=>b.onclick")[0];c=ctx();vm.createContext(c);vm.runInContext(f,c);
 const games=JSON.parse(zlib.gunzipSync(fs.readFileSync('assets/fouls/games-2027.json.gz'))),players=JSON.parse(zlib.gunzipSync(fs.readFileSync('assets/fouls/players-2027.json.gz'))),positions=JSON.parse(fs.readFileSync('assets/fouls/player-positions-2027.json')).positions;
-vm.runInContext('games='+JSON.stringify(games)+';players='+JSON.stringify(players)+';playerPositions='+JSON.stringify(positions)+';state.view="players";state.minimum=3;rows=aggregate(getRecords());state.entity=rows.find(x=>playerPositions[x.id]&&x.p>=100&&x.n>=3).id;renderProfile();',c);
+vm.runInContext('games='+JSON.stringify(games)+';players='+JSON.stringify(players)+';playerPositions='+JSON.stringify(positions)+';state.view="players";rows=aggregate(getRecords());state.entity=rows.find(x=>playerPositions[x.id]&&x.p>=100&&x.n>=3).id;renderProfile();',c);
 assert(els['mix-peer'].innerHTML.includes('position'));
 assert(els.mix.innerHTML.includes('100 tracked possessions'));
 assert(els.mix.innerHTML.includes('%ile'));
@@ -26,7 +26,7 @@ assert(els.mix.innerHTML.includes('Percentile unavailable'));
 // Both team roles and referee profiles show rates and percentiles.
 for(const [view,role] of [['teams','committed'],['teams','drawn'],['refs','committed']]){
  c.view=view;c.role=role;
- vm.runInContext('games=games.map(reconcileGameTypes);state.view=view;state.mixRole=role;rows=aggregate(getRecords());state.entity=rows.find(x=>x.records.filter(r=>r.g.clean).length>=state.minimum).id;renderProfile()',c);
+ vm.runInContext('games=games.map(reconcileGameTypes);state.view=view;state.mixRole=role;rows=aggregate(getRecords());state.entity=rows.find(x=>eligiblePossessions(x.records.filter(r=>r.g.clean).reduce((sum,r)=>sum+r.p,0))).id;renderProfile()',c);
  assert(els.mixlabel.textContent.includes('per 100 possessions'));
  assert.equal((els.mix.innerHTML.match(/%ile/g)||[]).length,4);
 }

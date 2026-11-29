@@ -108,8 +108,9 @@ def recruiting_markets(programs):
 
 
 def roster_estimates(rows):
-    labels = {'CBS_FB': 'CBS / 247Sports', 'CBS_FB_ND': 'CBS / 247Sports',
-              'SI_FB': 'Sports Illustrated', 'ATH_REPRINT': 'The Athletic (via RealGM)',
+    labels = {'ATH_REPRINT': 'The Athletic (via RealGM)',
+              'CBS_FB': 'CBS / 247Sports', 'CBS_FB_ND': 'CBS / 247Sports',
+              'SI_FB': 'Sports Illustrated',
               'FSU_ALT': 'Alternate published estimate'}
     estimates = defaultdict(list)
     for row in rows:

@@ -28,9 +28,7 @@
       for (const {heading,items} of sections) {
         const group = document.createElement('section');
         const title = document.createElement('h3');
-        const category = [...home.nextElementSibling.querySelectorAll('a')]
-          .find(link => link.textContent.trim() === heading.textContent.trim());
-        title.append(category ? category.cloneNode(true) : heading.textContent.trim());
+        title.textContent = heading.textContent.trim();
         const list = document.createElement('ul');
         for (const item of items) {
           const link = item.querySelector('a');

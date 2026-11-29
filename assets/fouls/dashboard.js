@@ -6,7 +6,12 @@ const names = ['Shooting','Other non-shooting','Offensive','Loose-ball','Flagran
 const mixBuckets = ['Shooting', 'Non-shooting', 'Offensive', 'Other'];
 const bucketCounts = counts => [counts[0], counts[1], counts[2], counts.slice(3).reduce((a,b)=>a+b,0)];
 const sumCounts = counts => counts.reduce((total, count) => total + count, 0);
-const defaults = {view:'teams', year:2027, conference:'', stage:'', location:'', type:'', search:'', minimum:3, sort:'margin', page:0, entity:'120', mixRole:'committed', mixPeer:''};
+const possessionOptions = {players:[0,50,100,200,400,800], refs:[0,100,200,400,800,1600]};
+const possessionDefaults = {players:100, refs:200};
+const selectedPossessions = {...possessionDefaults};
+const minimumPossessions = () => selectedPossessions[state.view] ?? 0;
+const eligiblePossessions = count => count > 0 && count >= minimumPossessions();
+const defaults = {view:'teams', year:2027, conference:'', stage:'', location:'', type:'', search:'', sort:'margin', page:0, entity:'120', mixRole:'committed', mixPeer:''};
 const state = {...defaults};
 let playerPositions = {};
 let games = [], players = [], rows = [], visible = [], request = 0;
@@ -94,7 +99,9 @@ function syncFilters() {
     [['','All locations'],['home','Home'],['away','Away'],['neutral','Neutral']],state.location);
   if(!kinds.includes(state.type))state.type='';
   $('type').value=state.type;
-  $('minimum').value=String(state.minimum);
+  const choices = possessionOptions[state.view];
+  $('possession-filter').hidden = !choices;
+  if (choices) setOptions('min-possessions', choices.map(n=>[n,n ? n.toLocaleString() : 'No minimum']),String(minimumPossessions()));
   $('type').options[0].textContent=state.view==='players'?'All recorded fouls':'All box-score fouls';
   const options=ref?[['committed','Combined fouls / 100'],['home','Home foul advantage'],['n','Games worked']]:
     [['margin','Best foul margin'],['drawn','Most drawn / 100'],['committed','Most committed / 100'],['least','Fewest committed / 100'],['n','Games']];
@@ -139,8 +146,7 @@ function render() {
   const ref=state.view==='refs',player=state.view==='players';
   const typeIndex=kinds.indexOf(state.type);
   const countGames=new Set(records.map(r=>r.g.id)).size;
-  const min=state.minimum;
-  visible=rows.filter(x=>x.n>=min&&x.name.toLowerCase().includes(state.search.toLowerCase()));
+  visible=rows.filter(x=>eligiblePossessions(x.p)&&x.name.toLowerCase().includes(state.search.toLowerCase()));
   visible.sort((a,b)=>(state.sort==='least'?a.committed-b.committed:(b[state.sort]??-Infinity)-(a[state.sort]??-Infinity))||a.name.localeCompare(b.name));
   visible.forEach((entry,i)=>{entry.rank=i+1;});
   if(columnSort){
@@ -164,7 +170,7 @@ function render() {
   records.forEach(r=>{p+=r.p;c+=r.committed;d+=r.drawn;});
   const cards=ref?[['Games in sample',countGames.toLocaleString(),'With a complete three-person crew'],['Officials',rows.length.toLocaleString(),'Across current filters'],['Combined fouls / 100',fmt(r100(c,p)),'Both teams in each assignment'],['Foul type',state.type?names[typeIndex]:'All fouls','Raw game rates']]:
     [['Games in sample',countGames.toLocaleString(),player?'Player records available':'Across current filters'],
-    [player?'Players':'Teams',rows.length.toLocaleString(),'Before minimum-game filter'],
+    [player?'Players':'Teams',rows.length.toLocaleString(),player?'Before possession minimum':'Across current filters'],
     ['Committed / 100',fmt(r100(c,p)),player?'Per on-court team possessions':'Per estimated team possessions'],
     ['Drawn / 100',fmt(r100(d,p)),player?'Recorded player draws':'Opponent fouls committed']];
   $('cards').innerHTML=cards.map(([title,value,note])=>'<div class="card"><span>'+title+'</span><b>'+safe(value)+'</b><small>'+note+'</small></div>').join('');
@@ -213,7 +219,7 @@ function renderProfile() {
   }
   $('profilenote').textContent=ref?'All fouls in this official’s assignments; individual whistles are unattributed.':
     player?(entity.team+' · reconstructed on-court possession exposure'):entity.conference;
-  const qualified=rows.filter(x=>x.n>=state.minimum&&x.p>0&&(!player||x.p>=100));
+  const qualified=rows.filter(x=>eligiblePossessions(x.p));
   const position=playerPositions[entity.id]?.position;
   const peerGroups=[
     {id:'all',label:(ref?'Officials':player?'Players':'Teams')+' in filtered season sample',shortLabel:ref?'officials':player?'players':'teams',members:qualified},
@@ -282,8 +288,7 @@ function renderMix(entity, peerGroups, headline, ref, player) {
   const eligible = peer.members.map(member => ({
     id: member.id,
     ...mixSummary(member.records, player, useDrawn)
-  })).filter(member => member.games.size >= state.minimum && member.possessions >= (player ? 100 : 0) &&
-    member.possessions > 0);
+  })).filter(member => eligiblePossessions(member.possessions));
   const canRank = eligible.some(member => member.id === entity.id);
   $('mixlabel').textContent = (ref ? 'Crew fouls' : useDrawn ? 'Fouls drawn' : 'Fouls committed') +
     ' per 100 possessions · Bar scale 0–'+scale+
@@ -319,8 +324,9 @@ function renderMix(entity, peerGroups, headline, ref, player) {
     (ref?'The benchmark pools unique games outside this official’s assignments.':'Peer mix pools eligible records from other '+peerGroups[0].shortLabel+'.') :
     'No comparable peer games under the current filters.';
   const percentileNote = ' Percentiles compare rates across '+eligible.length+' eligible '+peerGroups[0].shortLabel+
-    ' in the selected peer group. Eligibility requires '+state.minimum+' games with type detail'+
-    (player?' and 100 tracked possessions in those games':'')+
+    ' in the selected peer group. Eligibility requires '+(minimumPossessions()
+      ? minimumPossessions().toLocaleString()+(player?' tracked possessions':' possessions')+' in games with type detail'
+      : 'possessions with type detail')+
     '. Higher percentiles mean more fouls per 100. Percentiles require at least five eligible profiles and an eligible selected profile.';
   $('mix').innerHTML = legend+'<div class="tablewrap"><table class="mix-table"><thead><tr><th scope="col">Type</th>'+
     '<th scope="col">'+safe(ref?'Selected crew assignments':entity.name)+'</th></tr></thead><tbody>'+
@@ -355,9 +361,10 @@ function renderGameLog(entity, ref) {
 
 function updateUrl() {
   const params=new URLSearchParams({view:state.view,season:state.year});
-  for(const id of ['conference','stage','location','type','search','minimum','sort','entity','mixRole','mixPeer']) {
+  for(const id of ['conference','stage','location','type','search','sort','entity','mixRole','mixPeer']) {
     if(state[id]) params.set(id,state[id]);
   }
+  if (possessionOptions[state.view]) params.set('minPossessions',minimumPossessions());
   history.replaceState(null,'','?'+params);
   if(window.parent!==window)window.parent.postMessage({foulView:state.view,season:state.year},location.origin);
 }
@@ -375,10 +382,11 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
   state.sort=state.view==='refs'?'committed':defaults.sort;
   state.type='';state.location='';state.mixPeer='';loadSeason();
 });
-for(const id of ['conference','stage','location','type','minimum','sort'])$(id).onchange=()=>{
+for(const id of ['conference','stage','location','type','sort'])$(id).onchange=()=>{
   if(id==='sort')columnSort=null;
-  state[id]=id==='minimum'?+$(id).value:$(id).value;state.page=0;render();
+  state[id]=$(id).value;state.page=0;render();
 };
+$('min-possessions').onchange=()=>{selectedPossessions[state.view]=+$('min-possessions').value;state.page=0;render();};
 $('season').onchange=()=>{state.year=+$('season').value;state.page=0;loadSeason();};
 $('search').oninput=()=>{state.search=$('search').value;state.page=0;renderTableFromSearch();};
 function renderTableFromSearch(){render();}
@@ -388,7 +396,7 @@ $('mix-committed').onclick=()=>{state.mixRole='committed';renderProfile();update
 $('mix-drawn').onclick=()=>{state.mixRole='drawn';renderProfile();updateUrl();resize();};
 $('mix-peer').onchange=()=>{state.mixPeer=$('mix-peer').value;renderProfile();updateUrl();resize();};
 $('share').onclick=()=>ViewTools.copy($('share'),location.href);
-$('reset').onclick=()=>{columnSort=null;Object.assign(state,defaults,{view:state.view,year:state.year,
+$('reset').onclick=()=>{columnSort=null;Object.assign(selectedPossessions,possessionDefaults);Object.assign(state,defaults,{view:state.view,year:state.year,
  entity:state.view==='teams'?'120':state.view==='refs'?'Paul Szelc':''});$('search').value='';loadSeason();};
 $('export').onclick=exportCsv;$('filters').onsubmit=e=>e.preventDefault();
 new ResizeObserver(()=>resize()).observe(document.querySelector('main'));
@@ -398,7 +406,8 @@ fetchData('meta.json').then(meta=>{
  for(const id of ['conference','stage','location','type','search','sort','entity','mixRole','mixPeer']) {
    if(params.has(id))state[id]=params.get(id);
  }
- if([1,3,5,10,20].includes(+params.get('minimum')))state.minimum=+params.get('minimum');
- $('search').value=state.search;$('minimum').value=String(state.minimum);
+ const savedMinimum = params.get('minPossessions');
+ if(savedMinimum!==null&&possessionOptions[state.view]?.includes(+savedMinimum))selectedPossessions[state.view]=+savedMinimum;
+ $('search').value=state.search;
  setOptions('season',meta.seasons.slice().reverse().map(s=>[s.year,s.label]),state.year);return loadSeason();
 }).catch(e=>{$('error').hidden=false;$('error').textContent=e.message;});

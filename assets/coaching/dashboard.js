@@ -49,7 +49,7 @@ const compareGroup = 'Compare schools';
 const defaultSchools = ['Maryland', 'Rutgers', 'Virginia Tech'];
 
 async function start() {
-  const evidencePromise = isOdds ? null : fetch('ranking-evidence.json').then(response => {
+  const evidencePromise = isOdds ? null : fetch('ranking-evidence.json?v=athletic-estimates').then(response => {
     if (!response.ok) throw new Error('Ranking evidence request failed');
     return response.json();
   });
