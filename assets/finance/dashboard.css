@@ -19,3 +19,12 @@
 [hidden]{display:none!important}.view-picker{display:flex;gap:8px;margin-bottom:14px}.view-picker [aria-pressed=true]{background:#a51b34;color:white;border-color:#a51b34}.panel summary{cursor:pointer;font-weight:650}
 
 .school-link{background:none;border:0;cursor:pointer;text-align:left;color:#8f1730;font:inherit;padding:0}.school-link:hover{text-decoration:underline}
+
+#benchmark-controls{margin:0;padding:.25rem .6rem .45rem;border:1px solid #ccd4dc;border-radius:5px;min-width:0}
+#benchmark-controls legend{font-size:.8rem;font-weight:700;padding:0 .25rem}
+#benchmark-controls label{display:inline-flex;align-items:center;gap:.25rem;margin-right:.45rem;font-size:.85rem}
+#pivot-table{min-width:max-content}
+#pivot-table th,#pivot-table td{padding:.55rem .75rem}
+#pivot-table th:first-child{position:sticky;left:0;background:#f2f4f6;z-index:1}
+#pivot-table .pivot-group th{background:#e4e9ee;color:#263a4f}
+#pivot-table td small{display:block;color:#526174}

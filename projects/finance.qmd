@@ -6,9 +6,9 @@ toc: false
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/finance/dashboard.html" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/finance/dashboard.html?v=finance-pivot" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/finance/dashboard.html" title="Power Four and Group of Six athletics financial reporting" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/finance/dashboard.html?v=finance-pivot" title="Power Four and Group of Six athletics financial reporting" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 

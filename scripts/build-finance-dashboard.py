@@ -6,6 +6,8 @@ import gzip
 import json
 from math import isfinite
 from pathlib import Path
+from io import TextIOWrapper
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1] / "assets/finance"
 COMMON = {
@@ -91,6 +93,74 @@ def read_spending_index():
     return {str(year): value for year, value in index.items()}
 
 
+DETAIL_FIELDS = {
+    "NCAA": {
+        "Revenue": {
+            "sponsorship_licensing_revenue_usd": "Sponsorship and licensing",
+            "institutional_government_support_revenue_usd": "Institutional and government support",
+            "competition_guarantees_revenue_usd": "Competition guarantees",
+            "other_revenue_usd": "Other revenue",
+            "other_revenue_and_guarantees_combined_usd": "Other revenue and guarantees (combined)",
+        },
+        "Expenses": {
+            "noncoaching_staff_compensation_expenditure_usd": "Non-coaching staff compensation",
+            "facilities_debt_equipment_expenditure_usd": "Facilities, debt and equipment",
+            "coaching_severance_expenditure_usd": "Coaching severance",
+            "institutional_nil_share_expenditure_usd": "Institutional NIL share",
+            "excess_transfers_back_usd": "Excess transfers back",
+            "medical_expenses_usd": "Medical expenses",
+            "competition_guarantees_expenses_usd": "Competition guarantees",
+            "recruiting_expenses_all_athletics_usd": "Recruiting",
+            "game_expenses_and_travel_usd": "Game expenses and travel",
+            "other_expenses_usd": "Other expenses",
+            "remaining_expenditure_combined_usd": "Remaining expenditure (combined)",
+        },
+    },
+    "EADA": {
+        "Revenue": {
+            "allocated_team_revenue_usd": "Allocated team revenue",
+            "unallocated_revenue_usd": "Unallocated revenue",
+        },
+        "Expenses": {
+            "allocated_team_expenditure_usd": "Allocated team expenses",
+            "unallocated_expenditure_usd": "Unallocated expenses",
+        },
+        "Men’s basketball": {"mens_basketball_expenditure_usd": "Attributed expenses"},
+        "Women’s basketball": {"womens_basketball_expenditure_usd": "Attributed expenses"},
+        "Football": {"football_game_day_operating_expenses_usd": "Game-day operating expenses"},
+    },
+}
+
+
+def comparison_detail(records):
+    eligible = {(row["a"], row["s"], row["y"]) for row in records}
+    result = {}
+    with ZipFile(ROOT.parent / "coaching/supporting_data.zip") as archive:
+        for source, filename in (("NCAA", "ncaa_mfrs_finances"), ("EADA", "eada_finances")):
+            groups = DETAIL_FIELDS[source]
+            fields = [field for group in groups.values() for field in group]
+            observations = {}
+            with TextIOWrapper(archive.open(f"normalized/{filename}.csv"), encoding="utf-8-sig") as handle:
+                for row in csv.DictReader(handle):
+                    key = source, row["school"], int(row["fiscal_year"])
+                    if key not in eligible:
+                        continue
+                    values = [as_number(row[field]) for field in fields]
+                    if any(value is not None for value in values):
+                        observations.setdefault(row["school"], {})[str(key[2])] = values
+            result[source] = {"groups": groups, "values": observations}
+    return result
+
+
+def write_payload(path, payload, check):
+    if check:
+        if json.loads(gzip.decompress(base64.b64decode(path.read_text()))) != payload:
+            raise SystemExit(f"{path.name} is out of sync. Run python scripts/build-finance-dashboard.py.")
+    else:
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+        path.write_bytes(base64.b64encode(gzip.compress(raw, mtime=0)) + b"\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -101,14 +171,9 @@ def main():
         school, conference = record["s"], record["c"]
         if not conference or conferences.setdefault(school, conference) != conference:
             raise ValueError(f"Missing or inconsistent current conference for {school} in {record['y']}")
-    packed = ROOT / "data.packed.txt"
-    payload = {"records": records, "spendingIndex": read_spending_index()}
-    if args.check:
-        if json.loads(gzip.decompress(base64.b64decode(packed.read_text()))) != payload:
-            parser.exit(1, "Finance dashboard payload is out of sync. Run python scripts/build-finance-dashboard.py.\n")
-    else:
-        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
-        packed.write_bytes(base64.b64encode(gzip.compress(raw, mtime=0)) + b"\n")
+    write_payload(ROOT / "data.packed.txt",
+                  {"records": records, "spendingIndex": read_spending_index()}, args.check)
+    write_payload(ROOT / "comparison.packed.txt", comparison_detail(records), args.check)
     print(f"Verified finance dashboard values for {len(records):,} school-years.")
 
 

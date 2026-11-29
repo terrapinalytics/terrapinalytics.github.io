@@ -1,5 +1,5 @@
 let view = "compare", exportRows = [];
-async function loadData(){const b64=await fetch('data.packed.txt').then(r=>{if(!r.ok)throw new Error('Data request '+r.status);return r.text()});const raw=Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0));const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}
+async function loadData(path = 'data.packed.txt'){const b64=await fetch(path).then(r=>{if(!r.ok)throw new Error('Data request '+r.status);return r.text()});const raw=Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0));const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}
 const METRICS={NCAA:[['rev','Athletics revenue'],['exp','Athletics expenditure'],['fbexp','Football expenditure'],['tickets','Ticket revenue (athletics-wide)'],['donors','Donor contributions (athletics-wide)'],['media','Conference / NCAA / media revenue'],['support','Total reported subsidies'],['fees','Student fees revenue'],['aid','Athlete aid / benefits expense'],['coaches','Athletics-wide coaches compensation'],['fbcoaches','Football coaches compensation'],['fbtickets','Football ticket revenue'],['fbdonors','Football contributions'],['debt','Annual debt service']],EADA:[['rev','Athletics revenue'],['exp','Athletics expenditure'],['fbexp','Football allocated expenditure'],['fbrev','Football attributed revenue'],['recruit','Recruiting expense (athletics-wide)'],['aid','Athlete aid / benefits expense'],['mrev','Men’s basketball attributed revenue'],['wrev','Women’s basketball attributed revenue']]};
 
 const $ = id => document.getElementById(id);
@@ -284,6 +284,77 @@ function renderDetail(schools, index, metric, period, window) {
   }).join('');
 }
 
+const pivotDefaults = ['Maryland', 'average:p4', 'average:Big Ten', ''];
+let pivotSelections = [...pivotDefaults];
+let detailGroups = {};
+const pivotKeys = {
+  NCAA: {
+    Revenue: ['rev','tickets','donors','media','support','fees'],
+    Expenses: ['exp','aid','coaches','debt'],
+    Football: ['fbexp','fbtickets','fbdonors','fbcoaches']
+  },
+  EADA: {
+    Revenue: ['rev'],
+    Expenses: ['exp','recruit','aid'],
+    Football: ['fbrev','fbexp'],
+    'Men’s basketball': ['mrev'],
+    'Women’s basketball': ['wrev']
+  }
+};
+
+function renderPivot(source, records, schools, year, window, basis, period, dollars) {
+  const schoolNames = new Set(schools.map(school => school.school));
+  const conferences = [...new Set(schools.map(school => school.conference))].sort();
+  const benchmarks = new Map([['average:p4', 'Power Four average'],
+    ...conferences.map(name => ['average:'+name, name+' average'])]);
+  const choices = option('', 'Choose a school or benchmark') +
+    [...benchmarks].map(([key,label]) => option(key,label)).join('') +
+    [...schoolNames].map(name => option(name)).join('');
+  const pickers = $('pivot-pickers');
+  if (!pickers.children.length) {
+    pickers.innerHTML = pivotDefaults.map((_, i) =>
+      `<label class="field">Column ${i+1}<select data-column="${i}"></select></label>`).join('');
+  }
+  [...pickers.querySelectorAll('select')].forEach((select,i) => {
+    select.innerHTML = choices;
+    select.value = schoolNames.has(pivotSelections[i]) || benchmarks.has(pivotSelections[i]) ? pivotSelections[i] : '';
+    for (const entry of select.options) {
+      entry.disabled = Boolean(entry.value && entry.value !== select.value && pivotSelections.includes(entry.value));
+    }
+  });
+  const keys = pivotSelections.filter(key => schoolNames.has(key) || benchmarks.has(key));
+  const labels = keys.map(key => benchmarks.get(key) ?? key);
+  $('pivot-period').textContent = `${source} · ${period} · ${dollars}`;
+  exportRows = [['Section','Financial line','Fiscal period','Source','Dollar basis',
+    ...keys.flatMap((key,i) => benchmarks.has(key) ? [labels[i],labels[i]+' n'] : [labels[i]])]];
+  if (!keys.length) {
+    $('pivot-table').innerHTML = '<caption>Choose a school or benchmark to compare.</caption>';
+    return;
+  }
+  const lookup = new Map(METRICS[source]);
+  const bodies = Object.entries(pivotKeys[source]).map(([group,metrics]) => {
+    const lines = [...metrics.map(key => [key,lookup.get(key)]), ...Object.entries(detailGroups[source]?.[group] ?? {})];
+    const rows = lines.map(([key,label]) => {
+      const series = schoolSeries(records,[year],key,window,basis);
+      const bySchool = new Map(series.map(school => [school.school,school.periods[0].value]));
+      const amounts = keys.map(column => {
+        if (!benchmarks.has(column)) return {value:bySchool.get(column)};
+        const peers = series.filter(school => column === 'average:p4'
+          ? POWER_CONFERENCES.has(school.conference) : school.conference === column.slice('average:'.length));
+        const average = peerLine('', '', '', peers, [year]);
+        return {value:average.values[0], count:average.counts[0]};
+      });
+      exportRows.push([group,label,period,source,dollars,...amounts.flatMap(({value,count}) =>
+        count == null ? [value] : [value,count])]);
+      return `<tr><th scope="row">${esc(label)}</th>${amounts.map(({value,count}) =>
+        `<td class="num">${money(value)}${count > 0 ? `<small>n=${count}</small>` : ''}</td>`).join('')}</tr>`;
+    }).join('');
+    return `<tbody><tr class="pivot-group"><th scope="rowgroup" colspan="${keys.length+1}">${esc(group)}</th></tr>${rows}</tbody>`;
+  }).join('');
+  $('pivot-table').innerHTML = `<thead><tr><th scope="col">Financial line</th>${labels.map(label =>
+    `<th scope="col" class="num">${esc(label)}</th>`).join('')}</tr></thead>${bodies}`;
+}
+
 function render() {
   const source = $('source').value;
   const metric = $('metric').value;
@@ -313,11 +384,18 @@ function render() {
   }
 
   const trending = view === 'trend';
-  $('compare-view').setAttribute('aria-pressed', !trending);
-  $('trend-view').setAttribute('aria-pressed', trending);
-  for (const id of ['stats','comparison-panel','conference-field']) $(id).hidden = trending;
+  const pivoting = view === 'pivot';
+  for (const key of ['compare','trend','pivot']) $(key+'-view').setAttribute('aria-pressed', view === key);
+  for (const id of ['stats','comparison-panel','conference-field']) $(id).hidden = view !== 'compare';
+  $('pivot-panel').hidden = !pivoting;
+  $('metric-field').hidden = $('reporting-detail').hidden = pivoting;
+  $('benchmark-controls').hidden = !trending;
   for (const id of ['trend-panel','school-field']) $(id).hidden = !trending;
   $('year-label').textContent = trending ? 'Reporting detail ends in' : 'Ending fiscal year';
+  if (pivoting) {
+    renderPivot(source, records, schools, endYear, window, basis, period, dollars);
+    return;
+  }
   const detailSchools = trending ? [primary] : filtered;
   renderDetail(detailSchools, index, metric, period, window);
   $('share').textContent = 'Copy view link';
@@ -329,8 +407,8 @@ function render() {
   }
   const series = [
     {label:primary.school, color:'#b51633', values:primary.periods.map(point => point.value)},
-    peerLine('Power Four average', '#1c4f88', '7 4', peers, years),
-    peerLine(primary.conference+' average', '#596474', '2 4', conferencePeers, years),
+    ...($('p4-benchmark').checked !== false ? [peerLine('Power Four average', '#1c4f88', '7 4', peers, years)] : []),
+    ...($('conference-benchmark').checked !== false ? [peerLine(primary.conference+' average', '#596474', '2 4', conferencePeers, years)] : []),
     ...comparisonSchools.map((name,i) => ({
       label:name, color:COMPARISON_COLORS[i], removable:true,
       values:schools.find(school => school.school === name).periods.map(point => point.value)
@@ -359,15 +437,31 @@ function render() {
   $('trend-headline').innerHTML = `<small>${esc(primary.school)} · ${period}</small><strong>${money(snapshot.value)}</strong>`+
     (ranks || '<small>Peer rank unavailable for this source and period.</small>')+
     '<button class="btn" type="button" id="reporting-link">Open reporting years and sources</button>';
-  $('peer-context').innerHTML = PeerContext.comparison(snapshot);
 
 }
 
-loadData().then(data => {
+loadData().then(async data => {
+  const detail = await loadData('comparison.packed.txt');
+  detailGroups = Object.fromEntries(Object.entries(detail).map(([source,entry]) => [source,entry.groups]));
+  const detailFields = Object.fromEntries(Object.entries(detailGroups).map(([source,groups]) =>
+    [source,Object.values(groups).flatMap(Object.keys)]));
   DATA = data.records;
+  for (const row of DATA) {
+    const values = detail[row.a].values[row.s]?.[row.y];
+    if (values) detailFields[row.a].forEach((field,i) => { row[field] = values[i]; });
+  }
   spendingIndex = data.spendingIndex;
   const params = new URLSearchParams(location.search);
-  view = params.get('view') === 'trend' ? 'trend' : 'compare';
+  view = ['trend','pivot'].includes(params.get('view')) ? params.get('view') : 'compare';
+  if (params.has('column')) pivotSelections = Array.from({length:4}, (_,i) => params.getAll('column')[i] ?? '');
+  for (const id of ['p4-benchmark','conference-benchmark']) {
+    $(id).checked = params.get(id) !== '0';
+    $(id).onchange = render;
+  }
+  $('pivot-pickers').onchange = event => {
+    pivotSelections[Number(event.target.dataset.column)] = event.target.value;
+    render();
+  };
   for (const id of ['source','conference','window','dollars']) ViewTools.restore($(id), params.get(id));
   sourceChanged(false);
   setSchoolOptions();
@@ -377,7 +471,7 @@ loadData().then(data => {
   ViewTools.restore($('school'), params.get('school'));
   const eligible = new Set(DATA.map(row => row.s));
   comparisonSchools = [...new Set(params.getAll('compare'))].filter(name => eligible.has(name)).slice(0,4);
-  for (const key of ['compare','trend']) $(key + '-view').onclick = () => {
+  for (const key of ['compare','trend','pivot']) $(key + '-view').onclick = () => {
     view = key;
     setSchoolOptions();
     render();
@@ -401,6 +495,10 @@ loadData().then(data => {
     const url = new URL(location.href);
     url.search = new URLSearchParams({view, ...Object.fromEntries(['source','metric','conference','window','year','school','dollars'].map(id => [id,$(id).value]))});
     for (const school of comparisonSchools) url.searchParams.append('compare', school);
+    for (const id of ['p4-benchmark','conference-benchmark']) {
+      if (!$(id).checked) url.searchParams.set(id,'0');
+    }
+    if (view === 'pivot') for (const column of pivotSelections) url.searchParams.append('column',column);
     ViewTools.copy($('share'), url);
   };
   $('export').onclick = () => ViewTools.csv('athletics-financials.csv', exportRows);
@@ -435,6 +533,8 @@ loadData().then(data => {
     $('window').value = '1';
     $('year').value = '';
     comparisonSchools = [];
+    pivotSelections = [...pivotDefaults];
+    $('p4-benchmark').checked = $('conference-benchmark').checked = true;
     setSchoolOptions();
     $('school').value = 'Maryland';
     sourceChanged();
