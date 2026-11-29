@@ -2,11 +2,21 @@
 from collections import Counter
 import re
 
-PENALTY_COLUMNS = "penalty_detail penalty_text penalty_count penalty_team_id yds_penalty".split()
+PENALTY_COLUMNS = """
+penalty_detail penalty_text penalty_count penalty_team_id yds_penalty
+kickoff_play punt_play field_goal_result
+""".split()
 DECLINED = re.compile(r"\bdeclined\b", re.I)
 OFFSET = re.compile(r"\b(?:offset(?:ting)?|off-setting)\b", re.I)
 MIXED_DECLINE = re.compile(r"\bdeclined\s+(?:-?\d+ yards?\b|.{0,100}\benforced\b)", re.I)
 ENFORCED = re.compile(r"\benforced\b|\bto the\b|\b\d+ yards?\b", re.I)
+KICK_TYPES = re.compile(r"kickoff|\bpunt\b|field goal|extra point", re.I)
+KICK_PLAY = re.compile(r"\b(?:punts?\s+\d+|punt attempt|kickoff|field[ -]goal attempt|extra[ -]point|kick attempt)\b", re.I)
+KICK_FOULS = {"Kick Catch Interference", "Roughing the Kicker", "Running Into Kicker", "Roughing the Holder"}
+SCRIMMAGE_FOULS = {"Intentional Grounding", "Ineligible Downfield", "Pass Interference", "Roughing the Passer",
+                    "Illegal Forward Pass", "Illegal Touch-Pass"}
+SCRIMMAGE_ACTION = re.compile(r"\b(?:rush(?:es|ed)?|runs?)\s+(?:up|left|right|middle|for|to)|"
+                              r"\b(?:pass(?:es)? (?:complete|incomplete)|sacked|two[ -]point)\b", re.I)
 NAME = re.compile(r"[\w.'’\-]+(?:[, ]+[\w.'’\-]+)*$")
 PLAYER = re.compile(r"\((?:#\d+\s+)?([^()]+)\)")
 TYPES = {
@@ -31,6 +41,24 @@ def named_player(text):
     if on_player:
         return f"{on_player[2]} {on_player[1].title()}"
     return None
+
+
+def penalty_unit(play, team, sides, kind):
+    description = play["text"] or ""
+    # A merged scoring row can describe a try after the flag. Read the action before it.
+    action = re.split(r"\bpenalty\b", description, maxsplit=1, flags=re.I)[0]
+    if (play["kickoff_play"] or play["punt_play"] or KICK_TYPES.search(play["type.text"] or "")
+            or kind in KICK_FOULS or (not play["scrimmage_play"] and
+                (play["field_goal_result"] or KICK_PLAY.search(action)))):
+        return "S"
+    possession = play["pos_team_id"]
+    if possession not in sides:
+        return "U"
+    if (play["scrimmage_play"] or kind in SCRIMMAGE_FOULS or SCRIMMAGE_ACTION.search(action)
+            or play["down"] in (1, 2, 3)):
+        return "O" if team == possession else "D"
+    # A flag on fourth down can precede either a kick or a scrimmage play.
+    return "U"
 
 
 def summarize(records):
@@ -61,7 +89,7 @@ def summarize(records):
         kind = play["penalty_detail"]
         kind = TYPES.get(kind, kind) if kind and kind not in {"Missing", "Declined"} else "Unclassified"
         name = named_player(clauses[-1])
-        key = (team, kind, name, declined)
+        key = (team, kind, name, declined, penalty_unit(play, team, sides, kind))
         counts[key] += 1
         if not declined:
             try:

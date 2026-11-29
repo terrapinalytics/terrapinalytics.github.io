@@ -19,3 +19,9 @@ The dashboard uses the raw SportsDataverse ESPN play-by-play that feeds [Footbal
 Penalty yards are the recorded enforcement distances charged to each team. Declined flags add zero yards. Accepted calls with an unreported distance still count as calls, and the dashboard flags incomplete yard totals. Play-by-play totals can differ from official box scores.
 
 Each penalty type belongs to one group. Offside is grouped with pre-snap and formation fouls throughout. Team benchmarks pool calls, yards and covered games for the other conference members. Player comparisons use the names in the feed, which can list the same player by a full name or an abbreviation. The feed lacks consistent player snap counts.
+
+## Units and penalties drawn
+
+The unit comes from the action and possession at the start of the play. Kicks, punts, returns on kicks, and kicking-specific fouls are special teams. Scrimmage plays use the team in possession for offense and its opponent for defense. The **Unclear** filter includes plays without enough context, such as a standalone fourth-down flag with no indication of a punt, kick, or scrimmage play. Enforcement on a later kickoff does not by itself make the flag a special-teams penalty.
+
+**Drawn from opponents** credits the team opposite the one charged. The unit filter uses the credited team's perspective, so a defensive pass interference call appears as drawn by the offense. This also includes opponent procedural fouls such as false starts. ESPN does not consistently identify the individual who drew a flag, so drawn totals are available at the team level.
