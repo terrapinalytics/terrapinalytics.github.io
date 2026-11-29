@@ -15,6 +15,8 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from football_penalties import PENALTY_COLUMNS, append_penalty_game
+
 MARYLAND = 120
 YEARS = (2023, 2024, 2025, 2026)
 TEAMS = {
@@ -43,7 +45,7 @@ drive.start.period.number drive.start.clock.displayValue drive.start.text statYa
 pass rush sack scrimmage_play kneel_down penalty_negated_play penalty_no_play
 penalty_offset penalty_enforcement penalty_in_text penalty_flag isPenalty
 penalty_all_declined is_pos_team_turnover int_turnover pos_fumble_lost offense_score_play
-""".split()
+""".split() + PENALTY_COLUMNS
 CLOCK_PLAYS = re.compile(r"\bkneels?\b|\btakes? a knee\b|\bspik(?:e|es|ed|ing)\b", re.I)
 PASS_WORDS = re.compile(r"\bpass(?:es|ed|ing)?\b", re.I)
 RUN_WORDS = re.compile(r"\b(?:runs?|rush(?:es|ed)?)\b", re.I)
@@ -242,6 +244,7 @@ def build(source, schedule):
     output = {team: empty_dataset() for team in TEAMS}
     bench = collections.defaultdict(lambda: [0, 0])
     sources = []
+    penalties = []
     for year in YEARS:
         members = set(TEAMS) - JOINED_2024 if year == 2023 else set(TEAMS)
         team_games = collections.Counter()
@@ -266,6 +269,7 @@ def build(source, schedule):
             regular = (head["seasonType"] == 2 and head["game_id"] not in TITLE_GAMES
                        and not (year == 2026 and head["week"] > 13))
             league_game = regular and all(team in members for team in teams)
+            append_penalty_game(penalties, year, records, members, league_game)
             drives, excluded, withheld = prepare_drives(records)
             for team in teams:
                 if team not in output:
@@ -286,7 +290,7 @@ def build(source, schedule):
         raise ValueError(f"Football schedule mismatch. Missing: {missing}; unexpected: {unexpected}; scores: {scores}")
     as_of = max(row["date"] for row in schedule)
     index = {"teams": [[str(team), name] for team, name in TEAMS.items()], "asOf": as_of, "matchedGames": MATCHED_GAMES, "joinedIn2024": sorted(JOINED_2024), "sources": sources}
-    return output, [list(key) + totals for key, totals in bench.items()], index
+    return output, [list(key) + totals for key, totals in bench.items()], index, penalties
 
 
 CSV_COLUMNS = ["season", "week", "game_id", "team", "opponent", "venue", "team_score", "opponent_score", "unit",
@@ -337,7 +341,7 @@ if __name__ == "__main__":
     parser.add_argument("--schedule", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    data, benchmark, index = build(args.parquet_directory, json.loads(args.schedule.read_text()))
+    data, benchmark, index, penalties = build(args.parquet_directory, json.loads(args.schedule.read_text()))
     build_path = args.output
     team_path = build_path / "teams"
     team_path.mkdir(parents=True, exist_ok=True)
@@ -346,6 +350,7 @@ if __name__ == "__main__":
         counts = collections.Counter(game[1] for game in team_data["games"])
         print(TEAMS[team_id], sorted(counts.items()), len(team_data["plays"]))
     write_json(build_path / "coverage.json", index)
+    write_json(build_path / "penalties.json", {"asOf": index["asOf"], "teams": index["teams"], "games": penalties})
     with gzip.open(build_path / "benchmark-teams.json.gz", "wt", encoding="utf-8") as compressed:
         json.dump(benchmark, compressed, separators=(",", ":"))
     write_exports(data, build_path / "big-ten-football-plays.zip", index["asOf"])

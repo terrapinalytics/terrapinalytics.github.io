@@ -1,0 +1,19 @@
+---
+title: "Big Ten Football Officiating"
+page-layout: full
+toc: false
+---
+
+```{=html}
+<div class="tool-intro">
+<a href="../assets/football-success/penalties.html" target="_blank" rel="noopener">Open full screen</a>
+</div>
+<iframe class="tool-frame" data-fit-content src="../assets/football-success/penalties.html" title="Big Ten football penalty dashboard" loading="eager"></iframe>
+<script src="../assets/tool-frame.js" defer></script>
+```
+
+## How penalties are counted
+
+The dashboard uses the raw SportsDataverse ESPN play-by-play that feeds [Football Success Rates](football-success.qmd). It includes pre-snap fouls and accepted penalties that erase a play. Declined and offsetting flags are excluded, as are descriptions where enforcement or team attribution is ambiguous. One row can contribute one identifiable accepted call. Counts are play-by-play estimates and can differ from official box scores. Five games that use a fallback source in Success Rates are excluded here.
+
+Team benchmarks pool penalties and covered team-games for the other conference members. Conference membership follows each season. Player comparisons use counts among Big Ten players explicitly named on at least one accepted penalty in the selected games. The feed does not consistently supply player IDs or snaps played. Players appear as named in the feed, so an abbreviated name and a full name can appear separately.

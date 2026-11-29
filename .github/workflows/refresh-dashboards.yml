@@ -7,6 +7,7 @@ on:
       - .github/workflows/refresh-dashboards.yml
       - scripts/dashboard_sources.py
       - scripts/build-football-success.py
+      - scripts/football_penalties.py
       - scripts/refresh-football-success.py
       - scripts/refresh-officiating.py
       - scripts/officiating/**
@@ -68,7 +69,7 @@ jobs:
             git add assets/fouls/games-2027.json.gz assets/fouls/players-2027.json.gz assets/fouls/meta.json projects/officiating.qmd
           fi
           if [[ "$FOOTBALL" == success ]]; then
-            git add assets/football-success/coverage.json assets/football-success/benchmark-teams.json.gz assets/football-success/teams assets/football-success/big-ten-football-plays.zip
+            git add assets/football-success/coverage.json assets/football-success/penalties.json assets/football-success/benchmark-teams.json.gz assets/football-success/teams assets/football-success/big-ten-football-plays.zip
           fi
           git restore --worktree .
       - name: Check dashboard data

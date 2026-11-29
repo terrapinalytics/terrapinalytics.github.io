@@ -48,6 +48,7 @@ website:
             href: projects/index.qmd
           - text: Football
           - href: projects/football-success.qmd
+          - href: projects/football-officiating.qmd
           - href: projects/coaching.qmd
           - href: projects/program-rankings.qmd
           - href: projects/recruiting.qmd

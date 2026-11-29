@@ -82,6 +82,8 @@ def main():
             raise ValueError('Football coverage date regressed')
         changed |= {k: v for k, v in before.items() if k != 'sources'} != {
             k: v for k, v in after.items() if k != 'sources'}
+        penalty_data = SITE / 'penalties.json'
+        changed |= not penalty_data.exists() or penalty_data.read_bytes() != (output / penalty_data.name).read_bytes()
         if changed:
             shutil.copytree(output, SITE, dirs_exist_ok=True)
             print(f'Football data updated through {after["asOf"]}.')
