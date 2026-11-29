@@ -10,11 +10,18 @@
     .penalty-table th, .penalty-table td { padding: .5rem .45rem; border-bottom: 1px solid var(--line); text-align: right; }
     .penalty-table th:first-child, .penalty-table td:first-child { text-align: left; }
     .penalty-table tr.selected { background: var(--pale); }
+    #ranking th:first-child, #ranking td:first-child { position: sticky; left: 0; background: var(--white); }
+    #ranking tr.selected td:first-child { background: var(--pale); }
     .penalty-table th button { padding: .25rem .35rem; }
+    .penalty-table .group-row { background: var(--paper); font-weight: 700; }
+    .penalty-table .type-row td:first-child { padding-left: 1.2rem; }
+    .penalty-table .type-row button { text-align: left; }
+    .penalty-table tbody button { padding: .2rem .4rem; }
+    .penalty-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .table-wrap { overflow-x: auto; }
-    @media(max-width: 620px) { .filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
+    @media(max-width: 620px) { .penalty-filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
   </style>
-  <script src="penalties.js" defer></script>
+  <script src="penalties.js?v=yards" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -23,9 +30,11 @@
         <button type="button" id="teams-view" aria-pressed="true">Teams</button>
         <button type="button" id="players-view" aria-pressed="false">Players</button>
       </div>
-      <div class="filters">
+      <div class="filters penalty-filters">
         <label>Season<select id="season"></select></label>
         <label>Games<select id="scope"><option value="league">Big Ten games</option><option value="all">All covered games</option></select></label>
+        <label>Calls<select id="calls"><option value="accepted">Accepted only</option><option value="all">Accepted and declined</option><option value="declined">Declined only</option></select></label>
+        <label>Penalty group<select id="group"></select></label>
         <label>Penalty type<select id="type"></select></label>
         <label>Team<select id="team"></select></label>
       </div>
@@ -34,10 +43,11 @@
     <section class="panel" id="comparison" hidden>
       <div class="section-heading"><h2 id="comparison-title"></h2><p id="benchmark"></p></div>
       <div class="table-wrap"><table class="penalty-table" id="ranking" aria-labelledby="comparison-title"></table></div>
+      <p class="intro-note">† Some accepted calls are missing an enforcement distance.</p>
       <button id="more" type="button" hidden>Show more players</button>
     </section>
     <section class="panel" id="mix" hidden>
-      <div class="section-heading"><h2 id="mix-title"></h2><p>Accepted penalties per covered game</p></div>
+      <div class="section-heading"><h2 id="mix-title"></h2><p>Expand a group to compare individual penalty types.</p></div>
       <div class="table-wrap"><table class="penalty-table" id="breakdown" aria-labelledby="mix-title"></table></div>
     </section>
   </main>

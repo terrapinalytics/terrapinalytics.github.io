@@ -14,6 +14,8 @@ toc: false
 
 ## How penalties are counted
 
-The dashboard uses the raw SportsDataverse ESPN play-by-play that feeds [Football Success Rates](football-success.qmd). It includes pre-snap fouls and accepted penalties that erase a play. Declined and offsetting flags are excluded, as are descriptions where enforcement or team attribution is ambiguous. One row can contribute one identifiable accepted call. Counts are play-by-play estimates and can differ from official box scores. Five games that use a fallback source in Success Rates are excluded here.
+The dashboard uses the raw SportsDataverse ESPN play-by-play that feeds [Football Success Rates](football-success.qmd). Accepted calls include pre-snap fouls and penalties that erase a play. Use **Calls** to include declined flags or view them on their own. Each play row contributes at most one identifiable call. Offsetting flags and rows where the calls cannot be reliably separated or attributed are excluded. Five games sourced from CollegeFootballData in Success Rates are excluded here.
 
-Team benchmarks pool penalties and covered team-games for the other conference members. Conference membership follows each season. Player comparisons use counts among Big Ten players explicitly named on at least one accepted penalty in the selected games. The feed does not consistently supply player IDs or snaps played. Players appear as named in the feed, so an abbreviated name and a full name can appear separately.
+Penalty yards are the recorded enforcement distances charged to each team. Declined flags add zero yards. Accepted calls with an unreported distance still count as calls, and the dashboard flags incomplete yard totals. Play-by-play totals can differ from official box scores.
+
+Each penalty type belongs to one group. Offside is grouped with pre-snap and formation fouls throughout. Team benchmarks pool calls, yards and covered games for the other conference members. Player comparisons use the names in the feed, which can list the same player by a full name or an abbreviation. The feed lacks consistent player snap counts.
