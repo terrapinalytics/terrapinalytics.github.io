@@ -12,12 +12,16 @@
 #school-series input{accent-color:#8a233b}.series-color{width:.7rem;height:.7rem;border-radius:50%;flex:none}
 .chart-scroll{background:white;border:1px solid #d9dad6;border-radius:8px;overflow:auto}
 #fee-chart{display:block;width:100%;min-width:620px}
+#fee-tooltip{position:fixed;z-index:6;pointer-events:none;width:max-content;max-width:min(23rem,calc(100vw - 16px));box-sizing:border-box;padding:.55rem .7rem;background:#fff;color:#182228;border:1px solid #abb7bb;border-radius:7px;box-shadow:0 3px 12px #18222830;font-size:.82rem;line-height:1.35}
+#fee-tooltip ul{list-style:none;margin:.25rem 0 0;padding:0}
+#fee-tooltip li{display:flex;align-items:baseline;gap:.4rem;margin-top:.15rem}
+#fee-tooltip .series-color{width:.55rem;height:.55rem}
 #chart-selection{min-height:1.5em;font-size:.875rem;color:#47525a}
 main>details{margin-block:1rem}summary{cursor:pointer;font-weight:650}
 </style><link rel="stylesheet" href="../../team-logos/style.css"><link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script></head><body data-dashboard="fee-history"><header><div><p>Terrapinalytics · Nov. 29, 2026</p><h1>Power Four Student Athletics Fee History</h1><p>Published charges per full-time undergraduate alongside the athletic department’s reported student-fee revenue.</p></div></header><main>
 <section aria-labelledby="chart-heading">
 <h2 id="chart-heading">Published annual athletics fees</h2>
-<p>Select schools to compare their fees. Gaps indicate unverified rates.</p>
+<p>Select schools to compare their fees. Hover, tap, or use the arrow keys on the chart to see annual fees. Gaps indicate unverified rates.</p>
 <div class="chart-controls">
   <details class="school-menu"><summary id="school-menu-label">Schools</summary><div id="school-series" role="group" aria-label="Choose schools"></div></details>
   <label>From<select id="chart-from"></select></label>
@@ -32,6 +36,7 @@ main>details{margin-block:1rem}summary{cursor:pointer;font-weight:650}
 <div class="chart-scroll" tabindex="0" role="region" aria-label="Historical fee line chart">
 <svg id="fee-chart" viewBox="0 0 920 340" role="img" aria-labelledby="chart-title chart-summary"></svg>
 </div>
+<div id="fee-tooltip" role="status" hidden></div>
 <p id="chart-selection" aria-live="polite"></p>
 </section>
 <details><summary>Coverage and notes</summary>
@@ -491,4 +496,4 @@ document.getElementById('download').addEventListener('click', () => {
  const a = document.createElement('a'); a.href = url; a.download = 'p4_student_athletics_fee_history.csv'; a.click();
  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
-</script><script src="history-chart.js"></script><script src="../../table-sort.js"></script></body></html>
+</script><script src="history-chart.js?v=school-colors"></script><script src="../../table-sort.js"></script></body></html>

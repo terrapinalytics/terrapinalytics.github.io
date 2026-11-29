@@ -39,14 +39,21 @@
 
   const defaultSchools = new Set(['Virginia Tech','Georgia Tech','Georgia','Oklahoma State','Florida','Maryland',
     'West Virginia','Louisville','Clemson','South Carolina','Minnesota']);
-  const articleColors = {'Virginia Tech':'#a2212a','Georgia Tech':'#277372','Georgia':'#277372',
-    'Oklahoma State':'#865617','Florida':'#865617','Maryland':'#343d47'};
-  const choices = [...data.keys()].sort().map((name,i) => {
+  const schoolColors = {
+    'Arizona State':'#8c1d40', Auburn:'#0c2340', Clemson:'#f56600', Colorado:'#a68c4f',
+    Florida:'#0021a5', 'Florida State':'#782f40', Georgia:'#ba0c2f', 'Georgia Tech':'#9f884b',
+    Louisville:'#ad0000', Maryland:'#e03a3e', Miami:'#005030', Minnesota:'#7a0019',
+    'NC State':'#cc0000', 'North Carolina':'#427faf', Northwestern:'#4e2a84',
+    'Oklahoma State':'#ff7300', 'South Carolina':'#73000a', 'Texas Tech':'#c00b29',
+    UCF:'#987a42', Utah:'#b50820', Virginia:'#232d4b', 'Virginia Tech':'#630031',
+    'West Virginia':'#002855'
+  };
+  const choices = [...data.keys()].sort().map(name => {
     const label = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.checked = defaultSchools.has(name);
-    const color = articleColors[name] ?? `hsl(${Math.round((i*137.508)%360)} 68% 36%)`;
+    const color = schoolColors[name] ?? '#47525a';
     const swatch = document.createElement('span');
     swatch.className = 'series-color';
     swatch.style.backgroundColor = color;
@@ -54,11 +61,13 @@
     label.append(input,swatch,name);
     controls.append(label);
     input.addEventListener('change',render);
-    return {name,input,color,swatch};
+    return {name,input,color};
   });
   const chartPanel=chart.parentElement;
+  const tooltip=get('fee-tooltip');
   const compactChart=matchMedia("(max-width:700px)");
   const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+  const feeDollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
   const indices = new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
   const newCharges = new Set(['West Virginia','Louisville','Clemson','South Carolina','Minnesota']);
   const firstFeeYear = 2025;
@@ -78,7 +87,83 @@
     return node;
   }
 
+  let inspection;
+  let activeYear;
+
+  function hideTooltip() {
+    activeYear=undefined;
+    tooltip.hidden=true;
+    inspection?.guide.setAttribute('visibility','hidden');
+  }
+
+  function showYear(year) {
+    const {guide,points,x,top,mode}=inspection;
+    if (year===activeYear) return;
+    const entries=points.get(year);
+    if (!entries?.length) { hideTooltip(); return; }
+    activeYear=year;
+    const heading=document.createElement('strong');
+    heading.textContent=yearLabel(year)+' annual fees';
+    const list=document.createElement('ul');
+    for (const {choice,value} of entries) {
+      const row=document.createElement('li');
+      const swatch=document.createElement('span');
+      swatch.className='series-color';
+      swatch.style.backgroundColor=choice.color;
+      swatch.setAttribute('aria-hidden','true');
+      const fee=data.get(choice.name).get(year);
+      const extra=mode==='annual' ? '' : mode==='index' ? ` (index ${indices.format(value)})` :
+        ` (${value>0?'+':''}${feeDollars.format(value)} change)`;
+      row.append(swatch,`${choice.name} · ${fee===undefined?'annual fee unavailable':feeDollars.format(fee)}${extra}`);
+      list.append(row);
+    }
+    tooltip.replaceChildren(heading,list);
+    tooltip.hidden=false;
+    guide.setAttribute('x1',x(year));
+    guide.setAttribute('x2',x(year));
+    guide.setAttribute('visibility','visible');
+
+    const rect=chart.getBoundingClientRect();
+    const scale=rect.width/chart.viewBox.baseVal.width;
+    const pointX=rect.left+x(year)*scale;
+    const right=pointX+12;
+    const left=pointX-tooltip.offsetWidth-12;
+    const maxX=document.documentElement.clientWidth-tooltip.offsetWidth-8;
+    tooltip.style.left=`${Math.max(8,Math.min(maxX,right<=maxX?right:left))}px`;
+    tooltip.style.top=`${Math.max(8,rect.top+top*scale)}px`;
+  }
+
+  function inspectPointer(event) {
+    const {left,right,top,bottom,first,last,points}=inspection;
+    const rect=chart.getBoundingClientRect();
+    const scale=chart.viewBox.baseVal.width/rect.width;
+    const px=(event.clientX-rect.left)*scale, py=(event.clientY-rect.top)*scale;
+    if (px<left-7 || px>right+7 || py<top-8 || py>bottom+8) { hideTooltip(); return; }
+    const year=Math.max(first,Math.min(last,Math.round(first+(px-left)/(right-left)*(last-first))));
+    if (points.has(year)) showYear(year);
+    else hideTooltip();
+  }
+
+  chart.addEventListener('pointermove',event=>{if(event.pointerType!=='touch') inspectPointer(event);});
+  chart.addEventListener('pointerdown',event=>{if(event.pointerType==='touch') inspectPointer(event);});
+  chart.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch') hideTooltip();});
+  chartPanel.addEventListener('blur',hideTooltip);
+  chartPanel.addEventListener('scroll',hideTooltip);
+  document.addEventListener('pointerdown',event=>{if(!chartPanel.contains(event.target)) hideTooltip();});
+  chartPanel.addEventListener('keydown',event=>{
+    if (event.key==='Escape') { hideTooltip(); return; }
+    if (event.key!=='ArrowLeft' && event.key!=='ArrowRight') return;
+    const years=[...inspection.points.keys()];
+    if (!years.length) return;
+    event.preventDefault();
+    const index=years.indexOf(activeYear);
+    const next=index<0 ? (event.key==='ArrowLeft'?years.length-1:0) :
+      Math.max(0,Math.min(years.length-1,index+(event.key==='ArrowLeft'?-1:1)));
+    showYear(years[next]);
+  });
+
   function render() {
+    hideTooltip();
     const compact=compactChart.matches;
     const width=compact?Math.max(240,chartPanel.clientWidth):920;
     const left=compact?52:76,right=width-(compact?14:23),top=28,bottom=compact?225:289;
@@ -88,8 +173,6 @@
     const x = year => first===last ? (left+right)/2 : left+(right-left)*(year-first)/(last-first);
     const selected=choices.filter(choice=>choice.input.checked);
     menuLabel.textContent=`Schools (${selected.length} selected)`;
-    for (const choice of choices) choice.swatch.style.backgroundColor=
-      mode==='standalone'&&newCharges.has(choice.name) ? '#3a597e' : choice.color;
 
     const excluded=[];
     const lines=selected.flatMap(choice=>{
@@ -134,8 +217,16 @@
       if(year!==first && year!==last && last-year<tickInterval/2) continue;
       chart.append(svg('text',{x:x(year),y:compact?249:320,'text-anchor':year===last&&year!==first?'end':'middle',fill:'#47525a','font-size':13},yearLabel(year)));
     }
+    const guide=svg('line',{y1:top,y2:bottom,stroke:'#87959c','stroke-dasharray':'3 3',visibility:'hidden','pointer-events':'none'});
+    chart.append(guide);
+    const points=new Map();
+    for(let year=first;year<=last;year++){
+      const entries=lines.flatMap(choice=>choice.points.filter(([pointYear])=>pointYear===year).map(([,value])=>({choice,value})));
+      if(entries.length) points.set(year,entries);
+    }
+    inspection={guide,points,x,first,last,left,right,top,bottom,mode};
     for(const choice of lines){
-      const color=choice.swatch.style.backgroundColor;
+      const color=choice.color;
       let path='',previous=null;
       for(const [year,value] of choice.points){
         path+=(previous===year-1?' L':' M')+x(year)+' '+y(value);
@@ -146,7 +237,6 @@
       chart.append(svg('path',attrs));
       for(const [year,value] of choice.points){
         const point=svg('circle',{cx:x(year),cy:y(value),r:3.7,fill:color,stroke:'#fff','stroke-width':.75});
-        point.append(svg('title',{},choice.name+' · '+yearLabel(year)+' · '+format.format(value)));
         chart.append(point);
       }
     }
