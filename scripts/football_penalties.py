@@ -27,6 +27,78 @@ TYPES = {
 }
 
 
+# Play IDs from the ESPN feed. Keep the source links with corrections so later refreshes can be audited.
+REVIEWED_CALLS = {
+    # Minnesota's fourth-down run, Nebraska face mask.
+    # https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/gophersports.com/stats/football/2023/pdf/20230831104214-32515.pdf
+    "401520148104964003": {"unit": "D"},
+    # Fourth-down pass, Maryland face mask.
+    # https://msuspartans.com/documents/download/2023/9/23/Michigan_State_vs._Maryland_Game_Book_-_Sept._23_-_updated.pdf
+    "401520261102986411": {"unit": "D"},
+    # Game book places the false start directly before Purdue's fourth-down punt.
+    # https://fightingillini.com/sports/football/stats/2023/purdue/boxscore/24233
+    "401520289101999903": {"unit": "S"},
+    # The same feed row describes the Michigan State pass that Iowa's flag nullified.
+    # https://msuspartans.com/documents/download/2023/9/30/Michigan_State_vs._Iowa_Game_Book_-_Sept._30.pdf
+    "401520281102869001": {"unit": "D"},
+    # Flag followed Maryland's fourth-down run and was enforced on change of possession.
+    # https://ohiostatebuckeyes.com/documents/download/2023/10/7/Ohio_State_Box_Score_vs._Maryland_10-7-23.PDF
+    "401520307104916601": {"unit": "O"},
+    # Video review overturned the original scrimmage play and confirmed targeting.
+    # https://scarletknights.com/documents/download/2023/10/14/RU07.PDF
+    "401520324102958001": {"unit": "D"},
+    # False start directly precedes a punt in the official sequence.
+    # https://msuspartans.com/documents/download/2023/11/4/Michigan_vs._Nebraska_Game_Book_-_Nov_4.pdf
+    "401520369102925609": {"unit": "S"},
+    # Maryland punted on the same down after the quarter break.
+    # https://scarletknights.com/documents/download/2023/11/25/RU12.PDF
+    "401520439103999601": {"unit": "S"},
+    # Illinois' next snap after the fourth-and-goal false start was a field goal.
+    # https://plus.philsteele.com/Pdf/BOXSCORES/2024/Week_05/illinois_penn%20st.pdf
+    "401628495102986404": {"unit": "S"},
+    # ESPN lists Wyatt's recovery as a rush. The game book records a blocked punt.
+    # https://static.iuhoosiers.com/custompages/stats/fb/2024/24-FB-Game05.pdf
+    "401628496104989202": {"unit": "S"},
+    # Game book places the false start directly before Penn State's fourth-down punt.
+    # https://uwbadgers.com/sports/football/stats/2024/penn-state/boxscore/15304
+    "401628531103924703": {"unit": "S"},
+    # The game book charges Michigan for illegal formation. CBS identifies the punt.
+    # https://s3.us-east-2.amazonaws.com/sidearm.nextgen.sites/mgoblue.com/documents/2024/11/2/20241102-fbl-oregon.PDF
+    # https://www.cbssports.com/college-football/gametracker/expert-picks/NCAAF_20241102_OREG%40MICH/
+    "401628536103956604": {"team": 130, "kind": "Illegal Formation", "unit": "S"},
+    # Iowa punted on the same down after the flag.
+    # https://dispatch-cdn.its.uiowa.edu/athletics.gameday/c/1376351094/iafb24_112324_maryland.pdf
+    "401628556102979901": {"unit": "S"},
+    # Game book identifies the two Washington fouls and the enforcement distances.
+    # https://ohiostatebuckeyes.com/documents/download/2025/9/27/Ohio_State_vs._Washington_Final_Stats_9-27-25.PDF
+    "401752852101919905": {"kind": "Sideline Interference", "yards": 11},
+    "401752852101938606": {"kind": "Unsportsmanlike Conduct", "yards": 8},
+    # Oregon holding on a rush. The three-yard loss was on an interception return,
+    # followed by a distinct unsportsmanlike flag charged to Oregon's defense.
+    # https://goducks.com/documents/download/2025/10/19/7_-__8_Oregon_56__Rutgers_10.PDF
+    "401752876101936302": {"kind": "Holding"},
+    "401752876101995801": {"discard": True, "expected_kind": "Unclassified"},
+    "401752876101995802": {"kind": "Unsportsmanlike Conduct"},
+    # The game book records the flag separately after the try at the kickoff spot.
+    # https://gohuskies.com/documents/download/2025/10/25/ILLWASH_Final_Stats.pdf
+    "401752880690": {"unit": "S"},
+    # The game book records Slusher's foul once, from the Purdue 17 to the 8.
+    # https://storage.googleapis.com/purduesports-com-prod/2025/11/16/OvauP2zFj2r8Kr38qjOcQ3PFlcAkewyJEvAdFZoe.pdf
+    "401752902234": {"discard": True, "expected_kind": "Unsportsmanlike Conduct"},
+    # The game book and CBS record only the five-yard kicker foul. That row is already counted.
+    # https://storage.googleapis.com/huskers-com-prod/2026/10/04/390M5kXgMyCoaWBOdlaUC7ZD1GhYbwUo9lf4GnTY.pdf
+    "40185847536": {"discard": True, "expected_kind": "Holding"},
+    # The false start occurred on Ohio State's extra-point sequence.
+    # https://www.cbssports.com/college-football/gametracker/playbyplay/NCAAF_20261010_MD%40OHIOST/
+    "40185848380": {"unit": "S"},
+    # Taupaki was part of the third-down tackle and CBS labels the foul as defense.
+    # https://www.cbssports.com/college-football/gametracker/playbyplay/NCAAF_20261031_PURDUE%40PSU/
+    "40185850629": {"unit": "D"},
+    # Washington lineman removed his helmet after the touchdown, enforced on the kickoff.
+    # https://sports.yahoo.com/college-football/articles/oregon-ducks-vs-washington-huskies-000001054.html
+    "401858541559": {"unit": "O"},
+}
+
 def named_player(text):
     for match in PLAYER.finditer(re.split(r"\b(?:enforced|declined)\b", text, maxsplit=1, flags=re.I)[0]):
         name = match[1].strip()
@@ -138,7 +210,8 @@ def summarize(records):
         if play["penalty_offset"] or OFFSET.search(text):
             continue
         declined = bool(play["penalty_all_declined"] or play["penalty_enforcement"] == "declined" or DECLINED.search(text))
-        team = play["penalty_team_id"]
+        review = REVIEWED_CALLS.get(str(play["id"]), {})
+        team = review.get("team", play["penalty_team_id"])
         if team not in sides or MIXED_DECLINE.search(text) or sum(bool(p.strip()) for p in clauses[1:]) > 1 or (
             len(clauses) > 1 and (ENFORCED.search(clauses[0]) or re.search(r"\bpenalty,", text, re.I))
         ):
@@ -149,14 +222,16 @@ def summarize(records):
             unresolved += 1
             continue
         clause = clauses[-1]
-        kind = penalty_type(play["penalty_detail"], clause)
+        kind = review.get("kind") or penalty_type(play["penalty_detail"], clause)
+        if review.get("discard") and kind == review["expected_kind"]:
+            continue
         name = named_player(clause)
-        unit = penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
+        unit = review.get("unit") or penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
         key = (team, kind, name, declined, unit)
         counts[key] += 1
         if not declined:
             try:
-                yards[key] += abs(int(play["yds_penalty"]))
+                yards[key] += abs(int(review.get("yards", play["yds_penalty"])))
             except (TypeError, ValueError):
                 unknown_yards[key] += 1
     return [[*key, count, yards[key], unknown_yards[key]] for key, count in counts.items()], unresolved
