@@ -8,7 +8,7 @@ const team = get("team");
 const direction = get("direction");
 const unit = get("unit");
 const oppositeUnit = {O: "D", D: "O", S: "S", U: "U"};
-const fmt = number => number.toFixed(2);
+const fmt = number => number.toFixed(1);
 const penaltyGroups = new Map([
   ["Pre-snap & formation", ["False Start", "Delay of Game", "Offside", "Illegal Formation", "Substitution Infraction",
     "Illegal Snap", "Illegal Shift", "Illegal Motion", "Encroachment", "Disconcerting Signals", "12 Men on the Field",
@@ -148,19 +148,23 @@ function table(id, columns, rows, sorted = false) {
 
 function renderBreakdown(own, peers, peerGames, kinds) {
   get("mix-title").textContent = `${own.name} vs. Big Ten peers`;
+  const metric = get("mix-metric").value;
+  const yards = metric === "yards";
+  const labelUnit = yards ? "yds/G" : "calls/G";
+  const showTick = get("mix-tick").checked && peerGames > 0;
+  const showRank = get("mix-rank").checked;
   const rows = [];
+
   function addRow(label, kind, category, rowClass) {
     const stats = summarize(own, kind, category);
     const peerStats = empty();
-    const rate = stats.total / own.games;
-    let rank = 1;
-    for (const [, peer] of peers) {
-      const peerPenalty = summarize(peer, kind, category);
-      merge(peerStats, peerPenalty);
-      if (peerPenalty.total / peer.games > rate) rank++;
-    }
-    rows.push([[label, fmt(rate), peerGames ? fmt(peerStats.total / peerGames) : "—",
-      yardsText(stats, own.games), peerGames ? yardsText(peerStats, peerGames) : "—", rank], rowClass]);
+    const rates = peers.map(([, peer]) => {
+      const penalty = summarize(peer, kind, category);
+      merge(peerStats, penalty);
+      return penalty[metric] / peer.games;
+    });
+    rows.push({label, rowClass, stats, peerStats, rates, rate: stats[metric] / own.games,
+      benchmark: peerGames ? peerStats[metric] / peerGames : 0});
   }
   for (const category of labels) {
     const types = kinds.filter(kind => groupFor(kind) === category);
@@ -184,7 +188,53 @@ function renderBreakdown(own, peers, peerGames, kinds) {
       }), kind, category, kind === type.value ? "type-row selected" : "type-row");
     }
   }
-  table("breakdown", [["Penalty"], ["Team calls/G"], ["Peer calls/G"], ["Team yds/G"], ["Peer yds/G"], ["Call rank"]], rows);
+  const scale = Math.max(1, Math.ceil(Math.max(0, ...rows.flatMap(row => [row.rate, row.benchmark]))));
+  const directionLabel = isDrawn() ? "Penalties drawn" : "Penalties committed";
+  const overlays = showTick ? " · Tick shows the Big Ten average" : "";
+  const rankNote = showRank ? " · Highest rate ranks first" : "";
+  get("mix-scale").textContent = `${directionLabel} · Scale 0–${scale} ${labelUnit}${overlays}${rankNote}`;
+
+  const chartRows = rows.map(({label, rowClass, stats, peerStats, rates, rate, benchmark}) => {
+    const chart = document.createElement("div");
+    const values = document.createElement("div");
+    values.className = "mix-value";
+    const value = document.createElement("strong");
+    value.textContent = `${yards ? yardsText(stats, own.games) : fmt(rate)} ${labelUnit}`;
+    const count = document.createElement("small");
+    count.textContent = yards ? `${yardsText(stats)} yards` : `${stats.total} calls`;
+    values.append(value, count);
+    if (showTick) {
+      const average = document.createElement("small");
+      average.className = "mix-average";
+      average.textContent = `B1G avg ${yards ? yardsText(peerStats, peerGames) : fmt(benchmark)}`;
+      values.append(average);
+    }
+    if (showRank) {
+      const {rank, n, percentile} = PeerContext.stats(rate, [rate, ...rates]);
+      if (rank !== null) {
+        const badge = document.createElement("span");
+        badge.className = "peer-badge";
+        badge.textContent = `#${rank} of ${n} · ${Math.round(percentile)}%ile`;
+        values.append(badge);
+      }
+    }
+    const track = document.createElement("div");
+    track.className = "mix-track";
+    track.setAttribute("aria-hidden", "true");
+    const fill = document.createElement("div");
+    fill.className = "mix-fill";
+    fill.style.width = `${100 * rate / scale}%`;
+    track.append(fill);
+    if (showTick) {
+      const tick = document.createElement("span");
+      tick.className = "mix-tick";
+      tick.style.left = `${100 * benchmark / scale}%`;
+      track.append(tick);
+    }
+    chart.append(values, track);
+    return [[label, chart], rowClass];
+  });
+  table("breakdown", [["Penalty"], [yards ? "Yards per game" : "Calls per game"]], chartRows);
 }
 
 function render() {
@@ -283,6 +333,7 @@ group.onchange = () => {
 };
 for (const select of [type, team]) select.onchange = () => { if (data) { limit = 25; render(); } };
 get("more").onclick = () => { limit += 25; render(); };
+for (const id of ["mix-metric", "mix-tick", "mix-rank"]) get(id).onchange = () => { if (sample) render(); };
 
 fetch("penalties.json?v=audit").then(response => {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);

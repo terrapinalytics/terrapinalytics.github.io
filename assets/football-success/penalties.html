@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Big Ten Football Officiating</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../peer-context.css">
   <style>
     .penalty-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
     .penalty-table th, .penalty-table td { padding: .5rem .45rem; border-bottom: 1px solid var(--line); text-align: right; }
@@ -19,9 +20,26 @@
     .penalty-table tbody button { padding: .2rem .4rem; }
     .penalty-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .table-wrap { overflow-x: auto; }
+    .mix-controls, .mix-options, .mix-value { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+    .mix-controls { margin-bottom: .7rem; }
+    .mix-options label { display: inline-flex; align-items: center; gap: .35rem; }
+    .mix-options input { margin: 0; accent-color: var(--red); }
+    #breakdown { table-layout: fixed; }
+    #breakdown th:first-child { width: 32%; }
+    #breakdown td:first-child button { overflow-wrap: anywhere; max-width: 100%; }
+    #breakdown th, #breakdown td { text-align: left; }
+    .mix-value { gap: .2rem .65rem; margin-bottom: .35rem; }
+    .mix-value small, #mix-scale { color: var(--muted); }
+    #mix-scale { font-size: .875rem; margin: 0 0 .5rem; }
+    .mix-track { position: relative; height: 8px; background: #e9e2d9; border-radius: 4px; }
+    .mix-fill { height: 100%; background: var(--red); border-radius: 4px; }
+    .mix-tick { position: absolute; inset-block: -3px; width: 3px; transform: translateX(-50%); background: #24566b;
+      box-shadow: 0 0 0 1px var(--white); border-radius: 1px; }
+    .mix-value .mix-average { color: #24566b; }
     @media(max-width: 620px) { .penalty-filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
   </style>
-  <script src="penalties.js?v=audit" defer></script>
+  <script src="../peer-context.js" defer></script>
+  <script src="penalties.js?v=peer-bars" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -51,6 +69,14 @@
     </section>
     <section class="panel" id="mix" hidden>
       <div class="section-heading"><h2 id="mix-title"></h2><p>Expand a group to compare individual penalty types.</p></div>
+      <div class="mix-controls">
+        <label>Metric<select id="mix-metric"><option value="total">Calls per game</option><option value="yards">Yards per game</option></select></label>
+        <div class="mix-options" role="group" aria-label="Peer comparison overlays">
+          <label><input type="checkbox" id="mix-tick" checked> Peer average tick</label>
+          <label><input type="checkbox" id="mix-rank" checked> Rank and percentile</label>
+        </div>
+      </div>
+      <p id="mix-scale"></p>
       <div class="table-wrap"><table class="penalty-table" id="breakdown" aria-labelledby="mix-title"></table></div>
     </section>
   </main>
