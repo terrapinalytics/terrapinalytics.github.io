@@ -12,7 +12,8 @@ MIXED_DECLINE = re.compile(r"\bdeclined\s+(?:-?\d+ yards?\b|.{0,100}\benforced\b
 ENFORCED = re.compile(r"\benforced\b|\bto the\b|\b\d+ yards?\b", re.I)
 KICK_TYPES = re.compile(r"kickoff|\bpunt\b|field goal|extra point", re.I)
 KICK_PLAY = re.compile(r"\b(?:punts?\s+\d+|punt attempt|kickoff|field[ -]goal attempt|extra[ -]point|kick attempt)\b", re.I)
-KICK_FOULS = {"Kick Catch Interference", "Roughing the Kicker", "Running Into Kicker", "Roughing the Holder"}
+KICK_FOULS = {"Kick Catch Interference", "Roughing the Kicker", "Running Into Kicker", "Roughing the Holder",
+              "Illegal Contact With Snapper"}
 SCRIMMAGE_FOULS = {"Intentional Grounding", "Ineligible Downfield", "Pass Interference", "Roughing the Passer",
                     "Illegal Forward Pass", "Illegal Touch-Pass"}
 SCRIMMAGE_ACTION = re.compile(r"\b(?:rush(?:es|ed)?|runs?)\s+(?:up|left|right|middle|for|to)|"
@@ -43,21 +44,81 @@ def named_player(text):
     return None
 
 
-def penalty_unit(play, team, sides, kind):
+DEAD_BALL_TYPES = {"False Start", "Delay of Game", "Illegal Snap", "Encroachment", "Disconcerting Signals"}
+NO_PLAY = re.compile(r"\bno play\b", re.I)
+
+TYPE_ALIASES = {
+    "Ineligible Downfield": ("ineligiblereceiverdownfield", "ineligibledownfield"),
+    "Illegal Use of Hands": ("illegaluseofthehands", "illegaluseofhands"),
+    "Assisting the Runner": ("assistingtherunner", "helpingtherunner"),
+    "Illegal Block": ("illegalblockinback",),
+    "False Start": ("falsestart",),
+    "Roughing the Passer": ("roughingthepasser",),
+    "Delay of Game": ("delayofgame",),
+    "Unsportsmanlike Conduct": ("unsportsmanlikeconduct",),
+    "Face Mask": ("facemask",),
+    "Illegal Contact With Snapper": ("illegalcontactwithsnapper",),
+    "Illegal Contact": ("illegalcontact",),
+    "Equipment Violation": ("equipmentviolation",),
+    "Return From Out of Bounds": ("returnfromoutofbounds",),
+}
+
+
+def penalty_type(detail, clause):
+    if detail and detail not in {"Missing", "Declined"}:
+        return TYPES.get(detail, detail)
+    # Read only the foul clause, allowing for ESPN's run-together labels.
+    description = re.split(r"[(]|\bon\s|\benforced\b|\bdeclined\b|\s-?\d+\s+yards?\b", clause, maxsplit=1, flags=re.I)[0]
+    compact = re.sub(r"[^a-z]", "", description.lower())
+    return next((label for label, aliases in TYPE_ALIASES.items() if compact.endswith(aliases)), "Unclassified")
+
+
+def play_context(play):
     description = play["text"] or ""
     # A merged scoring row can describe a try after the flag. Read the action before it.
     action = re.split(r"\bpenalty\b", description, maxsplit=1, flags=re.I)[0]
     if (play["kickoff_play"] or play["punt_play"] or KICK_TYPES.search(play["type.text"] or "")
-            or kind in KICK_FOULS or (not play["scrimmage_play"] and
-                (play["field_goal_result"] or KICK_PLAY.search(action)))):
+            or (not play["scrimmage_play"] and (play["field_goal_result"] or KICK_PLAY.search(action)))):
+        return "S"
+    if play["scrimmage_play"] or SCRIMMAGE_ACTION.search(action):
+        return "scrimmage"
+    return None
+
+
+def replay_context(play, kind, following):
+    if (play["down"] not in (0, 4) or not play["drive.id"] or play["penalty_all_declined"]
+            or DECLINED.search(play["penalty_text"] or "")
+            or not (play["penalty_no_play"] or kind in DEAD_BALL_TYPES or NO_PLAY.search(play["text"] or ""))):
+        return None
+    for next_play in following:
+        if (next_play["period"] != play["period"] or next_play["drive.id"] != play["drive.id"]
+                or next_play["pos_team_id"] != play["pos_team_id"]):
+            break
+        raw_type = next_play["type.text"]
+        if raw_type == "Timeout":
+            continue
+        if next_play["down"] != play["down"]:
+            break
+        context = play_context(next_play)
+        if context or raw_type != "Penalty" or next_play["penalty_all_declined"]:
+            return context
+    return None
+
+
+def penalty_unit(play, team, sides, kind, following=()):
+    context = play_context(play)
+    if context == "S" or kind in KICK_FOULS:
         return "S"
     possession = play["pos_team_id"]
     if possession not in sides:
         return "U"
-    if (play["scrimmage_play"] or kind in SCRIMMAGE_FOULS or SCRIMMAGE_ACTION.search(action)
-            or play["down"] in (1, 2, 3)):
+    if context == "scrimmage" or kind in SCRIMMAGE_FOULS or play["down"] in (1, 2, 3):
         return "O" if team == possession else "D"
-    # A flag on fourth down can precede either a kick or a scrimmage play.
+    replay = replay_context(play, kind, following)
+    if replay == "S":
+        return "S"
+    if replay == "scrimmage":
+        return "O" if team == possession else "D"
     return "U"
 
 
@@ -67,7 +128,8 @@ def summarize(records):
     yards = Counter()
     unknown_yards = Counter()
     unresolved = 0
-    for play in records:
+    plays = sorted(records, key=lambda play: play["game_play_number"])
+    for index, play in enumerate(plays):
         if not play.get("penalty_count"):
             continue
         text = play["penalty_text"] or ""
@@ -86,10 +148,11 @@ def summarize(records):
                 play["penalty_enforcement"] in {"no_play", "negating_foul", "play_stands"}):
             unresolved += 1
             continue
-        kind = play["penalty_detail"]
-        kind = TYPES.get(kind, kind) if kind and kind not in {"Missing", "Declined"} else "Unclassified"
-        name = named_player(clauses[-1])
-        key = (team, kind, name, declined, penalty_unit(play, team, sides, kind))
+        clause = clauses[-1]
+        kind = penalty_type(play["penalty_detail"], clause)
+        name = named_player(clause)
+        unit = penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
+        key = (team, kind, name, declined, unit)
         counts[key] += 1
         if not declined:
             try:

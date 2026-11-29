@@ -16,13 +16,13 @@ const penaltyGroups = new Map([
   ["Personal fouls & conduct", ["Personal Foul", "Unsportsmanlike Conduct", "Face Mask", "Roughing the Passer",
     "Unnecessary Roughness", "Targeting", "Horse Collar Tackle", "Roughing the Kicker", "Roughing the Holder",
     "Tripping", "Sideline Interference"]],
-  ["Holding & blocking", ["Holding", "Illegal Block", "Illegal Use of Hands", "Block Below the Waist", "Chop Block", "Clipping"]],
-  ["Passing & receiver rules", ["Pass Interference", "Intentional Grounding", "Ineligible Downfield", "Illegal Forward Pass"]],
-  ["Kicking & returns", ["Kick Catch Interference", "Running Into Kicker", "Leaping"]]
+  ["Holding & blocking", ["Holding", "Illegal Block", "Illegal Use of Hands", "Block Below the Waist", "Chop Block", "Clipping", "Assisting the Runner"]],
+  ["Passing & receiver rules", ["Pass Interference", "Intentional Grounding", "Ineligible Downfield", "Illegal Forward Pass", "Illegal Contact"]],
+  ["Kicking & returns", ["Kick Catch Interference", "Running Into Kicker", "Leaping", "Illegal Contact With Snapper"]]
 ]);
 const groupByType = new Map([...penaltyGroups].flatMap(([label, kinds]) => kinds.map(kind => [kind, label])));
-const groupFor = kind => groupByType.get(kind) || "Other & unclassified";
-const labels = [...penaltyGroups.keys(), "Other & unclassified"];
+const groupFor = kind => kind === "Unclassified" ? null : groupByType.get(kind) || "Other penalties";
+const labels = [...penaltyGroups.keys(), "Other penalties"];
 const expanded = new Set();
 let data;
 let view = "teams";
@@ -38,7 +38,7 @@ function options(select, entries, fallback) {
 }
 
 function empty() {
-  return {total: 0, declined: 0, yards: 0, missing: 0};
+  return {total: 0, declined: 0, yards: 0, missing: 0, missingUnit: 0, missingType: 0};
 }
 
 function merge(target, source) {
@@ -62,7 +62,6 @@ function collect() {
   const kinds = new Set();
   let games = 0;
   let unresolved = 0;
-  let unknownUnit = 0;
   for (const [year, , members, league, penalties, skipped] of data.games) {
     if (year !== Number(season.value) || (scope.value === "league" && !league)) continue;
     games++;
@@ -71,13 +70,13 @@ function collect() {
     for (const [charged, kind, player, declined, chargedUnit, count, yards, missing] of penalties) {
       const id = drawn ? members.find(member => member !== charged) : charged;
       if (!members.includes(id)) continue;
-      kinds.add(kind);
+      if (groupFor(kind)) kinds.add(kind);
       if ((calls.value === "accepted" && declined) || (calls.value === "declined" && !declined)) continue;
       const teamUnit = drawn ? oppositeUnit[chargedUnit] : chargedUnit;
-      if (teamUnit === "U") unknownUnit += count;
       if (unit.value && unit.value !== teamUnit) continue;
       const row = teams.get(id);
-      const stats = {total: count, declined: declined ? count : 0, yards, missing};
+      const stats = {total: count, declined: declined ? count : 0, yards, missing,
+        missingUnit: teamUnit === "U" ? count : 0, missingType: kind === "Unclassified" ? count : 0};
       add(row.counts, kind, stats);
       if (drawn || !player) continue;
       const key = JSON.stringify([id, player.toLowerCase()]);
@@ -85,7 +84,7 @@ function collect() {
       add(players.get(key).counts, kind, stats);
     }
   }
-  return {teams: [...teams].filter(([, row]) => row.games), players: [...players.values()], kinds: [...kinds].sort(), games, unresolved, unknownUnit};
+  return {teams: [...teams].filter(([, row]) => row.games), players: [...players.values()], kinds: [...kinds].sort(), games, unresolved};
 }
 
 function summarize(row, kind, category) {
@@ -189,7 +188,7 @@ function renderBreakdown(own, peers, peerGames, kinds) {
 }
 
 function render() {
-  const {teams, players, kinds, games, unresolved, unknownUnit} = sample;
+  const {teams, players, kinds, games, unresolved} = sample;
   const selected = Number(team.value);
   const kind = type.value;
   const category = group.value;
@@ -205,8 +204,9 @@ function render() {
   const dated = Number(season.value) === Math.max(...data.games.map(row => row[0])) ? ` · Through ${data.asOf}` : "";
   const callDetail = drawn ? `${overall.total} selected calls against opponents`
     : `${named} of ${overall.total} selected Big Ten calls name a player`;
-  const unitDetail = !unit.value && unknownUnit ? ` · ${unknownUnit} calls with unclear units` : "";
-  get("status").textContent = `${games} covered games${dated} · ${callDetail}${unitDetail} · ${unresolved} ambiguous play rows skipped`;
+  const unitDetail = overall.missingUnit ? ` · ${overall.missingUnit} without a unit` : "";
+  const typeDetail = overall.missingType ? ` · ${overall.missingType} without a penalty type` : "";
+  get("status").textContent = `${games} covered games${dated} · ${callDetail}${unitDetail}${typeDetail} · ${unresolved} ambiguous play rows skipped`;
   get("direction-filter").hidden = !teamView;
   get("player-attribution").hidden = teamView;
   get("comparison").hidden = false;
@@ -284,7 +284,7 @@ group.onchange = () => {
 for (const select of [type, team]) select.onchange = () => { if (data) { limit = 25; render(); } };
 get("more").onclick = () => { limit += 25; render(); };
 
-fetch("penalties.json?v=units").then(response => {
+fetch("penalties.json?v=audit").then(response => {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.json();
 }).then(result => {

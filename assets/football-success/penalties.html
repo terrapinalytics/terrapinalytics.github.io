@@ -21,7 +21,7 @@
     .table-wrap { overflow-x: auto; }
     @media(max-width: 620px) { .penalty-filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
   </style>
-  <script src="penalties.js?v=units" defer></script>
+  <script src="penalties.js?v=audit" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -35,7 +35,7 @@
         <label>Games<select id="scope"><option value="league">Big Ten games</option><option value="all">All covered games</option></select></label>
         <label>Calls<select id="calls"><option value="accepted">Accepted only</option><option value="all">Accepted and declined</option><option value="declined">Declined only</option></select></label>
         <label id="direction-filter">Team penalties<select id="direction"><option value="committed">Committed</option><option value="drawn">Drawn from opponents</option></select></label>
-        <label>Unit<select id="unit"><option value="">All units</option><option value="O">Offense</option><option value="D">Defense</option><option value="S">Special teams</option><option value="U">Unclear</option></select></label>
+        <label>Unit<select id="unit"><option value="">All units</option><option value="O">Offense</option><option value="D">Defense</option><option value="S">Special teams</option></select></label>
         <label>Penalty group<select id="group"></select></label>
         <label>Penalty type<select id="type"></select></label>
         <label>Team<select id="team"></select></label>
