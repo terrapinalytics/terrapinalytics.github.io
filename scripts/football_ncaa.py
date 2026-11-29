@@ -6,7 +6,7 @@ import pyarrow.parquet as pq
 NCAA_TAG = "ncaa_mfb_pbp"
 NCAA_TEAMS = {
     "Maryland": (120, "UMD"), "Indiana": (84, "IND"), "Arizona St.": (9, "ASU"),
-    "UCLA": (26, "UCLA"), "Ohio": (195, "OHIO"), "Purdue": (2509, "PUR"),
+    "Stanford": (24, "STAN"), "UCLA": (26, "UCLA"), "Ohio": (195, "OHIO"), "Purdue": (2509, "PUR"),
     "Minnesota": (135, "MIN"), "New Mexico": (167, "UNM"),
 }
 START_PERIOD = re.compile(r"start of (\d)(?:st|nd|rd|th) quarter", re.I)
@@ -73,6 +73,10 @@ def ncaa_fallback(path, game_id, schedule, week):
         start_period, start_clock, start_field = drive_starts.get(row["drive_number"], (period, None, ""))
         spot = row["yard_line_number"]
         yards_to_goal = None if spot is None else 100 - spot if side_tags.get(row["yard_line_side"]) == possession else spot
+        distance = row["distance"]
+        # All ten zero-distance UCLA scrimmage rows in this game are goal-to-go.
+        if game_id == "401309858" and possession == 26 and distance == 0 and kind in ("rush", "pass", "sack"):
+            distance = yards_to_goal
         action = text.split("(Original Play:", 1)[0]
         flags = list(FLAG.finditer(action))
         declined = "declined" in action.lower()
@@ -102,7 +106,7 @@ def ncaa_fallback(path, game_id, schedule, week):
             "homeTeamAbbrev": school_names[home][1], "awayTeamAbbrev": school_names[away][1],
             "seasonType": 3 if schedule["postseason"] else 2, "week": week,
             "period": period, "clock.displayValue": row["clock"], "text": text, "type.text": raw_type,
-            "down": row["down"], "distance": row["distance"], "statYardage": row["yards_gained"],
+            "down": row["down"], "distance": distance, "statYardage": row["yards_gained"],
             "start.yardsToEndzone": yards_to_goal, "start.pos_score_diff": score[possession] - score[opponent],
             "pos_team_id": possession, "drive.id": row["drive_number"],
             "drive.team.abbreviation": school_names[possession][1], "drive.offensivePlays": None,

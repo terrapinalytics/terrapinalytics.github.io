@@ -68,6 +68,8 @@ def main():
         with ThreadPoolExecutor(max_workers=12) as pool:
             downloads = [pool.submit(fetch, f'{RELEASE}/{tag}/play_by_play_{year}.parquet',
                                      inputs / filename) for filename, tag, year in sources]
+            downloads.extend(pool.submit(fetch, f'{RELEASE}/espn_cfb_team_box/team_box_{year}.parquet',
+                                         inputs / f'box-{year}.parquet') for year in changed_years)
             downloads.extend(pool.submit(fetch, f'{RELEASE}/{config["NCAA_TAG"]}/{config["NCAA_TAG"]}_{year}.parquet',
                                          inputs / f'ncaa-{year}.parquet')
                              for year in changed_years if year in config['NCAA_YEARS'])

@@ -21,8 +21,8 @@ from football_ncaa import NCAA_TAG, RATE_BOWL_BOOK, ncaa_fallback
 
 MARYLAND = 120
 YEARS = tuple(range(2014, 2027))
-HISTORY_REVISION = 2
-NCAA_YEARS = {2014, 2017, 2025}
+HISTORY_REVISION = 3
+NCAA_YEARS = {2014, 2017, 2021, 2025}
 TEAMS = {
     356: "Illinois", 84: "Indiana", 2294: "Iowa", 120: "Maryland", 130: "Michigan",
     127: "Michigan State", 135: "Minnesota", 158: "Nebraska", 77: "Northwestern",
@@ -33,8 +33,8 @@ JOINED_2024 = {2483, 26, 30, 264}
 MATCHED_GAMES = 11
 # Conference championships that the source assigns to a regular-season week.
 TITLE_GAMES = {400609076, 400609096, 400852677, 400852682, 400926942, 400926946,
-               400955149, 400955156, 401056702, 401056704, 401132974, 401132975,
-               401249561, 401247144, 401331159, 401331447, 401437031, 401437035,
+               400955149, 400955156, 401056702, 401056704, 401132973, 401132983,
+               401249434, 401247349, 401331159, 401331447, 401437031, 401437035,
                401539475, 401539480, 401673464, 401777353}
 FALLBACK_YEARS = {2014, 2017, 2021, 2022, 2023, 2024}
 RELEASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp"
@@ -144,7 +144,7 @@ def fallback_flag(row):
 def cfbd_fallback(path, game_id, scores, postseason):
     """Normalize a game absent from the ESPN drives feed."""
     columns = """
-    game_id id_play game_play_number home_team_id away_team_id home_team away_team pos_team pos_score_diff_start
+    game_id game_play_number home_team_id away_team_id home_team away_team pos_team pos_score_diff_start
     week period clock_minutes clock_seconds
     play_type play_text drive_id drive_result drive_start_period drive_time_minutes_start drive_time_seconds_start
     drive_start_yards_to_goal rush pass sack int down distance yards_to_goal yards_gained offense_score_play
@@ -153,7 +153,7 @@ def cfbd_fallback(path, game_id, scores, postseason):
     """.split()
     table = pq.read_table(path, columns=columns, filters=[("game_id", "=", game_id)])
     results = []
-    for row in table.to_pylist():
+    for row_index, row in enumerate(table.to_pylist(), 1):
         home, away = row["home_team"], row["away_team"]
         home_id, away_id = row["home_team_id"], row["away_team_id"]
         names = {home: home_id, away: away_id}
@@ -163,7 +163,7 @@ def cfbd_fallback(path, game_id, scores, postseason):
             "game_id": row["game_id"], "game_play_number": row["game_play_number"],
             "homeTeamId": home_id, "awayTeamId": away_id, "homeTeamName": home, "awayTeamName": away,
             "homeFinalScore": scores[0], "awayFinalScore": scores[1], "seasonType": 3 if postseason else 2, "week": row["week"],
-            "id": f"cfbd:{int(row['id_play'])}", "text": row["play_text"], "type.text": row["play_type"],
+            "id": f"cfbd:{game_id}:{row_index}", "text": row["play_text"], "type.text": row["play_type"],
             "period": row["period"], "clock.displayValue": format_clock(row["clock_minutes"], row["clock_seconds"]),
             "down": int(row["down"] or 0), "distance": int(row["distance"] or 0),
             "start.yardsToEndzone": int(row["yards_to_goal"] or 0),
@@ -174,7 +174,7 @@ def cfbd_fallback(path, game_id, scores, postseason):
             "drive.start.clock.displayValue": format_clock(row["drive_time_minutes_start"], row["drive_time_seconds_start"]),
             "statYardage": int(row["yards_gained"]) if row["yards_gained"] is not None else None,
             "pass": row["pass"], "rush": row["rush"], "sack": row["sack"],
-            "scrimmage_play": any(row[key] for key in ("pass", "rush", "sack", "int", "turnover_vec")),
+            "scrimmage_play": any(row[key] for key in ("pass", "rush", "sack", "int")),
             "kneel_down": False, "penalty_negated_play": False, "penalty_no_play": row["penalty_no_play"],
             "penalty_offset": row["penalty_offset"], "penalty_enforcement": None, "penalty_in_text": False,
             "penalty_flag": row["penalty_flag"], "isPenalty": row["penalty_flag"],
@@ -289,6 +289,14 @@ def build_season(source, schedule, year):
     path = source / f"{year}.parquet"
     sources = [{"season": year, "url": f"{RELEASE}/play_by_play_{year}.parquet",
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}]
+    box_path = source / f"box-{year}.parquet"
+    box_url = RELEASE.replace("espn_cfb_pbp", "espn_cfb_team_box") + f"/team_box_{year}.parquet"
+    sources.append({"season": year, "url": box_url, "sha256": hashlib.sha256(box_path.read_bytes()).hexdigest()})
+    box = collections.defaultdict(dict)
+    for row in pq.read_table(box_path, columns=["game_id", "team_id", "totalPenaltiesYards"]).to_pylist():
+        value = re.fullmatch(r"(\d+)\s*-\s*(\d+)", str(row["totalPenaltiesYards"]).strip())
+        if value:
+            box[str(row["game_id"])][int(row["team_id"])] = [int(value[1]), int(value[2])]
     scheduled = {row["id"]: row for row in schedule}
     by_game = collections.defaultdict(dict)
     for play in read_season(path):
@@ -299,6 +307,9 @@ def build_season(source, schedule, year):
     if fallback_path.exists():
         for game_id in sorted(scheduled.keys() - by_game.keys()):
             game = scheduled[game_id]
+            # The alternate CFBD sequence repeats several UCLA–Stanford snaps.
+            if game_id == "401309858":
+                continue
             scores = game["scores"] if game["home"] == game["team"] else game["scores"][::-1]
             records = cfbd_fallback(fallback_path, int(game_id), scores, game["postseason"])
             if records:
@@ -314,7 +325,7 @@ def build_season(source, schedule, year):
         ncaa_games = []
         for game_id in sorted(scheduled.keys() - by_game.keys()):
             game = scheduled[game_id]
-            records = ncaa_fallback(ncaa_path, game_id, game, game.get("week") or {"400547919": 5, "400548269": 5, "400935239": 2, "401778314": 1}.get(game_id))
+            records = ncaa_fallback(ncaa_path, game_id, game, game.get("week") or {"400547919": 5, "400548269": 5, "400935239": 2, "401309858": 4, "401778314": 1}.get(game_id))
             if records:
                 by_game[game_id] = {row["id"]: row for row in records}
                 ncaa_games.append(game_id)
@@ -338,7 +349,11 @@ def build_season(source, schedule, year):
         teams = (head["homeTeamId"], head["awayTeamId"])
         regular = head["seasonType"] == 2 and head["game_id"] not in TITLE_GAMES
         league_game = regular and all(team in members for team in teams)
+        game_box = box[str(head["game_id"])]
+        if set(game_box) != set(teams):
+            raise ValueError(f"Incomplete penalty box score for game {head['game_id']}")
         append_penalty_game(penalties, year, records, TEAMS, league_game)
+        penalties[-1].append([[team, *game_box[team]] for team in teams])
         drives, excluded, withheld = prepare_drives(records)
         for team in teams:
             if team not in output:
