@@ -10,10 +10,10 @@ page-layout: full
 
 ## Current costs
 
-[Open the current costs dashboard in its own page](../assets/articles/student-fee-dashboard/index.html?v=historic-prices) · [Download current costs (CSV)](../assets/articles/student-fee-dashboard/P4_Student_Annual_Athletics_Cost.csv)
+[Open the current costs dashboard in its own page](../assets/articles/student-fee-dashboard/index.html?v=dated-subtotals) · [Download costs (CSV)](../assets/articles/student-fee-dashboard/P4_Student_Annual_Athletics_Cost.csv)
 
 ```{=html}
-<iframe class="mobile-embed" data-fit-content src="../assets/articles/student-fee-dashboard/index.html?v=historic-prices" title="Current Power Four student athletics costs"></iframe>
+<iframe class="mobile-embed" data-fit-content src="../assets/articles/student-fee-dashboard/index.html?v=dated-subtotals" title="Current Power Four student athletics costs"></iframe>
 ```
 
 ## Historical fees

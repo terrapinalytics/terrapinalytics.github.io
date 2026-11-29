@@ -78,58 +78,60 @@ function feeDetails(row) {
 function ticketDetails(row) {
   const low = dollars(row.annual_ticket_cost_or_priced_subset_usd);
   const price = row.ticket_range_upper_usd ? `${low}–${dollars(row.ticket_range_upper_usd)}` : low;
-  const fields = [['Category', row.category], ['Ticket cost used', price], ['Price coverage', row.ticket_status]];
+  const fields = [['Category', row.category], ['Current ticket price', price], ['Price coverage', row.ticket_status]];
   return `<section class="panel"><h2>Student ticket options</h2><dl>${pairs(fields)}</dl>
     <p class="package">${escape(roundMoneyInText(row.student_ticket_package))}</p><p>${escape(roundMoneyInText(row.ticket_scope))}</p>
     ${row.historical_ticket_note ? `<p>${historicalTicket(row)} ${escape(row.historical_ticket_note)}</p>` : ''}
     ${sourceLinks(row, [['ticket_sources', 'Ticket policy'], ['historical_ticket_sources', 'Outdated ticket price source']])}</section>`;
 }
 
-function historicalValue(text) {
-  return `<small class="historical-value"><strong>Outdated</strong> · ${escape(text)}</small>`;
+function yearMark(year) {
+  return `<sup class="historical-mark" title="Historical: ${escape(year)}">${escape(year)}</sup>`;
 }
 
 function historicalFee(row) {
-  if (row.historical_review !== 'Yes') return '';
   const amounts = [row.fy2024_reported_student_fee_revenue_usd, row.fy2025_reported_student_fee_revenue_usd];
-  const reported = amounts.some(amount => amount !== '');
-  const values = reported ? amounts.map(amount => amount === '' ? 'Unavailable' : dollars(amount)).join(' / ') : 'Unavailable';
-  return historicalValue('NCAA fee revenue FY2024 / FY2025: '+values);
+  if (row.historical_review !== 'Yes' || amounts.some(amount => amount === '')) return '';
+  const value = amounts[0] === amounts[1] ? dollars(amounts[0]) : amounts.map(dollars).join(' / ');
+  return `<small class="historical-value" title="Institution-wide NCAA student-fee revenue">${escape(value)}${yearMark('FY24–25')}</small>`;
 }
 
 function historicalTicket(row) {
-  if (row.historical_review !== 'Yes') return '';
-  if (!row.historical_ticket_price) return '<small class="historical-value">2024–25 / 2025–26 price unverified</small>';
-  return historicalValue(row.historical_ticket_season+' '+row.historical_ticket_price);
+  if (!row.historical_ticket_price) return '';
+  return `<small class="historical-value">${escape(row.historical_ticket_price)}${yearMark(row.historical_ticket_season)}</small>`;
 }
 
 function schoolRow(row) {
-  const total = row.annual_total_or_subtotal_usd;
-  const range = row.priced_range_upper_usd;
+  const total = row.display_subtotal_usd;
+  const range = row.display_subtotal_upper_usd;
+  const usingHistory = row.historical_ticket_used === 'Yes';
+  const approx = usingHistory ? '≈' : '';
+  const date = usingHistory ? yearMark(row.historical_ticket_season) : '';
+  const bound = usingHistory && row.historical_ticket_price.startsWith('From ') ? '+' : '';
   const cost = range ? `${dollars(total)}–${dollars(range)}` : dollars(total);
   const partial = row.total_status.startsWith('Incomplete');
   const estimated = row.price_is_approximate === 'True';
   const status = partial && estimated ? 'Est. subtotal' : partial ? 'Subtotal' : estimated ? 'Estimated' : '';
   const fee = dollars(row.annual_athletics_fee_used_usd);
-  const ticket = dollars(row.annual_ticket_cost_or_priced_subset_usd);
-  const ticketRange = row.ticket_range_upper_usd ? `${ticket}–${dollars(row.ticket_range_upper_usd)}` : ticket;
+  const ticket = dollars(row.display_ticket_usd);
+  const ticketRange = row.display_ticket_upper_usd ? `${ticket}–${dollars(row.display_ticket_upper_usd)}` : ticket;
   const short = amount => amount === 'Unverified' ? '<span title="Unverified">—</span>' : escape(amount);
   const id = 'school-' + schools.indexOf(row);
   return `<tr class="school">
       <th scope="row"><button class="school-name" type="button" data-toggle-school="${escape(row.school)}" aria-controls="${id}" aria-expanded="false">${TeamLogos.label(row.school)}</button></th>
       <td class="conference">${escape(row.conference)}</td>
       <td class="amount">${short(fee)}${historicalFee(row)}</td>
-      <td class="amount">${short(ticketRange)}${historicalTicket(row)}</td>
-      <td class="amount">${short(cost)}${status ? `<span class="status">${status}</span>` : ''}</td>
+      <td class="amount">${approx}${short(ticketRange)}${bound}${date}${usingHistory ? '' : historicalTicket(row)}</td>
+      <td class="amount">${approx}${short(cost)}${bound}${date}${!usingHistory && status ? `<span class="status">${status}</span>` : ''}</td>
     </tr><tr class="detail-row" id="${id}" data-school="${escape(row.school)}" hidden><td colspan="5">
       <div class="breakout">${feeDetails(row)}${ticketDetails(row)}</div>
     </td></tr>`;
 }
 
 const sortFields = {
-  total: 'annual_total_or_subtotal_usd',
+  total: 'display_subtotal_usd',
   fee: 'annual_athletics_fee_used_usd',
-  ticket: 'annual_ticket_cost_or_priced_subset_usd',
+  ticket: 'display_ticket_usd',
 };
 
 function render() {
