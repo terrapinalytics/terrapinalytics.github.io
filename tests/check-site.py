@@ -106,6 +106,10 @@ def main(site):
             for asset in ("app.mjs", "metrics.mjs", "score-trend.mjs", "half-box.mjs", "style.css"):
                 assert (site / "assets" / "basketball-live" / asset).is_file(), f"Missing dashboard asset {asset}"
             continue  # Listed in Explore on the homepage, outside the preview carousel.
+        if name == "football-officiating.html":
+            for asset in ("penalties.html", "penalties.js", "penalties.json"):
+                assert (site / "assets" / "football-success" / asset).is_file(), f"Missing dashboard asset {asset}"
+            continue  # Linked under Football in the Explore menu.
         preview = site / "assets" / "home" / Path(name).with_suffix(".webp")
         assert preview in home_images and preview.is_file(), f"Missing homepage screenshot for {name}"
     assert not any((urlsplit(link).hostname or "").endswith(".chatgpt.site") for link in home.links), (
