@@ -1,6 +1,7 @@
 """Check published dashboard pages and the preset views linked from articles."""
 
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import sys
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -107,8 +108,16 @@ def main(site):
                 assert (site / "assets" / "basketball-live" / asset).is_file(), f"Missing dashboard asset {asset}"
             continue  # Listed in Explore on the homepage, outside the preview carousel.
         if name == "football-officiating.html":
-            for asset in ("penalties.html", "penalties.js", "penalties.json"):
-                assert (site / "assets" / "football-success" / asset).is_file(), f"Missing dashboard asset {asset}"
+            football = site / "assets" / "football-success"
+            for asset in ("penalties.html", "penalties.js", "season-range.js", "coverage.json"):
+                assert (football / asset).is_file(), f"Missing dashboard asset {asset}"
+            coverage = json.loads((football / "coverage.json").read_text())
+            seasons = coverage.get("seasons", [])
+            assert seasons and seasons == list(range(2014, seasons[-1] + 1)), "Football history snapshot is incomplete"
+            for year in seasons:
+                folder = football / "seasons" / str(year)
+                for asset in ("penalties.json", "benchmark.json.gz", *(f"teams/{team}.json" for team, _ in coverage["teams"])):
+                    assert (folder / asset).is_file(), f"Missing {year} dashboard asset {asset}"
             continue  # Linked under Football in the Explore menu.
         preview = site / "assets" / "home" / Path(name).with_suffix(".webp")
         assert preview in home_images and preview.is_file(), f"Missing homepage screenshot for {name}"

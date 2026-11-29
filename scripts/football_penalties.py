@@ -239,7 +239,7 @@ def summarize(records):
         kind = review.get("kind") or penalty_type(play["penalty_detail"], clause)
         if review.get("discard") and kind == review["expected_kind"]:
             continue
-        name = review.get("player") or named_player(clause)
+        name = review.get("player") or (play.get("fallbackPlayer") if str(play["id"]).startswith("cfbd:") else named_player(clause))
         unit = review.get("unit") or penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
         key = (team, kind, name, declined, unit)
         counts[key] += 1
@@ -254,7 +254,7 @@ def summarize(records):
 def append_penalty_game(output, year, records, members, league_game):
     head = records[0]
     teams = [team for team in (head["homeTeamId"], head["awayTeamId"]) if team in members]
-    if not teams or str(head["id"]).startswith("cfbd:"):
+    if not teams:
         return
     counts, unresolved = summarize(records)
     output.append([year, str(head["game_id"]), teams, league_game, counts, unresolved])

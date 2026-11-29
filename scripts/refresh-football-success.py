@@ -1,7 +1,6 @@
 """Refresh the published football data from completed ESPN games."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
-import gzip
 import json
 from pathlib import Path
 import runpy
@@ -18,9 +17,9 @@ BUILDER = ROOT / 'scripts/build-football-success.py'
 SITE = ROOT / 'assets/football-success'
 
 
-def schedule_for(team, year):
-    doc = json_from(f'{ESPN}/football/college-football/teams/{team}/schedule?season={year}')
-    if str(doc['team']['id']) != str(team) or not doc['events']:
+def schedule_for(team, year, *, postseason=False):
+    doc = json_from(f'{ESPN}/football/college-football/teams/{team}/schedule?season={year}' + ('&seasontype=3' if postseason else ''))
+    if str(doc['team']['id']) != str(team) or (not postseason and not doc['events']):
         raise ValueError(f'Missing schedule for team {team}')
     eastern = ZoneInfo('America/New_York')
     rows = []
@@ -33,59 +32,78 @@ def schedule_for(team, year):
         if len(scores) != 2 or team not in scores:
             raise ValueError(f'Invalid final for team {team}: {event["id"]}')
         day = datetime.fromisoformat(competition['date']).astimezone(eastern).date()
-        rows.append(dict(id=str(event['id']), team=str(team), date=str(day),
+        rows.append(dict(id=str(event['id']), team=str(team), date=str(day), season=year,
+                         home=str(next(side['team']['id'] for side in sides if side['homeAway'] == 'home')),
+                         neutral=competition.get('neutralSite', False), postseason=postseason,
                          scores=[scores[team], next(v for k, v in scores.items() if k != team)]))
     return rows
+
+
+def schedules_for(pair):
+    year, team = pair
+    games = {row["id"]: row for row in schedule_for(team, year)}
+    games.update((row["id"], row) for row in schedule_for(team, year, postseason=True))
+    return list(games.values())
 
 
 def main():
     config = runpy.run_path(str(BUILDER))
     teams = list(config['TEAMS'])
     years = config['YEARS']
+    before = json.loads((SITE / 'coverage.json').read_text())
+    previous = SITE if before.get('seasons') == list(years) else None
+    changed_years = years[-1:] if previous else years
+
     with TemporaryDirectory() as temp:
         work = Path(temp)
         inputs = work / 'inputs'
         inputs.mkdir()
         output = work / 'output'
         schedule = work / 'schedule.json'
-        sources = [(f'{year}.parquet', 'espn_cfb_pbp', year) for year in years]
+        sources = [(f'{year}.parquet', 'espn_cfb_pbp', year) for year in changed_years]
         sources += [(f'cfbd-{year}.parquet', 'cfbfastR_cfb_pbp', year)
-                    for year in config['FALLBACK_SCORES']]
-        with ThreadPoolExecutor(max_workers=8) as pool:
+                    for year in changed_years if year in config['FALLBACK_YEARS']]
+        with ThreadPoolExecutor(max_workers=12) as pool:
             downloads = [pool.submit(fetch, f'{RELEASE}/{tag}/play_by_play_{year}.parquet',
                                      inputs / filename) for filename, tag, year in sources]
-            finals = [row for team_rows in pool.map(lambda team: schedule_for(team, years[-1]), teams)
-                      for row in team_rows]
+            finals = [row for team_rows in pool.map(schedules_for,
+                      ((year, team) for year in changed_years for team in teams)) for row in team_rows]
             for download in downloads:
                 download.result()
         if len({(r['id'], r['team']) for r in finals}) != len(finals):
             raise ValueError('Duplicate ESPN schedule rows')
         schedule.write_text(json.dumps(finals))
-        subprocess.run([sys.executable, str(BUILDER), str(inputs), '--schedule', str(schedule),
-                        '--output', str(output)], check=True)
-        changed = False
-        for path in sorted((output / 'teams').glob('*.json')):
-            before = json.loads((SITE / 'teams' / path.name).read_text())
-            after = json.loads(path.read_text())
-            old_games = {r[0] for r in before['games']}
-            new_games = {r[0] for r in after['games']}
-            if not old_games <= new_games or len(new_games) != len(after['games']):
-                raise ValueError(f'Lost or duplicate football games in {path.name}')
-            changed |= before != after
-        benchmark = 'benchmark-teams.json.gz'
-        with gzip.open(output / benchmark) as proposed, gzip.open(SITE / benchmark) as previous:
-            changed |= json.load(proposed) != json.load(previous)
-        coverage = 'coverage.json'
-        before = json.loads((SITE / coverage).read_text())
-        after = json.loads((output / coverage).read_text())
+        command = [sys.executable, str(BUILDER), str(inputs), '--schedule', str(schedule), '--output', str(output)]
+        if previous:
+            command.extend(['--previous', str(previous)])
+        subprocess.run(command, check=True)
+
+        after = json.loads((output / 'coverage.json').read_text())
         if after['asOf'] < before['asOf']:
             raise ValueError('Football coverage date regressed')
-        changed |= {k: v for k, v in before.items() if k != 'sources'} != {
-            k: v for k, v in after.items() if k != 'sources'}
-        penalty_data = SITE / 'penalties.json'
-        changed |= not penalty_data.exists() or penalty_data.read_bytes() != (output / penalty_data.name).read_bytes()
+        for year in changed_years:
+            for team in teams:
+                relative = Path('seasons') / str(year) / 'teams' / f'{team}.json'
+                old_path = SITE / relative if previous else SITE / 'teams' / relative.name
+                old_games = {r[0] for r in json.loads(old_path.read_text())['games'] if r[1] == year}
+                rows = json.loads((output / relative).read_text())['games']
+                new_games = {r[0] for r in rows}
+                if not old_games <= new_games or len(new_games) != len(rows):
+                    raise ValueError(f'Lost or duplicate football games for {team} in {year}')
+
+        changed = any(not (SITE / path.relative_to(output)).exists() or
+                      (SITE / path.relative_to(output)).read_bytes() != path.read_bytes()
+                      for path in output.rglob('*') if path.is_file() and path.suffix != '.zip'
+                      and path.name != 'coverage.json')
+        coverage_only = lambda index: {**index, 'bySeason': [
+            {k: v for k, v in row.items() if k != 'sources'} for row in index.get('bySeason', [])]}
+        changed = changed or coverage_only(before) != coverage_only(after)
         if changed:
             shutil.copytree(output, SITE, dirs_exist_ok=True)
+            if not previous:
+                shutil.rmtree(SITE / 'teams', ignore_errors=True)
+                for filename in ('penalties.json', 'benchmark-teams.json.gz'):
+                    (SITE / filename).unlink(missing_ok=True)
             print(f'Football data updated through {after["asOf"]}.')
         else:
             print('Football data is unchanged.')

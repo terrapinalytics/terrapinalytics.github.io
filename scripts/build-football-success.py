@@ -9,6 +9,7 @@ from itertools import groupby
 import json
 from pathlib import Path
 import re
+import shutil
 import zipfile
 
 import pyarrow as pa
@@ -18,7 +19,7 @@ import pyarrow.parquet as pq
 from football_penalties import PENALTY_COLUMNS, append_penalty_game
 
 MARYLAND = 120
-YEARS = (2023, 2024, 2025, 2026)
+YEARS = tuple(range(2014, 2027))
 TEAMS = {
     356: "Illinois", 84: "Indiana", 2294: "Iowa", 120: "Maryland", 130: "Michigan",
     127: "Michigan State", 135: "Minnesota", 158: "Nebraska", 77: "Northwestern",
@@ -27,13 +28,12 @@ TEAMS = {
 }
 JOINED_2024 = {2483, 26, 30, 264}
 MATCHED_GAMES = 11
-# ESPN tags these conference championship games as regular season.
-TITLE_GAMES = {401539475, 401539480, 401673464, 401777353}
-# Official final scores for games whose ESPN play-by-play is missing.
-FALLBACK_SCORES = {
-    2023: {401520169: (38, 15)},  # Penn State–West Virginia
-    2024: {401628492: (49, 14), 401628504: (35, 7), 401628508: (14, 7), 401628511: (50, 49)},
-}
+# Conference championships that the source assigns to a regular-season week.
+TITLE_GAMES = {400609076, 400609096, 400852677, 400852682, 400926942, 400926946,
+               400955149, 400955156, 401056702, 401056704, 401132974, 401132975,
+               401249561, 401247144, 401331159, 401331447, 401437031, 401437035,
+               401539475, 401539480, 401673464, 401777353}
+FALLBACK_YEARS = {2014, 2017, 2021, 2022, 2023, 2024}
 RELEASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp"
 COLUMNS = """
 game_id game_play_number homeTeamId awayTeamId homeTeamName awayTeamName
@@ -103,7 +103,42 @@ def classify(play):
             play["start.pos_score_diff"], text, str(play["id"])], None
 
 
-def cfbd_fallback(path, game_id, scores):
+CFBD_TEAM_TAGS = {"USC": 30, "SJS": 23, "STA": 24, "UCL": 26, "WIS": 275, "WST": 265,
+                  "SYR": 183, "PUR": 2509, "RUT": 164, "PSU": 213, "MAR": 120,
+                  "CHA": 2429, "WVU": 277, "MSH": 276, "OSU": 194, "IOW": 2294,
+                  "NEB": 158, "ILL": 356}
+CFBD_FLAG = re.compile(r"^PENALTY on ([A-Z]+)-([^,]+), (.+?), (-?\d+) yards?, (accepted|declined)", re.I)
+TEAM_FLAG = re.compile(r"^PENALTY ([A-Z]+) (.+?)(?:\s*\(([^)]+)\))?\s+(\d+) yards?\b", re.I)
+CFBD_TYPES = {"Defensive Offside": "Offside", "Offensive Offside": "Offside",
+              "Ineligible Downfield Pass": "Ineligible Downfield",
+              "Ineligible Man Down-Field": "Ineligible Downfield",
+              "Illegal Substitution": "Substitution Infraction"}
+
+
+def fallback_flag(row):
+    text = row["penalty_play_text"] or ""
+    declined = row["penalty_declined"]
+    tag = player = detail = yards = None
+    if len(re.findall(r"\bPENALTY\b", text, re.I)) == 1:
+        if match := CFBD_FLAG.match(text):
+            tag, player, detail, yards, action = match.groups()
+            declined = action.lower() == "declined"
+        elif match := TEAM_FLAG.match(text):
+            tag, detail, player, yards = match.groups()
+    detail = (detail or row["penalty_detail"] or "Missing").split(" / ")[0].strip()
+    detail = re.sub(r"^\w{3}:\s+", "", detail).title()
+    detail = CFBD_TYPES.get(detail, detail)
+    team = CFBD_TEAM_TAGS.get((tag or "").upper())
+    if team not in (row["home_team_id"], row["away_team_id"]):
+        team = None
+    return {"penalty_count": int(bool(text)), "penalty_text": text, "penalty_detail": detail,
+            "fallbackPlayer": player if player and player.upper() != (tag or "").upper() else None,
+            "penalty_team_id": team, "yds_penalty": yards,
+            "penalty_all_declined": declined,
+            "penalty_enforcement": "declined" if declined else "play_stands" if team else None}
+
+
+def cfbd_fallback(path, game_id, scores, postseason):
     """Normalize a game absent from the ESPN drives feed."""
     columns = """
     game_id id_play game_play_number home_team_id away_team_id home_team away_team pos_team pos_score_diff_start
@@ -111,6 +146,7 @@ def cfbd_fallback(path, game_id, scores):
     play_type play_text drive_id drive_result drive_start_period drive_time_minutes_start drive_time_seconds_start
     drive_start_yards_to_goal rush pass sack int down distance yards_to_goal yards_gained offense_score_play
     penalty_flag penalty_declined penalty_offset penalty_no_play turnover_vec
+    penalty_play_text penalty_detail kickoff_play punt_play
     """.split()
     table = pq.read_table(path, columns=columns, filters=[("game_id", "=", game_id)])
     results = []
@@ -123,7 +159,7 @@ def cfbd_fallback(path, game_id, scores):
         results.append({
             "game_id": row["game_id"], "game_play_number": row["game_play_number"],
             "homeTeamId": home_id, "awayTeamId": away_id, "homeTeamName": home, "awayTeamName": away,
-            "homeFinalScore": scores[0], "awayFinalScore": scores[1], "seasonType": 2, "week": row["week"],
+            "homeFinalScore": scores[0], "awayFinalScore": scores[1], "seasonType": 3 if postseason else 2, "week": row["week"],
             "id": f"cfbd:{int(row['id_play'])}", "text": row["play_text"], "type.text": row["play_type"],
             "period": row["period"], "clock.displayValue": format_clock(row["clock_minutes"], row["clock_seconds"]),
             "down": int(row["down"] or 0), "distance": int(row["distance"] or 0),
@@ -140,9 +176,10 @@ def cfbd_fallback(path, game_id, scores):
             "penalty_offset": row["penalty_offset"], "penalty_enforcement": None, "penalty_in_text": False,
             "penalty_flag": row["penalty_flag"], "isPenalty": row["penalty_flag"],
             "penalty_all_declined": row["penalty_declined"], "is_pos_team_turnover": row["turnover_vec"],
-            "int_turnover": row["int"], "pos_fumble_lost": False, "offense_score_play": row["offense_score_play"]
+            "int_turnover": row["int"], "pos_fumble_lost": False, "offense_score_play": row["offense_score_play"],
+            "kickoff_play": row["kickoff_play"], "punt_play": row["punt_play"], "field_goal_result": None,
+            **fallback_flag(row)
         })
-    assert results, f"Missing game {game_id} in the CFBD fallback"
     return results
 
 
@@ -217,7 +254,7 @@ def append_game(data, head, year, team, drives, excluded, withheld, benchmark, l
     opponent = head["awayTeamName"] if home else head["homeTeamName"]
     scores = [head["homeFinalScore"], head["awayFinalScore"]]
     game_index = len(data["games"])
-    venue = "Neutral" if head["game_id"] == 401551770 else "Home" if home else "Away"
+    venue = "Neutral" if head.get("neutral") or head["game_id"] == 401551770 else "Home" if home else "Away"
     data["games"].append([str(head["game_id"]), year, "Postseason" if post else f"Week {week}",
         opponent, venue, *(scores if home else reversed(scores)), week_key, league_game, number_in_season])
     data["excluded"].update(excluded)
@@ -228,7 +265,7 @@ def append_game(data, head, year, team, drives, excluded, withheld, benchmark, l
         data["drives"].append([game_index, number, offense, period, start, field, result, len(plays)])
         for play in plays:
             data["plays"].append([drive_index, *play])
-            if year == 2023 and team in JOINED_2024:
+            if year < 2024 and team in JOINED_2024:
                 continue
             margin = play[11] if offense else -(play[11] or 0)
             situation = (margin > 0) - (margin < 0) if margin is not None else 0
@@ -240,57 +277,68 @@ def append_game(data, head, year, team, drives, excluded, withheld, benchmark, l
             cell[1] += 1
 
 
-def build(source, schedule):
+def build_season(source, schedule, year):
     output = {team: empty_dataset() for team in TEAMS}
     bench = collections.defaultdict(lambda: [0, 0])
-    sources = []
     penalties = []
-    for year in YEARS:
-        members = set(TEAMS) - JOINED_2024 if year == 2023 else set(TEAMS)
-        team_games = collections.Counter()
-        path = source / f"{year}.parquet"
-        sources.append({"season": year, "url": f"{RELEASE}/play_by_play_{year}.parquet",
-                        "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
-        by_game = collections.defaultdict(dict)
-        for play in read_season(path):
-            by_game[play["game_id"]][play["id"]] = play
-        fallback_path = source / f"cfbd-{year}.parquet"
-        for game_id, scores in FALLBACK_SCORES.get(year, {}).items():
-            if game_id in by_game:
-                continue
-            by_game[game_id] = {row["id"]: row for row in cfbd_fallback(fallback_path, game_id, scores)}
-            sources.append({"season": year, "game_id": str(game_id),
+    members = set(TEAMS) - JOINED_2024 if year < 2024 else set(TEAMS)
+    team_games = collections.Counter()
+    path = source / f"{year}.parquet"
+    sources = [{"season": year, "url": f"{RELEASE}/play_by_play_{year}.parquet",
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}]
+    scheduled = {row["id"]: row for row in schedule}
+    by_game = collections.defaultdict(dict)
+    for play in read_season(path):
+        by_game[str(play["game_id"])][play["id"]] = play
+
+    fallback_path = source / f"cfbd-{year}.parquet"
+    fallback_games = []
+    if fallback_path.exists():
+        for game_id in sorted(scheduled.keys() - by_game.keys()):
+            game = scheduled[game_id]
+            scores = game["scores"] if game["home"] == game["team"] else game["scores"][::-1]
+            records = cfbd_fallback(fallback_path, int(game_id), scores, game["postseason"])
+            if records:
+                by_game[game_id] = {row["id"]: row for row in records}
+                fallback_games.append(game_id)
+        if fallback_games:
+            sources.append({"season": year, "game_ids": fallback_games,
                             "url": RELEASE.replace("espn_cfb_pbp", "cfbfastR_cfb_pbp") + f"/play_by_play_{year}.parquet",
                             "sha256": hashlib.sha256(fallback_path.read_bytes()).hexdigest()})
-        games = [list(plays.values()) for plays in by_game.values()]
-        for records in sorted(games, key=lambda rows: (rows[0]["seasonType"], rows[0]["week"], rows[0]["game_id"])):
-            head = records[0]
-            teams = (head["homeTeamId"], head["awayTeamId"])
-            regular = (head["seasonType"] == 2 and head["game_id"] not in TITLE_GAMES
-                       and not (year == 2026 and head["week"] > 13))
-            league_game = regular and all(team in members for team in teams)
-            append_penalty_game(penalties, year, records, members, league_game)
-            drives, excluded, withheld = prepare_drives(records)
-            for team in teams:
-                if team not in output:
-                    continue
-                if regular:
-                    team_games[team] += 1
-                number_in_season = team_games[team] if regular else None
-                append_game(output[team], head, year, team, drives, excluded, withheld, bench, league_game, number_in_season)
-    latest = {
-        (game[0], str(team)): tuple(game[5:7])
-        for team, data in output.items() for game in data["games"] if game[1] == YEARS[-1]
-    }
+
+    def order(rows):
+        head = rows[0]
+        played = scheduled.get(str(head["game_id"]), {})
+        return played.get("date", "9999"), head["seasonType"], head["week"], head["game_id"]
+
+    for records in sorted((list(plays.values()) for plays in by_game.values()), key=order):
+        head = records[0]
+        scheduled_game = scheduled.get(str(head["game_id"]), {})
+        head["neutral"] = scheduled_game.get("neutral", False)
+        teams = (head["homeTeamId"], head["awayTeamId"])
+        regular = head["seasonType"] == 2 and head["game_id"] not in TITLE_GAMES
+        league_game = regular and all(team in members for team in teams)
+        append_penalty_game(penalties, year, records, TEAMS, league_game)
+        drives, excluded, withheld = prepare_drives(records)
+        for team in teams:
+            if team not in output:
+                continue
+            if regular:
+                team_games[team] += 1
+            number_in_season = team_games[team] if regular else None
+            append_game(output[team], head, year, team, drives, excluded, withheld, bench, league_game, number_in_season)
+
+    actual = {(game[0], str(team)): tuple(game[5:7])
+              for team, data in output.items() for game in data["games"]}
     expected = {(row["id"], row["team"]): tuple(row["scores"]) for row in schedule}
-    if latest != expected:
-        missing = sorted(expected.keys() - latest.keys())
-        unexpected = sorted(latest.keys() - expected.keys())
-        scores = sorted(key for key in latest.keys() & expected.keys() if latest[key] != expected[key])
-        raise ValueError(f"Football schedule mismatch. Missing: {missing}; unexpected: {unexpected}; scores: {scores}")
-    as_of = max(row["date"] for row in schedule)
-    index = {"teams": [[str(team), name] for team, name in TEAMS.items()], "asOf": as_of, "matchedGames": MATCHED_GAMES, "joinedIn2024": sorted(JOINED_2024), "sources": sources}
-    return output, [list(key) + totals for key, totals in bench.items()], index, penalties
+    missing = sorted(set(scheduled) - by_game.keys())
+    score_errors = [key for key in actual.keys() & expected.keys() if actual[key] != expected[key]]
+    if score_errors or (year == YEARS[-1] and actual != expected):
+        raise ValueError(f"{year} schedule mismatch. Missing/extra coverage: "
+                         f"{sorted(actual.keys() ^ expected.keys())}; scores: {score_errors}")
+    coverage = {"season": year, "games": len(by_game), "penaltyGames": len(penalties),
+                "missingGames": missing, "fallbackGames": fallback_games, "sources": sources}
+    return output, [list(key) + totals for key, totals in bench.items()], coverage, penalties
 
 
 CSV_COLUMNS = ["season", "week", "game_id", "team", "opponent", "venue", "team_score", "opponent_score", "unit",
@@ -299,36 +347,68 @@ CSV_COLUMNS = ["season", "week", "game_id", "team", "opponent", "venue", "team_s
                "team_score_margin_before_play", "description", "play_id", "big_ten_league_game", "regular_season_game_number"]
 
 
-def write_exports(output, path, as_of):
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+def write_export(archive, year, output):
+    with archive.open(f"big_ten_football_plays_{year}.csv", "w") as stream:
+        with io.TextIOWrapper(stream, encoding="utf-8", newline="") as text_file:
+            writer = csv.writer(text_file)
+            writer.writerow(CSV_COLUMNS)
+            for team, data in output.items():
+                for drive_index, period, clock, down, to_go, category, detail, gain, needed, good, turnover, field, score, text, play_id in data["plays"]:
+                    game_index, number, offense, _, _, _, result, _ = data["drives"][drive_index]
+                    game_id, season, week, opponent, venue, own, opp, _, league, ordinal = data["games"][game_index]
+                    if text and text[0] in "=+@-\t\r":
+                        text = "'" + text
+                    writer.writerow([season, week, game_id, TEAMS[team], opponent, venue, own, opp,
+                        "Offense" if offense else "Defense", number, result, period, clock, down, to_go,
+                        category, detail, gain, needed, good, good if offense else 1 - good, turnover, field,
+                        score if offense or score is None else -score, text, play_id, int(league), ordinal])
+
+
+def write_snapshot(source, schedule, output, years, previous=None):
+    year_rows = collections.defaultdict(list)
+    for row in schedule:
+        year_rows[row["season"]].append(row)
+    as_of = max(row["date"] for row in year_rows[YEARS[-1]])
+    index = json.loads((previous / "coverage.json").read_text()) if previous else {}
+    index.update(teams=[[str(team), name] for team, name in TEAMS.items()], asOf=as_of,
+                 matchedGames=MATCHED_GAMES, joinedIn2024=sorted(JOINED_2024), seasons=list(YEARS))
+    coverage = {row["season"]: row for row in index.get("bySeason", [])}
+    output.mkdir(parents=True, exist_ok=True)
+    zip_name = "big-ten-football-plays.zip"
+    with zipfile.ZipFile(output / zip_name, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("README.txt", (
-            f"Big Ten football play-by-play, 2023–{YEARS[-1]} through {as_of}.\n"
+            f"Current Big Ten programs, {YEARS[0]}–{YEARS[-1]} through {as_of}.\n"
             "One row per rated snap per current Big Ten team perspective. Games involving two covered teams "
-            "appear in both perspectives. For distinct snaps, use game_id and play_id together.\n"
-            "team_success is an offensive success or defensive stop for the team column. Thresholds are "
-            "50%, 70%, or 100% of yards to go on first, second, or third/fourth down.\n"
-            "Source: SportsDataverse ESPN parquet files, with CollegeFootballData for five games missing from ESPN. "
-            "Venue is the schedule designation. Blank clocks include repeated times suppressed from the feed.\n"
-            "big_ten_league_game marks regular-season games between Big Ten members that season. "
-            "regular_season_game_number is the team's chronological regular-season game number.\n"
+            "appear in both perspectives. For unique snaps, use game_id and play_id together.\n"
+            "Thresholds are 50%, 70%, or 100% of yards to go on first, second, or third/fourth down.\n"
+            "Source: SportsDataverse ESPN parquet files and CollegeFootballData fallbacks. "
+            "Coverage gaps and sources are listed in coverage.json.\n"
         ))
-        for year in YEARS:
-            with archive.open(f"big_ten_football_plays_{year}.csv", "w") as stream:
-                with io.TextIOWrapper(stream, encoding="utf-8", newline="") as text_file:
-                    writer = csv.writer(text_file)
-                    writer.writerow(CSV_COLUMNS)
-                    for team, data in output.items():
-                        for drive_index, period, clock, down, to_go, category, detail, gain, needed, good, turnover, field, score, text, play_id in data["plays"]:
-                            game_index, number, offense, _, _, _, result, _ = data["drives"][drive_index]
-                            game_id, season, week, opponent, venue, own, opp, _, league, ordinal = data["games"][game_index]
-                            if season != year:
-                                continue
-                            if text and text[0] in "=+@-\t\r":
-                                text = "'" + text
-                            writer.writerow([season, week, game_id, TEAMS[team], opponent, venue, own, opp,
-                                "Offense" if offense else "Defense", number, result, period, clock, down, to_go,
-                                category, detail, gain, needed, good, good if offense else 1 - good, turnover, field,
-                                score if offense or score is None else -score, text, play_id, int(league), ordinal])
+        if previous:
+            with zipfile.ZipFile(previous / zip_name) as old:
+                for year in YEARS:
+                    if year in years:
+                        continue
+                    name = f"big_ten_football_plays_{year}.csv"
+                    with old.open(name) as incoming, archive.open(name, "w") as outgoing:
+                        shutil.copyfileobj(incoming, outgoing)
+        for year in years:
+            if not year_rows[year]:
+                raise ValueError(f"Missing schedule for {year}")
+            data, bench, coverage[year], penalties = build_season(source, year_rows[year], year)
+            folder = output / "seasons" / str(year)
+            (folder / "teams").mkdir(parents=True, exist_ok=True)
+            for team, team_data in data.items():
+                write_json(folder / "teams" / f"{team}.json", team_data)
+            write_json(folder / "penalties.json", penalties)
+            bench_bytes = json.dumps(bench, separators=(",", ":")).encode()
+            (folder / "benchmark.json.gz").write_bytes(gzip.compress(bench_bytes, mtime=0))
+            write_export(archive, year, data)
+            print(f"{year}: {coverage[year]['games']} games, {len(penalties)} with penalties coverage, "
+                  f"{len(coverage[year]['missingGames'])} missing play-by-play games.", flush=True)
+    index["bySeason"] = [coverage[year] for year in YEARS]
+    index.pop("sources", None)
+    write_json(output / "coverage.json", index)
 
 
 def write_json(path, value):
@@ -340,17 +420,7 @@ if __name__ == "__main__":
     parser.add_argument("parquet_directory", type=Path)
     parser.add_argument("--schedule", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--previous", type=Path, help="Keep published historical seasons and rebuild the latest season.")
     args = parser.parse_args()
-    data, benchmark, index, penalties = build(args.parquet_directory, json.loads(args.schedule.read_text()))
-    build_path = args.output
-    team_path = build_path / "teams"
-    team_path.mkdir(parents=True, exist_ok=True)
-    for team_id, team_data in data.items():
-        write_json(team_path / f"{team_id}.json", team_data)
-        counts = collections.Counter(game[1] for game in team_data["games"])
-        print(TEAMS[team_id], sorted(counts.items()), len(team_data["plays"]))
-    write_json(build_path / "coverage.json", index)
-    write_json(build_path / "penalties.json", {"asOf": index["asOf"], "teams": index["teams"], "games": penalties})
-    with gzip.open(build_path / "benchmark-teams.json.gz", "wt", encoding="utf-8") as compressed:
-        json.dump(benchmark, compressed, separators=(",", ":"))
-    write_exports(data, build_path / "big-ten-football-plays.zip", index["asOf"])
+    write_snapshot(args.parquet_directory, json.loads(args.schedule.read_text()), args.output,
+                   YEARS[-1:] if args.previous else YEARS, args.previous)

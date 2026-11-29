@@ -39,7 +39,8 @@
     @media(max-width: 620px) { .penalty-filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
   </style>
   <script src="../peer-context.js" defer></script>
-  <script src="penalties.js?v=peer-bars" defer></script>
+  <script src="season-range.js" defer></script>
+  <script src="penalties.js?v=history" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -49,7 +50,8 @@
         <button type="button" id="players-view" aria-pressed="false">Players</button>
       </div>
       <div class="filters penalty-filters">
-        <label>Season<select id="season"></select></label>
+        <label>Season from<select id="season"></select></label>
+        <label>Through<select id="through"></select></label>
         <label>Games<select id="scope"><option value="league">Big Ten games</option><option value="all">All covered games</option></select></label>
         <label>Calls<select id="calls"><option value="accepted">Accepted only</option><option value="all">Accepted and declined</option><option value="declined">Declined only</option></select></label>
         <label id="direction-filter">Team penalties<select id="direction"><option value="committed">Committed</option><option value="drawn">Drawn from opponents</option></select></label>

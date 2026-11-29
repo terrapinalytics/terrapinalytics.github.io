@@ -8,13 +8,14 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../team-logos/style.css">
   <script defer src="../team-logos.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="season-range.js"></script>
+  <script defer src="app.js?v=history"></script>
 </head>
 <body>
   <header>
     <div class="shell masthead">
       <div>
-        <p class="edition">Big Ten football · 2023–2026</p>
+        <p class="edition">Big Ten football · <span id="season-coverage">2014–present</span></p>
         <h1>Success rate by play</h1>
         <p class="intro">Open a quarter, then a game and drive, to see the snaps behind the rate.</p>
       </div>
@@ -32,7 +33,8 @@
       </div>
       <div class="filters">
         <label>Team<select id="team" disabled></select></label>
-        <label>Season<select id="season"></select></label>
+        <label>Season from<select id="season"></select></label>
+        <label>Through<select id="through"></select></label>
         <label>Game<select id="game"></select></label>
         <label>Down<select id="down"></select></label>
       </div>
@@ -84,7 +86,7 @@
       <p>The Big Ten average pools eligible snaps for teams that were conference members in the season played, including nonconference and postseason games. Oregon, UCLA, USC and Washington enter the benchmark in 2024. The benchmark uses the same side of the ball, season, quarter, down, play type, distance and score filters. For a single-game selection or a Game chart row, it compares the same season and ESPN schedule week across the conference. Postseason selections use the same season’s postseason games. The selected team contributes when it was a conference member.</p>
       <p>Each bar’s Big Ten rank compares the displayed rate with member teams that have at least one rated snap under the same filters. Higher is better for offensive success and defensive stops. Exact ties share a rank. A rank is unavailable when the displayed rate includes snaps from before the selected team joined the conference.</p>
       <p><strong>Big Ten games only</strong> uses regular-season games between teams that were conference members that year. Conference championship games and bowls are outside that filter. <strong>First 11 games</strong> uses each team’s first 11 regular-season games in each year, for a like-for-like comparison. With both filters on, only conference games within those first 11 games qualify. Chart gaps use team rate minus Big Ten rate in percentage points.</p>
-      <p>Coverage includes the current 18 members’ games from 2023 through <span id="coverage-through">the latest published game date</span>. Five regular-season games missing from ESPN’s feed use the <a href="https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfbfastR_cfb_pbp">CollegeFootballData release</a>. Game IDs and source checksums are in the <a href="coverage.json">coverage data</a>.</p>
+      <p>Coverage includes the current 18 members’ games from 2014 through <span id="coverage-through">the latest published game date</span>. Games with an available fallback use the <a href="https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfbfastR_cfb_pbp">CollegeFootballData release</a>. Missing game IDs and source checksums are in the <a href="coverage.json">coverage data</a>.</p>
       <p>The all-team ZIP contains one CSV per season. Big Ten matchups appear once from each team’s perspective. Use <code>game_id</code> and <code>play_id</code> together to identify unique snaps.</p>
       <ul class="sources">
         <li><a href="https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_cfb_pbp">SportsDataverse ESPN play-by-play releases</a></li>

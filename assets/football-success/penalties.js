@@ -1,5 +1,4 @@
 const get = id => document.getElementById(id);
-const season = get("season");
 const scope = get("scope");
 const type = get("type");
 const group = get("group");
@@ -25,6 +24,9 @@ const groupFor = kind => kind === "Unclassified" ? null : groupByType.get(kind) 
 const labels = [...penaltyGroups.keys(), "Other penalties"];
 const expanded = new Set();
 let data;
+let range;
+let seasonRequest = 0;
+const penaltySeason = cacheSeason(async year => loadJSON(`seasons/${year}/penalties.json`));
 let view = "teams";
 let limit = 25;
 let order = "rate";
@@ -63,7 +65,7 @@ function collect() {
   let games = 0;
   let unresolved = 0;
   for (const [year, , members, league, penalties, skipped] of data.games) {
-    if (year !== Number(season.value) || (scope.value === "league" && !league)) continue;
+    if (scope.value === "league" && !league) continue;
     games++;
     unresolved += skipped;
     for (const id of members) teams.get(id).games++;
@@ -251,12 +253,12 @@ function render() {
   const peerStats = peers.reduce((total, [, row]) => merge(total, statsFor(row)), empty());
   const overall = teams.reduce((total, [, row]) => merge(total, statsFor(row)), empty());
   const named = players.reduce((total, row) => total + statsFor(row).total, 0);
-  const dated = Number(season.value) === Math.max(...data.games.map(row => row[0])) ? ` · Through ${data.asOf}` : "";
+  const dated = range.values().includes(data.seasons.at(-1)) ? ` · Through ${data.asOf}` : "";
   const callDetail = drawn ? `${overall.total} selected calls against opponents`
     : `${named} of ${overall.total} selected Big Ten calls name a player`;
   const unitDetail = overall.missingUnit ? ` · ${overall.missingUnit} without a unit` : "";
   const typeDetail = overall.missingType ? ` · ${overall.missingType} without a penalty type` : "";
-  get("status").textContent = `${games} covered games${dated} · ${callDetail}${unitDetail}${typeDetail} · ${unresolved} ambiguous play rows skipped`;
+  get("status").textContent = `${range.label()} · ${games} covered games${dated} · ${callDetail}${unitDetail}${typeDetail} · ${unresolved} ambiguous play rows skipped`;
   get("direction-filter").hidden = !teamView;
   get("player-attribution").hidden = teamView;
   get("comparison").hidden = false;
@@ -310,7 +312,7 @@ function refresh() {
 
 for (const [name, button] of [["teams", get("teams-view")], ["players", get("players-view")]]) {
   button.onclick = () => {
-    if (view === name || !data) return;
+    if (view === name || !data?.games) return;
     view = name;
     order = name === "teams" ? "rate" : "total";
     descending = true;
@@ -319,31 +321,51 @@ for (const [name, button] of [["teams", get("teams-view")], ["players", get("pla
     refresh();
   };
 }
-for (const select of [season, scope, calls, direction, unit]) select.onchange = () => {
-  if (!data) return;
+for (const select of [scope, calls, direction, unit]) select.onchange = () => {
+  if (!data?.games) return;
   if (order === "declined" && calls.value !== "all") order = "rate";
   refresh();
 };
 group.onchange = () => {
-  if (!data) return;
+  if (!data?.games) return;
   if (group.value) expanded.add(group.value);
   updateTypes();
   limit = 25;
   render();
 };
-for (const select of [type, team]) select.onchange = () => { if (data) { limit = 25; render(); } };
+for (const select of [type, team]) select.onchange = () => { if (data?.games) { limit = 25; render(); } };
 get("more").onclick = () => { limit += 25; render(); };
 for (const id of ["mix-metric", "mix-tick", "mix-rank"]) get(id).onchange = () => { if (sample) render(); };
 
-fetch("penalties.json?v=audit").then(response => {
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+async function loadJSON(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path} HTTP ${response.status}`);
   return response.json();
-}).then(result => {
-  data = result;
-  const years = [...new Set(data.games.map(row => row[0]))].sort((a, b) => b - a);
-  options(season, years.map(year => [year, year]), String(years[0]));
-  refresh();
+}
+
+async function loadPenalties() {
+  const request = ++seasonRequest;
+  data.games = null;
+  get("comparison").hidden = true;
+  get("mix").hidden = true;
+  get("status").textContent = "Loading penalty data…";
+  try {
+    const seasons = await Promise.all(range.values().map(penaltySeason));
+    if (request !== seasonRequest) return;
+    data.games = seasons.flat();
+    refresh();
+  } catch (error) {
+    if (request !== seasonRequest) return;
+    console.error(error);
+    get("status").textContent = "Penalty data could not be loaded. Change the season or reload to try again.";
+  }
+}
+
+loadJSON("coverage.json?v=history").then(coverage => {
+  data = coverage;
+  range = seasonRange(data.seasons, loadPenalties);
+  return loadPenalties();
 }).catch(error => {
   console.error(error);
-  get("status").textContent = "Penalty data could not be loaded. Reload the page to try again.";
+  get("status").textContent = "Season coverage could not be loaded. Reload the page to try again.";
 });

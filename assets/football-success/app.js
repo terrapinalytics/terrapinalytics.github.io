@@ -13,9 +13,8 @@ const success = play => state.offense ? play.success : 1 - play.success;
 const gameScore = game => (game.md > game.opp ? 'W ' : game.md < game.opp ? 'L ' : 'T ') + game.md + '–' + game.opp;
 const gameLabel = game => game.season + ' · ' + game.opponent;
 const schoolIcon = (school, id) => window.TeamLogos?.icon(school, id) ?? '';
-const filterIds = ['season', 'game', 'quarter', 'down', 'type', 'distance', 'score'];
+const filterIds = ['game', 'quarter', 'down', 'type', 'distance', 'score'];
 const defaultTeam = '120';
-const defaultSeason = '2026';
 const defaultGroup = 'Down';
 const scopeIds = ['league', 'matched'];
 const state = {offense: true, expanded: new Set(), team: null, request: 0};
@@ -36,7 +35,10 @@ const groups = {
 let dataset;
 let coverage;
 let conference;
-const cachedTeams = new Map();
+let range;
+const teamSeason = cacheSeason(async key => normalize(await loadJSON('seasons/' + key + '.json')));
+const conferenceSeason = cacheSeason(loadConference);
+
 
 function options(id, entries, all) {
   $(id).replaceChildren(...(all ? [new Option(all, '')] : []),
@@ -64,8 +66,7 @@ function inScope(game, selected) {
 function refreshGames() {
   const previous = $('game').value;
   const selected = filters();
-  const games = dataset.games.filter(game =>
-    (!selected.season || String(game.season) === selected.season) && inScope(game, selected));
+  const games = dataset.games.filter(game => inScope(game, selected));
   options('game', games.map(game =>
     [game.id, gameLabel(game) + ' · ' + gameScore(game)]), 'All games');
   if (games.some(game => game.id === previous)) $('game').value = previous;
@@ -163,7 +164,6 @@ function benchmarkFor(grouping, selected) {
   for (const row of conference) {
     const [season, week, offense, period, down, type, band, situation, league, matched, team, wins, count] = row;
     if (Boolean(offense) !== state.offense || (selected.league && !league) || (selected.matched && !matched) ||
-        (selected.season && season !== Number(selected.season)) ||
         (game && (game.season !== season || game.weekKey !== week)) ||
         (selected.quarter && selected.quarter !== clock(period)) ||
         (selected.down && Number(selected.down) !== down) ||
@@ -267,11 +267,11 @@ function renderPivot(plays, buckets, grouping) {
 let exportRows = [];
 
 function render() {
-  if (!state.team || $('team').value !== state.team[0]) return;
+  if (!state.team || state.loading || $('team').value !== state.team[0]) return;
   $('share').textContent = 'Copy view link';
   const selected = filters();
   const games = new Set(dataset.games.filter(game =>
-    (!selected.season || String(game.season) === selected.season) && (!selected.game || game.id === selected.game) && inScope(game, selected)));
+    (!selected.game || game.id === selected.game) && inScope(game, selected)));
   const plays = dataset.plays.filter(play => play.drive.offense === state.offense && games.has(play.game) && filterPlays(play, selected));
   const grouping = $('group').value;
   const group = groups[grouping];
@@ -280,7 +280,8 @@ function render() {
     !drive.rated && drive.offense === state.offense && games.has(drive.game) &&
     (!selected.quarter || clock(drive.period) === selected.quarter)) : [];
 
-  const active = [...filterIds.filter(id => selected[id]).map(id => [id,
+  const active = [...(range.label() === String(coverage.seasons.at(-1)) ? [] : [['season', 'Season: ' + range.label()]]),
+    ...filterIds.filter(id => selected[id]).map(id => [id,
     $(id).closest('label').firstChild.textContent.trim() + ': ' + $(id).selectedOptions[0].textContent]),
     ...scopeIds.filter(id => selected[id]).map(id => [id, $(id).parentElement.textContent.trim()])];
   $('active-filters').hidden = !active.length;
@@ -333,20 +334,32 @@ async function loadJSON(path) {
 
 async function selectTeam(id, saved) {
   const request = ++state.request;
+  state.loading = true;
   $('status').textContent = 'Loading team plays…';
   $('rate-chart').hidden = true;
   $('pivot-rows').innerHTML = '<tr><td colspan="3">Loading team plays…</td></tr>';
   $('download').disabled = true;
   try {
-    if (!cachedTeams.has(id)) cachedTeams.set(id, normalize(await loadJSON('teams/' + id + '.json')));
+    const years = range.values();
+    const [teamParts, conferenceParts] = await Promise.all([
+      Promise.all(years.map(year => teamSeason(year + '/teams/' + id))),
+      Promise.all(years.map(conferenceSeason))
+    ]);
     if (request !== state.request) return;
-    dataset = cachedTeams.get(id);
+    let driveIndex = 0;
+    const excluded = {};
+    for (const part of teamParts) for (const [label, count] of Object.entries(part.excluded)) {
+      excluded[label] = (excluded[label] || 0) + count;
+    }
+    dataset = {games: teamParts.flatMap(part => part.games),
+      drives: teamParts.flatMap(part => part.drives.map(drive => { drive.index = driveIndex++; return drive; })),
+      plays: teamParts.flatMap(part => part.plays), excluded,
+      withheldClocks: teamParts.reduce((sum, part) => sum + part.withheldClocks, 0)};
+    conference = conferenceParts.flat();
+    state.loading = false;
     state.team = coverage.teams.find(([team]) => team === id);
     state.expanded.clear();
-    const previousSeason = saved?.get('season') ?? $('season').value;
-    options('season', [...new Set(dataset.games.map(game => game.season))].reverse(), 'All seasons');
-    $('season').value = [...$('season').options].some(option => option.value === previousSeason) ? previousSeason : '';
-    $('game').value = '';
+    if (!saved) $('game').value = '';
     refreshGames();
     const previousQuarter = saved?.get('quarter') ?? $('quarter').value;
     const periods = observedPeriods().map(clock);
@@ -359,17 +372,16 @@ async function selectTeam(id, saved) {
     render();
   } catch (error) {
     if (request !== state.request) return;
-    if (state.team) {
-      $('team').value = state.team[0];
-      render();
-    }
+    state.loading = false;
+    state.team = null;
+    $('pivot-rows').textContent = '';
     $('status').textContent = 'Could not load that team’s plays. Try again.';
     console.error(error);
   }
 }
 
-async function loadConference() {
-  const response = await fetch('benchmark-teams.json.gz');
+async function loadConference(year) {
+  const response = await fetch('seasons/' + year + '/benchmark.json.gz');
   if (!response.ok) throw new Error('Big Ten benchmark HTTP ' + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(bytes));
@@ -378,12 +390,13 @@ async function loadConference() {
 }
 
 async function start() {
-  [coverage, conference] = await Promise.all([loadJSON('coverage.json'), loadConference()]);
+  coverage = await loadJSON('coverage.json?v=history');
   $('coverage-through').textContent = coverage.asOf;
   options('team', coverage.teams);
   const saved = new URLSearchParams(location.search);
   const hasSavedView = [...filterIds, ...scopeIds, 'team', 'unit', 'group', 'counts'].some(id => saved.has(id));
-  if (!hasSavedView) saved.set('season', defaultSeason);
+  range = seasonRange(coverage.seasons, () => selectTeam($('team').value, new URLSearchParams({game: $('game').value})), saved);
+  $('season-coverage').textContent = coverage.seasons[0] + '–' + coverage.seasons.at(-1);
   $('chart-details').checked = saved.get('counts') === '1';
   $('team').value = coverage.teams.some(([id]) => id === saved.get('team')) ? saved.get('team') : defaultTeam;
   options('down', [1, 2, 3, 4], 'All downs');
@@ -401,7 +414,6 @@ async function start() {
   $('team').addEventListener('change', () => selectTeam($('team').value));
   $('team').disabled = false;
   for (const id of filterIds) $(id).addEventListener('change', () => {
-    if (id === 'season') refreshGames();
     render();
   });
   for (const id of scopeIds) $(id).addEventListener('change', () => {
@@ -424,21 +436,17 @@ async function start() {
     $('chart-details').checked = false;
     state.offense = true;
     state.expanded.clear();
-    if (state.team?.[0] === defaultTeam && $('team').value === defaultTeam) {
-      $('season').value = defaultSeason;
-      refreshGames();
-      render();
-    } else {
-      $('team').value = defaultTeam;
-      selectTeam(defaultTeam, new URLSearchParams({season: defaultSeason}));
-    }
+    $('team').value = defaultTeam;
+    range.reset();
+    selectTeam(defaultTeam);
   });
   $('active-filters').addEventListener('click', event => {
     const id = event.target.closest('[data-clear]')?.dataset.clear;
     if (!id) return;
+    if (id === 'season') { range.reset(); selectTeam($('team').value); return; }
     if (scopeIds.includes(id)) $(id).checked = false;
     else $(id).value = '';
-    if (['season', ...scopeIds].includes(id)) refreshGames();
+    if (scopeIds.includes(id) && dataset) refreshGames();
     render();
     const next = $('active-filters').querySelector('button') || $('more-filters').querySelector('summary');
     next.focus();
@@ -450,6 +458,7 @@ async function start() {
     url.searchParams.set('unit', state.offense ? 'offense' : 'defense');
     url.searchParams.set('group', $('group').value);
     url.searchParams.set('season', $('season').value);
+    if ($('through').value) url.searchParams.set('through', $('through').value);
     if ($('chart-details').checked) url.searchParams.set('counts', '1');
     for (const [id, value] of Object.entries(filters())) {
       if (value) url.searchParams.set(id, value === true ? '1' : value);
