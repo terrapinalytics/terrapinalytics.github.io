@@ -11,3 +11,7 @@
 .ranking .school:has(button[aria-expanded="true"]),.ranking .school:hover{background:#f8eeee}
 .ranking .detail-row[hidden]{display:none}
 @media(max-width:650px){.ranking th,.ranking td{padding:.6rem .35rem}.ranking th,.ranking td:nth-child(n+3){font-size:.85rem}}
+
+.historical-value{display:block;color:#526174;font-size:.76rem;font-weight:400;line-height:1.35;margin-top:.3rem;white-space:normal}
+.historical-value strong{color:#784d11}
+.history-note{font-size:.85rem;color:#526174;margin:.6rem .75rem}
