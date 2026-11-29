@@ -239,7 +239,7 @@ def summarize(records):
         kind = review.get("kind") or penalty_type(play["penalty_detail"], clause)
         if review.get("discard") and kind == review["expected_kind"]:
             continue
-        name = review.get("player") or (play.get("fallbackPlayer") if str(play["id"]).startswith("cfbd:") else named_player(clause))
+        name = review.get("player") or (play["fallbackPlayer"] if "fallbackPlayer" in play else named_player(clause))
         unit = review.get("unit") or penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
         key = (team, kind, name, declined, unit)
         counts[key] += 1

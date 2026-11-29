@@ -17,9 +17,12 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from football_penalties import PENALTY_COLUMNS, append_penalty_game
+from football_ncaa import NCAA_TAG, RATE_BOWL_BOOK, ncaa_fallback
 
 MARYLAND = 120
 YEARS = tuple(range(2014, 2027))
+HISTORY_REVISION = 2
+NCAA_YEARS = {2014, 2017, 2025}
 TEAMS = {
     356: "Illinois", 84: "Indiana", 2294: "Iowa", 120: "Maryland", 130: "Michigan",
     127: "Michigan State", 135: "Minnesota", 158: "Nebraska", 77: "Northwestern",
@@ -306,6 +309,23 @@ def build_season(source, schedule, year):
                             "url": RELEASE.replace("espn_cfb_pbp", "cfbfastR_cfb_pbp") + f"/play_by_play_{year}.parquet",
                             "sha256": hashlib.sha256(fallback_path.read_bytes()).hexdigest()})
 
+    ncaa_path = source / f"ncaa-{year}.parquet"
+    if ncaa_path.exists():
+        ncaa_games = []
+        for game_id in sorted(scheduled.keys() - by_game.keys()):
+            game = scheduled[game_id]
+            records = ncaa_fallback(ncaa_path, game_id, game, game.get("week") or {"400547919": 5, "400548269": 5, "400935239": 2, "401778314": 1}.get(game_id))
+            if records:
+                by_game[game_id] = {row["id"]: row for row in records}
+                ncaa_games.append(game_id)
+        if ncaa_games:
+            sources.append({"season": year, "game_ids": ncaa_games,
+                            "url": f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/{NCAA_TAG}/{NCAA_TAG}_{year}.parquet",
+                            "sha256": hashlib.sha256(ncaa_path.read_bytes()).hexdigest()})
+            if "401778314" in ncaa_games:
+                sources.append({"season": year, "game_ids": ["401778314"], "url": RATE_BOWL_BOOK})
+            fallback_games.extend(ncaa_games)
+
     def order(rows):
         head = rows[0]
         played = scheduled.get(str(head["game_id"]), {})
@@ -371,7 +391,8 @@ def write_snapshot(source, schedule, output, years, previous=None):
     as_of = max(row["date"] for row in year_rows[YEARS[-1]])
     index = json.loads((previous / "coverage.json").read_text()) if previous else {}
     index.update(teams=[[str(team), name] for team, name in TEAMS.items()], asOf=as_of,
-                 matchedGames=MATCHED_GAMES, joinedIn2024=sorted(JOINED_2024), seasons=list(YEARS))
+                 matchedGames=MATCHED_GAMES, joinedIn2024=sorted(JOINED_2024), seasons=list(YEARS),
+                 historyRevision=HISTORY_REVISION)
     coverage = {row["season"]: row for row in index.get("bySeason", [])}
     output.mkdir(parents=True, exist_ok=True)
     zip_name = "big-ten-football-plays.zip"
@@ -381,7 +402,7 @@ def write_snapshot(source, schedule, output, years, previous=None):
             "One row per rated snap per current Big Ten team perspective. Games involving two covered teams "
             "appear in both perspectives. For unique snaps, use game_id and play_id together.\n"
             "Thresholds are 50%, 70%, or 100% of yards to go on first, second, or third/fourth down.\n"
-            "Source: SportsDataverse ESPN parquet files and CollegeFootballData fallbacks. "
+            "Source: SportsDataverse ESPN parquet files with CollegeFootballData and NCAA fallbacks. "
             "Coverage gaps and sources are listed in coverage.json.\n"
         ))
         if previous:

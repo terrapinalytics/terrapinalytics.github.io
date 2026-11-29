@@ -35,6 +35,7 @@ def schedule_for(team, year, *, postseason=False):
         rows.append(dict(id=str(event['id']), team=str(team), date=str(day), season=year,
                          home=str(next(side['team']['id'] for side in sides if side['homeAway'] == 'home')),
                          neutral=competition.get('neutralSite', False), postseason=postseason,
+                         week=event.get('week', {}).get('number', competition.get('week', {}).get('number', 0)),
                          scores=[scores[team], next(v for k, v in scores.items() if k != team)]))
     return rows
 
@@ -51,7 +52,8 @@ def main():
     teams = list(config['TEAMS'])
     years = config['YEARS']
     before = json.loads((SITE / 'coverage.json').read_text())
-    previous = SITE if before.get('seasons') == list(years) else None
+    sharded = before.get('seasons') is not None
+    previous = SITE if before.get('seasons') == list(years) and before.get('historyRevision') == config['HISTORY_REVISION'] else None
     changed_years = years[-1:] if previous else years
 
     with TemporaryDirectory() as temp:
@@ -66,6 +68,9 @@ def main():
         with ThreadPoolExecutor(max_workers=12) as pool:
             downloads = [pool.submit(fetch, f'{RELEASE}/{tag}/play_by_play_{year}.parquet',
                                      inputs / filename) for filename, tag, year in sources]
+            downloads.extend(pool.submit(fetch, f'{RELEASE}/{config["NCAA_TAG"]}/{config["NCAA_TAG"]}_{year}.parquet',
+                                         inputs / f'ncaa-{year}.parquet')
+                             for year in changed_years if year in config['NCAA_YEARS'])
             finals = [row for team_rows in pool.map(schedules_for,
                       ((year, team) for year in changed_years for team in teams)) for row in team_rows]
             for download in downloads:
@@ -84,8 +89,8 @@ def main():
         for year in changed_years:
             for team in teams:
                 relative = Path('seasons') / str(year) / 'teams' / f'{team}.json'
-                old_path = SITE / relative if previous else SITE / 'teams' / relative.name
-                old_games = {r[0] for r in json.loads(old_path.read_text())['games'] if r[1] == year}
+                old_path = SITE / relative if sharded else SITE / 'teams' / relative.name
+                old_games = {r[0] for r in json.loads(old_path.read_text())['games'] if r[1] == year} if old_path.exists() else set()
                 rows = json.loads((output / relative).read_text())['games']
                 new_games = {r[0] for r in rows}
                 if not old_games <= new_games or len(new_games) != len(rows):

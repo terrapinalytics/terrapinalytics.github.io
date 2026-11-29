@@ -8,6 +8,7 @@ on:
       - scripts/dashboard_sources.py
       - scripts/build-football-success.py
       - scripts/football_penalties.py
+      - scripts/football_ncaa.py
       - scripts/refresh-football-success.py
       - scripts/refresh-officiating.py
       - scripts/officiating/**
