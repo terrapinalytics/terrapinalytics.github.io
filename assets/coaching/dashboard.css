@@ -63,3 +63,18 @@
 .ranking-tabs{display:flex;gap:.35rem;border-bottom:1px solid var(--line);margin:1rem 0}
 .ranking-tabs button{border:0;border-bottom:3px solid transparent;border-radius:5px 5px 0 0;font-weight:700}
 .ranking-tabs button[aria-selected=true]{border-bottom-color:var(--red);color:#8e142b;background:#f9ebee}
+
+[data-view="rankings"] #ranking-table :is(.centered-number,.score-cell,.score-column){text-align:center}
+[data-view="rankings"] #ranking-table th button{text-align:inherit}
+[data-view="rankings"] #ranking-table .rank-column{width:4.3rem}
+[data-view="rankings"] #ranking-table .tier-column{width:5rem}
+[data-view="rankings"] #ranking-table .score-column{width:6.5rem;min-width:6.5rem;white-space:normal;vertical-align:middle}
+[data-view="rankings"] #ranking-table .metric-column{width:8rem;min-width:8rem;white-space:normal}
+[data-view="rankings"] #ranking-table .money-column{width:9.5rem;min-width:9.5rem;text-align:right;white-space:normal}
+[data-view="rankings"] #ranking-table :is(.money-column,.centered-number) small{margin-inline:auto}
+[data-view="rankings"] #ranking-table .centered-number small{max-width:none}
+[data-view="rankings"] #ranking-table th:has(button[data-sort="score"]){background:#173e6d;color:white}
+[data-view="rankings"] #ranking-table th button[data-sort="score"]{color:inherit;font-weight:800}
+[data-view="rankings"] #ranking-table td.job-score{font-size:1.13rem;font-weight:850;box-shadow:inset 1px 0 #173e6d55,inset -1px 0 #173e6d55}
+[data-view="rankings"] .ranking-overview table{table-layout:fixed;min-width:57.5rem}
+[data-view="rankings"] .ranking-overview thead th:first-child{width:9rem}

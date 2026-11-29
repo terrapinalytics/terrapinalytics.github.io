@@ -17,12 +17,12 @@ function format(value, type = 'number') {
   if (type === 'money') return number.toLocaleString('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0});
   return number.toLocaleString('en-US', {maximumFractionDigits:type === 'integer' ? 0 : 1, minimumFractionDigits:type === 'number' ? 1 : 0});
 }
-function scoreCell(value) {
+function scoreCell(value, overall) {
   const score = Number(value);
   const available = value !== null && value !== undefined && value !== '' && Number.isFinite(score);
   const distance = Math.min(50, Math.abs(score - 50));
   const scale = available ? ` data-score-tone="${score >= 50 ? 'high' : 'low'}" style="--score-tint:${2 * distance}%"` : '';
-  return `<td class="number score-cell"${scale}>${format(value, 'integer')}</td>`;
+  return `<td class="number score-cell${overall ? ' job-score' : ''}"${scale}>${format(value, 'integer')}</td>`;
 }
 function buyoutLabel(row) {
   return row.dismissal_buyout?.amount_is_lower_bound ? escapeHtml(row.dismissal_buyout.display) : format(row.dismissal_buyout?.amount_usd,'money');
@@ -166,8 +166,9 @@ async function start() {
   function exportValue(row, key) {
     return row.observations[key]?.reported ?? row[key];
   }
+  const isMoney = metric => metric.format?.startsWith('money');
   function metricCell(row, metric, comparison = false) {
-    if (isScore(metric.key)) return scoreCell(row[metric.key]);
+    if (isScore(metric.key)) return scoreCell(row[metric.key], metric.key === 'score');
     const observation = row.observations[metric.key];
     let note = '';
     if (observation) {
@@ -177,7 +178,7 @@ async function start() {
         note = `<small class="observation-period" title="${observation.years.join(', ')}">${period}${labelSource ? ' · '+escapeHtml(observation.source) : ''}</small>`;
       }
     }
-    return `<td class="${metric.format==='text'?'':'number'}">${metricValue(row,metric)}${note}</td>`;
+    return `<td class="${metric.format==='text'?'':isMoney(metric)?'number':'number centered-number'}">${metricValue(row,metric)}${note}</td>`;
   }
   function programMetric(row, metric) {
     if (metric.key === 'conference') {
@@ -297,6 +298,7 @@ async function start() {
       return (ascending ? difference : -difference) || a.rank-b.rank;
     });
     const exportMetrics = metrics.filter(metric=>metric.key!=='conference');
+    document.getElementById('ranking-table').classList.toggle('ranking-overview', !isOdds && group === 'Overview');
     exportRows = isOdds
       ? [['Program','Coach','Status','Checkpoint','Departure odds (%)','Buyout estimate','Snapshot','Change (pp)','Comparison source date'],
         ...filtered.map(row=>[row.school,row.coach,row.status,document.getElementById('checkpoint').selectedOptions[0].text,
@@ -304,10 +306,10 @@ async function start() {
           checkpoint==='dec7_probability_pct'?data.comparison_source_date:null])]
       : [['Rank','Program','Conference','Tier',...exportMetrics.map(metric=>metric.definition ? metric.label+' ('+metric.definition+')' : metric.label)],
         ...filtered.map(row=>[row.rank,row.school,row.conference,row.tier,...exportMetrics.map(metric=>exportValue(row,metric.key))])];
-    const header = (key,label,definition='')=>`<th scope="col"${sortKey===key?' aria-sort="'+(ascending?'ascending':'descending')+'"':''}><button type="button" data-sort="${key}" data-sort-column>${escapeHtml(label)}</button>${definition?'<small>'+escapeHtml(definition)+'</small>':''}</th>`;
-    let columns = header('school','School')+header('rank','Rank')+header('tier','Job tier');
+    const header = (key,label,definition='',className='')=>`<th scope="col" class="${className}"${sortKey===key?' aria-sort="'+(ascending?'ascending':'descending')+'"':''}><button type="button" data-sort="${key}" data-sort-column>${escapeHtml(label)}</button>${definition?'<small>'+escapeHtml(definition)+'</small>':''}</th>`;
+    let columns = header('school','School')+header('rank','Rank','','centered-number rank-column')+header('tier','Job tier','','centered-number tier-column');
     if (isOdds) columns = header('school','Program')+header(checkpoint,'Departure odds')+header('coach','Coach')+header('tier','Job tier')+header('buyout_sort','Buyout estimate')+(checkpoint==='dec7_probability_pct'?header('change_sort','Two-week change', 'Reference: '+data.comparison_reference_date+' · Saved forecast: '+data.comparison_source_date):'');
-    else columns += metrics.map(m=>header(m.key,m.label,group==='Overview'?'':m.definition)).join('');
+    else columns += metrics.map(m=>header(m.key,m.label,group==='Overview'?'':m.definition,isScore(m.key) ? 'score-column' : isMoney(m) ? 'money-column' : 'metric-column'+(m.format==='text' ? '' : ' centered-number'))).join('');
     document.getElementById('head').innerHTML = '<tr>'+columns+'</tr>';
     document.getElementById('body').innerHTML = filtered.map(row=>{
       const school = `<button class="school" data-school="${escapeHtml(row.school)}">${TeamLogos.label(row.school)}</button>`;
@@ -316,7 +318,7 @@ async function start() {
         const delta = row.two_week_change_pp;
         return `<tr><td>${school}<div class="status">${escapeHtml(row.status)}${row.incoming_hire_announced ? `<span class="incoming-hire">Hired ${escapeHtml(row.incoming_hire_announced)}</span>` : ''}</div></td><td class="bar-cell"><div class="bar-line"><div class="bar-track"><div class="bar-fill" style="width:${probability}%;background:${probability===100?'#c74445':probability>=30?'#d47136':probability>=10?'#c7a63e':'#4a8876'}"></div></div><strong>${format(probability)}%</strong></div></td><td>${escapeHtml(row.coach)}</td><td>${tier(row.tier)}</td><td class="number">${buyoutLabel(row)}</td>${checkpoint==='dec7_probability_pct'?'<td class="number delta">'+(delta == null ? '—' : (delta > 0 ? '+' : '') + format(delta) + ' pp')+'</td>':''}</tr>`;
       }
-      return `<tr><td>${school}</td><td class="number">${row.rank}</td><td>${tier(row.tier)}</td>${metrics.map(metric=>metricCell(row,metric)).join('')}</tr>`;
+      return `<tr><td>${school}</td><td class="number centered-number">${row.rank}</td><td class="centered-number">${tier(row.tier)}</td>${metrics.map(metric=>metricCell(row,metric)).join('')}</tr>`;
     }).join('') || '<tr><td colspan="10">No matching programs.</td></tr>';
     document.getElementById('count').textContent = filtered.length+' of '+rows.length+(isOdds?' tracked situations':' ranked programs')+' · Click a school for sources and detail';
     document.querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{
