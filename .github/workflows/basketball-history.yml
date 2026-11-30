@@ -46,7 +46,7 @@ jobs:
           git add assets/fouls
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Publish audited 2009–10 through 2017–18 basketball officiating seasons'
-            git pull --rebase origin main
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com pull --rebase origin main
             git push origin HEAD:main
             gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=dashboard-data-updated
           fi

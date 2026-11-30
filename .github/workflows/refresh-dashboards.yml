@@ -89,7 +89,7 @@ jobs:
             exit 0
           fi
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Refresh validated dashboard data'
-          git pull --rebase origin main
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com pull --rebase origin main
           git push origin HEAD:main
           gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=dashboard-data-updated
       - name: Surface failed source checks
