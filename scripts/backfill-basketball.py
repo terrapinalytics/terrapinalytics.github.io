@@ -5,6 +5,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
+from urllib.error import HTTPError
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,9 +16,16 @@ out.mkdir(exist_ok=True, parents=True)
 with TemporaryDirectory() as temp:
     work = Path(temp)
     (work / "data").mkdir()
+    def download(key, tag, name):
+        dest = work / "data" / (key.replace("ncaa_csv", "ncaa") + str(year)[2:])
+        try:
+            model["fetch"](f'{model["RELEASE"]}/{tag}/{name.format(year=year)}', dest)
+        except HTTPError as exc:
+            if key != "off" or exc.code != 404:
+                raise
+            dest.write_text("game_id,official_full_name\n")
     with ThreadPoolExecutor(max_workers=5) as pool:
-        tasks = [pool.submit(model["fetch"], f'{model["RELEASE"]}/{tag}/{name.format(year=year)}',
-                             work / "data" / (key.replace("ncaa_csv", "ncaa") + str(year)[2:]))
+        tasks = [pool.submit(download, key, tag, name)
                  for key, (tag, name) in model["SOURCES"].items()]
         for task in tasks:
             task.result()
