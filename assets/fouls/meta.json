@@ -2,6 +2,78 @@
   "through": "2026-11-29",
   "seasons": [
     {
+      "year": 2010,
+      "label": "2009–10",
+      "games": 4714,
+      "clean": 6,
+      "crew": 0,
+      "playerGames": 7
+    },
+    {
+      "year": 2011,
+      "label": "2010–11",
+      "games": 4739,
+      "clean": 3727,
+      "crew": 4328,
+      "playerGames": 4508
+    },
+    {
+      "year": 2012,
+      "label": "2011–12",
+      "games": 4773,
+      "clean": 3840,
+      "crew": 4288,
+      "playerGames": 4587
+    },
+    {
+      "year": 2013,
+      "label": "2012–13",
+      "games": 5220,
+      "clean": 4276,
+      "crew": 4663,
+      "playerGames": 5055
+    },
+    {
+      "year": 2014,
+      "label": "2013–14",
+      "games": 5471,
+      "clean": 4650,
+      "crew": 5422,
+      "playerGames": 5306
+    },
+    {
+      "year": 2015,
+      "label": "2014–15",
+      "games": 5469,
+      "clean": 4707,
+      "crew": 5410,
+      "playerGames": 5299
+    },
+    {
+      "year": 2016,
+      "label": "2015–16",
+      "games": 5461,
+      "clean": 4633,
+      "crew": 5397,
+      "playerGames": 5303
+    },
+    {
+      "year": 2017,
+      "label": "2016–17",
+      "games": 5486,
+      "clean": 4655,
+      "crew": 5414,
+      "playerGames": 5313
+    },
+    {
+      "year": 2018,
+      "label": "2017–18",
+      "games": 5539,
+      "clean": 4664,
+      "crew": 5471,
+      "playerGames": 5365
+    },
+    {
       "year": 2019,
       "label": "2018–19",
       "games": 5603,
