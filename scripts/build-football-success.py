@@ -22,7 +22,7 @@ from football_ncaa import NCAA_TAG, RATE_BOWL_BOOK, ncaa_fallback
 
 MARYLAND = 120
 YEARS = tuple(range(2004, 2027))
-HISTORY_REVISION = 4
+HISTORY_REVISION = 5
 NCAA_YEARS = {2014, 2017, 2021, 2025}
 TEAMS = {
     356: "Illinois", 84: "Indiana", 2294: "Iowa", 120: "Maryland", 130: "Michigan",
@@ -34,10 +34,11 @@ JOINED_2024 = {2483, 26, 30, 264}
 JOINED = {**dict.fromkeys(JOINED_2024, 2024), 120: 2014, 164: 2014, 158: 2011}
 MATCHED_GAMES = 11
 # Conference championships that the source assigns to a regular-season week.
-TITLE_GAMES = {400609076, 400609096, 400852677, 400852682, 400926942, 400926946,
+TITLE_GAMES = {313370127, 323360275, 400434615, 333410127, 400609076, 400609096, 400852677, 400852682, 400926942, 400926946,
                400955149, 400955156, 401056702, 401056704, 401132973, 401132983,
                401249434, 401247349, 401331159, 401331447, 401437031, 401437035,
                401539475, 401539480, 401673464, 401777353}
+PARTIAL_GAMES = {"272862294", "272860127", "273210164", "283132711", "283272509"}
 FALLBACK_YEARS = {2014, 2017, 2021, 2022, 2023, 2024}
 RELEASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp"
 COLUMNS = """
@@ -287,7 +288,17 @@ def build_season(source, schedule, year):
     bench = collections.defaultdict(lambda: [0, 0])
     penalties = []
     members = {t for t in TEAMS if year >= JOINED.get(t, 2004)}
-    team_games = collections.Counter()
+    ordinals = {}
+    aliases = collections.defaultdict(dict)
+    for game in sorted(schedule, key=lambda game: (game["date"], game.get("week", 0), game["id"])):
+        if game["postseason"] or int(game["id"]) in TITLE_GAMES:
+            continue
+        team = game["team"]
+        key = (game["date"], game["opponent"], tuple(game["scores"]))
+        team_games = aliases[team]
+        if key not in team_games:
+            team_games[key] = len(team_games) + 1
+        ordinals[(game["id"], team)] = team_games[key]
     path = source / f"{year}.parquet"
     sources = [{"season": year, "url": f"{RELEASE}/play_by_play_{year}.parquet",
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}]
@@ -299,6 +310,12 @@ def build_season(source, schedule, year):
         value = re.fullmatch(r"(\d+)\s*-\s*(\d+)", str(row["totalPenaltiesYards"]).strip())
         if value:
             box[str(row["game_id"])][int(row["team_id"])] = [int(value[1]), int(value[2])]
+    if year == 2016:
+        fallback_box = {"349": [5, 40], "150": [6, 39]}
+        for team, totals in fallback_box.items():
+            box["400868914"].setdefault(int(team), totals)
+        sources.append({"season": year, "game_ids": ["400868914"],
+                        "url": "https://static.goduke.com/custompages/stats/2016-17/football/final_book_1000816_army.pdf"})
     scheduled = {row["id"]: row for row in schedule}
     by_game = collections.defaultdict(dict)
     for play in read_season(path):
@@ -347,7 +364,11 @@ def build_season(source, schedule, year):
     omitted = set()
     for records in sorted((list(plays.values()) for plays in by_game.values()), key=order):
         head = records[0]
-        scheduled_game = scheduled.get(str(head["game_id"]), {})
+        game_id = str(head["game_id"])
+        if game_id in PARTIAL_GAMES:
+            omitted.add(game_id)
+            continue
+        scheduled_game = scheduled.get(game_id, {})
         head["neutral"] = scheduled_game.get("neutral", False)
         teams = (head["homeTeamId"], head["awayTeamId"])
         regular = head["seasonType"] == 2 and head["game_id"] not in TITLE_GAMES
@@ -359,8 +380,6 @@ def build_season(source, schedule, year):
             if final != scheduled_game.get("scores"):
                 omitted.add(game_id)
                 continue
-            if year >= 2011 and set(teams) <= members and scheduled_game["date"][5:] >= "12-01":
-                regular = False
         league_game = regular and all(team in members for team in teams)
         game_box = box[str(head["game_id"])]
         if year >= 2014 and set(game_box) != set(teams):
@@ -375,21 +394,21 @@ def build_season(source, schedule, year):
         for team in teams:
             if team not in output:
                 continue
-            if regular:
-                team_games[team] += 1
-            number_in_season = team_games[team] if regular else None
+            number_in_season = ordinals.get((game_id, str(team))) if regular else None
             append_game(output[team], head, year, team, drives, excluded, withheld, bench, league_game, number_in_season)
 
     actual = {(game[0], str(team)): tuple(game[5:7])
               for team, data in output.items() for game in data["games"]}
     expected = {(row["id"], row["team"]): tuple(row["scores"]) for row in schedule}
-    missing = sorted(set(scheduled) - (by_game.keys() - omitted))
+    # ESPN lists the 2012 Big Ten title game under two IDs. Its plays use 323360275.
+    duplicate_schedule = {"400434615"} if "323360275" in by_game else set()
+    missing = sorted(set(scheduled) - (by_game.keys() - omitted) - duplicate_schedule)
     score_errors = [key for key in actual.keys() & expected.keys() if actual[key] != expected[key]]
     if score_errors or (year == YEARS[-1] and actual != expected):
         raise ValueError(f"{year} schedule mismatch. Missing/extra coverage: "
                          f"{sorted(actual.keys() ^ expected.keys())}; scores: {score_errors}")
     coverage = {"season": year, "games": len(by_game.keys() - omitted), "penaltyGames": len(penalties),
-                "missingGames": missing, "fallbackGames": fallback_games, "sources": sources}
+                "missingGames": missing, "partialGames": sorted(PARTIAL_GAMES & omitted), "fallbackGames": fallback_games, "sources": sources}
     return output, [list(key) + totals for key, totals in bench.items()], coverage, penalties, power_season(source, year, penalties, box) if year >= 2014 else {}
 
 

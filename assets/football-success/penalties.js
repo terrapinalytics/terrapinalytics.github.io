@@ -61,7 +61,7 @@ function isDrawn() {
 
 function collect() {
   const drawn = isDrawn();
-  const teams = new Map(data.teams.map(([id, name]) => [Number(id), {name, games: 0, counts: new Map(), detailGames: 0, boxGames: 0, boxCalls: 0, boxYards: 0}]));
+  const teams = new Map(data.teams.map(([id, name]) => [Number(id), {name, games: 0, counts: new Map(), detailGames: 0, detailBoxGames: 0, detailBoxCalls: 0, detailBoxYards: 0, boxGames: 0, boxCalls: 0, boxYards: 0}]));
   const players = new Map();
   const kinds = new Set();
   let games = 0;
@@ -82,6 +82,11 @@ function collect() {
       row.boxGames++;
       row.boxCalls += count;
       row.boxYards += yards;
+      if (detail) {
+        row.detailBoxGames++;
+        row.detailBoxCalls += count;
+        row.detailBoxYards += yards;
+      }
     }
     for (const [charged, kind, player, declined, chargedUnit, count, yards, missing] of penalties) {
       const id = drawn ? members.find(member => member !== charged) : charged;
@@ -114,17 +119,21 @@ function summarize(row, kind, category) {
 
 function usesBox(row, kind, category) {
   return view === "teams" && !kind && !category && !unit.value && calls.value !== "declined"
-    && row.boxGames > 0 && row.boxGames === row.games;
+    && (calls.value === "all"
+      ? row.detailBoxGames > 0 && row.detailBoxGames === row.detailGames
+      : row.boxGames > 0 && row.boxGames === row.games);
 }
 
 function gamesFor(row, kind, category) {
-  return usesBox(row, kind, category) ? row.games : row.detailGames;
+  return calls.value === "accepted" && usesBox(row, kind, category) ? row.games : row.detailGames;
 }
 
 function rankingStats(row, kind, category) {
   const stats = summarize(row, kind, category);
   if (!usesBox(row, kind, category)) return stats;
-  return {...stats, total: row.boxCalls + stats.declined, yards: row.boxYards, missing: 0};
+  const combined = calls.value === "all";
+  const total = combined ? row.detailBoxCalls + stats.declined : row.boxCalls;
+  return {...stats, total, yards: combined ? row.detailBoxYards : row.boxYards, missing: 0};
 }
 
 function yardsText(stats, games = 0) {
@@ -286,7 +295,7 @@ function render() {
   const named = players.reduce((total, row) => total + statsFor(row).total, 0);
   const dated = range.values().includes(data.seasons.at(-1)) ? ` · Through ${data.asOf}` : "";
   const boxTotals = teamView && own && usesBox(own, kind, category);
-  const callDetail = boxTotals ? `${overall.total} team calls · Accepted totals from ESPN box scores` : drawn ? `${overall.total} selected calls against opponents`
+  const callDetail = boxTotals ? `${overall.total} team calls · Accepted totals from box scores` : drawn ? `${overall.total} selected calls against opponents`
     : `${named} of ${overall.total} selected ${conference.value} calls name a player`;
   const unitDetail = overall.missingUnit ? ` · ${overall.missingUnit} without a unit` : "";
   const typeDetail = overall.missingType ? ` · ${overall.missingType} without a penalty type` : "";
@@ -331,7 +340,9 @@ function render() {
   if (boxTotals) {
     const detail = summarize(own, "", "");
     const difference = value => value > 0 ? "+" + value : String(value);
-    note.textContent = `${own.name} · Unattributed difference (box score minus play-by-play): ${difference(own.boxCalls - (detail.total - detail.declined))} accepted calls, ${difference(own.boxYards - detail.yards)} yards. Negative values indicate the play-by-play recorded more.`;
+    const boxCalls = calls.value === "all" ? own.detailBoxCalls : own.boxCalls;
+    const boxYards = calls.value === "all" ? own.detailBoxYards : own.boxYards;
+    note.textContent = `${own.name} · Unattributed difference (box score minus play-by-play): ${difference(boxCalls - (detail.total - detail.declined))} accepted calls, ${difference(boxYards - detail.yards)} yards. Negative values indicate the play-by-play recorded more.`;
   }
   if (teamView && own?.detailGames) renderBreakdown(own, peers, peerGames, kinds);
 }

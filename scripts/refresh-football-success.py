@@ -33,7 +33,7 @@ def schedule_for(team, year, *, postseason=False):
         if len(scores) != 2 or team not in scores:
             raise ValueError(f'Invalid final for team {team}: {event["id"]}')
         day = datetime.fromisoformat(competition['date']).astimezone(eastern).date()
-        rows.append(dict(id=str(event['id']), team=str(team), date=str(day), season=year,
+        rows.append(dict(id=str(event['id']), team=str(team), date=str(day), season=year, opponent=str(next(t for t in scores if t != team)),
                          home=str(next(side['team']['id'] for side in sides if side['homeAway'] == 'home')),
                          neutral=competition.get('neutralSite', False), postseason=postseason,
                          week=event.get('week', {}).get('number', competition.get('week', {}).get('number', 0)),
@@ -57,7 +57,7 @@ def archived_schedule(path, year, teams):
             for side, opponent in (("home", "away"), ("away", "home")):
                 if int(g[side+"_id"]) in teams:
                     rows.append(dict(id=g["game_id"], team=g[side+"_id"], home=g["home_id"],
-                                     date=g["game_date"][:10], season=year, neutral=g["neutral_site"]=="true",
+                                     date=g["game_date"][:10], season=year, opponent=g[opponent+"_id"], neutral=g["neutral_site"]=="true",
                                      postseason=g["season_type"]=="3", week=int(g["week"] or 0),
                                      scores=[int(g[side+"_score"]), int(g[opponent+"_score"])]))
     return rows
@@ -116,7 +116,7 @@ def main():
                 old_games = {r[0] for r in json.loads(old_path.read_text())['games'] if r[1] == year} if old_path.exists() else set()
                 rows = json.loads((output / relative).read_text())['games']
                 new_games = {r[0] for r in rows}
-                if not old_games <= new_games or len(new_games) != len(rows):
+                if not (old_games - config["PARTIAL_GAMES"]) <= new_games or len(new_games) != len(rows):
                     raise ValueError(f'Lost or duplicate football games for {team} in {year}')
 
         changed = any(not (SITE / path.relative_to(output)).exists() or
