@@ -365,7 +365,10 @@ async function selectTeam(id, saved) {
     options('quarter', periods, 'All quarters');
     if ([...$('game').options].some(option => option.value === saved?.get('game'))) $('game').value = saved.get('game');
     if (periods.includes(previousQuarter)) $('quarter').value = previousQuarter;
-    $('exclusions').textContent = 'Feed rows excluded for this team · ' + Object.entries(dataset.excluded).map(
+    const missingGames = coverage.bySeason.filter(row => years.includes(row.season))
+      .reduce((sum, row) => sum + row.missingGames.length, 0);
+    $('exclusions').textContent = (missingGames ? 'Archive coverage · ' + missingGames +
+      ' games involving current Big Ten teams lack usable play-by-play in the selected seasons. ' : '') + 'Feed rows excluded for this team · ' + Object.entries(dataset.excluded).map(
       ([label, count]) => label + ' ' + formatNumber(count)).join(' · ') + '. Play clocks withheld on ' +
       formatNumber(dataset.withheldClocks) + ' rated snaps.';
     render();

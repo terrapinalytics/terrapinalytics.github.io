@@ -141,6 +141,7 @@ async function loadSeason() {
   finally {if(current===request)document.body.classList.remove('loading');resize();}
 }
 let columnSort = null;
+let seasonCoverage = [];
 function render() {
   const records=getRecords();rows=aggregate(records);
   const ref=state.view==='refs',player=state.view==='players';
@@ -164,6 +165,11 @@ function render() {
   let note=player?'Player rates use tracked on-court possessions. Ambiguous foul-drawn types remain unresolved.':
     ref?'Each official receives the statistics for games worked by the three-person crew.':'Foul margin is opponent fouls minus own fouls.';
   if(state.type&& !player)note+=' Specific-type rates use '+countGames.toLocaleString()+' games with type counts reconciled to both box-score team totals.';
+  const season=seasonCoverage.find(s=>s.year===state.year);
+  if(season?.playerGames!==undefined) {
+    const available=player?season.playerGames:ref?(state.type?games.filter(g=>g.clean&&g.refs.length===3).length:season.crew):state.type?season.clean:season.games;
+    note+=' Season coverage for this view is '+available.toLocaleString()+' of '+season.games.toLocaleString()+' box-score games.';
+  }
   $('notice').textContent=note;
   let p=0,c=0,d=0;
   // Ref assignments repeat each game three times; rates remain identical.
@@ -401,6 +407,7 @@ $('reset').onclick=()=>{columnSort=null;Object.assign(selectedPossessions,posses
 $('export').onclick=exportCsv;$('filters').onsubmit=e=>e.preventDefault();
 new ResizeObserver(()=>resize()).observe(document.querySelector('main'));
 fetchData('meta.json').then(meta=>{
+ seasonCoverage=meta.seasons;
  const params=new URLSearchParams(location.search);if(['teams','players','refs'].includes(params.get('view')))state.view=params.get('view');
  if(meta.seasons.some(s=>String(s.year)===params.get('season')))state.year=+params.get('season');
  for(const id of ['conference','stage','location','type','search','sort','entity','mixRole','mixPeer']) {
