@@ -16,6 +16,6 @@ Weekly checks report the authoritative source status to the Actions run summary.
 
 ## Dates shown on project pages
 
-Quarto runs `scripts/build-data-dates.py` before rendering. The coverage notes above the dashboards read the published data assets, including game coverage metadata, dated snapshots, and fiscal, academic, or class years. The Pages build generates the notes again when a refresh publishes a new snapshot. The Maryland Basketball Live note uses the national team profiles built before rendering and labels the live game feed separately.
+Quarto runs `scripts/build-data-dates.py` after rendering. The coverage notes above the dashboards read the published data assets, including game coverage metadata, dated snapshots, and fiscal, academic, or class years. The Pages build generates the notes again when a refresh publishes a new snapshot. The Maryland Basketball Live note uses the national team profiles built after rendering and labels the live game feed separately.
 
 Use a game date or a source snapshot date where one is recorded. For historical or undated input, use the covered reporting period. When a dashboard adds its own published source, add its date or period to the builder and include the note on the project page.

@@ -4,7 +4,9 @@ page-layout: full
 toc: false
 ---
 
-{{< include _data-dates/_coaching.qmd >}}
+```{=html}
+<p class="data-coverage" id="coverage-coaching"></p>
+```
 
 ```{=html}
 <div class="tool-intro">

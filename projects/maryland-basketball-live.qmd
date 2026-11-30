@@ -4,7 +4,9 @@ page-layout: full
 toc: false
 ---
 
-{{< include _data-dates/_maryland-basketball-live.qmd >}}
+```{=html}
+<p class="data-coverage" id="coverage-maryland-basketball-live"></p>
+```
 
 {{< include _maryland-live-dashboard.qmd >}}
 

@@ -4,7 +4,9 @@ page-layout: full
 toc: false
 ---
 
-{{< include _data-dates/_program-rankings.qmd >}}
+```{=html}
+<p class="data-coverage" id="coverage-program-rankings"></p>
+```
 
 ```{=html}
 <div class="tool-intro">

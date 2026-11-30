@@ -4,7 +4,9 @@ page-layout: full
 toc: false
 ---
 
-{{< include _data-dates/_football-success.qmd >}}
+```{=html}
+<p class="data-coverage" id="coverage-football-success"></p>
+```
 
 ```{=html}
 <div class="tool-intro">

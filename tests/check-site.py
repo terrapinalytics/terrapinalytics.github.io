@@ -17,12 +17,16 @@ class Page(HTMLParser):
         self.scripts = []
         self.images = []
         self.ids = set()
+        self.coverage = {}
+        self.coverage_key = None
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.add(attrs["id"])
+        if tag == "p" and attrs.get("class") == "data-coverage":
+            self.coverage_key = attrs.get("id")
         if tag == "main":
             self.in_main = True
         if tag == "a" and "href" in attrs:
@@ -34,7 +38,13 @@ class Page(HTMLParser):
         if tag in {"iframe", "script"} and "src" in attrs:
             (self.frames if tag == "iframe" else self.scripts).append(attrs["src"])
 
+    def handle_data(self, data):
+        if self.coverage_key:
+            self.coverage[self.coverage_key] = self.coverage.get(self.coverage_key, "") + data
+
     def handle_endtag(self, tag):
+        if tag == "p":
+            self.coverage_key = None
         if tag == "main":
             self.in_main = False
 
@@ -73,7 +83,8 @@ def main(site):
         if path.parent.name == "projects" and path.name != "index.html":
             coverage = ("student-costs-current", "student-costs-history") if path.stem == "student-athletics-costs" else (path.stem,)
             for slug in coverage:
-                assert f"coverage-{slug}" in page.ids, f"{path}: missing coverage note"
+                key = f"coverage-{slug}"
+                assert page.coverage.get(key, "").strip(), f"{path}: missing coverage note for {slug}"
         if path == site / "projects" / "student-athletics-costs.html":
             targets = [local_file(site, path, url).resolve() for url in page.frames]
             dashboard_dir = site / "assets" / "articles" / "student-fee-dashboard"

@@ -6,12 +6,12 @@ from datetime import date
 import gzip
 from html import escape
 import json
+import os
 from pathlib import Path
 import re
 
 
 ASSETS = Path("assets")
-OUTPUT = Path("projects/_data-dates")
 
 
 def read_json(path):
@@ -123,10 +123,21 @@ def build_notes():
     }
 
 
+def stamp_notes(site):
+    for slug, note in build_notes().items():
+        page = "student-athletics-costs" if slug.startswith("student-costs-") else slug
+        path = site / "projects" / f"{page}.html"
+        if not path.is_file():
+            continue  # Quarto can also render one project page at a time.
+        original = path.read_text(encoding="utf-8")
+        marker = f'<p class="data-coverage" id="coverage-{slug}">'
+        pattern = re.escape(marker) + r"[^<]*</p>"
+        updated, count = re.subn(pattern, lambda _: f"{marker}{escape(note)}</p>", original)
+        if count != 1:
+            raise ValueError(f"{path}: expected one coverage note for {slug}")
+        if updated != original:
+            path.write_text(updated, encoding="utf-8")
+
+
 if __name__ == "__main__":
-    OUTPUT.mkdir(exist_ok=True)
-    for project, note in build_notes().items():
-        fragment = OUTPUT / f"_{project}.qmd"
-        markup = f'\x60\x60\x60{{=html}}\n<p class="data-coverage" id="coverage-{project}">{escape(note)}</p>\n\x60\x60\x60\n'
-        if not fragment.exists() or fragment.read_text(encoding="utf-8") != markup:
-            fragment.write_text(markup, encoding="utf-8")
+    stamp_notes(Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", "_site")))
