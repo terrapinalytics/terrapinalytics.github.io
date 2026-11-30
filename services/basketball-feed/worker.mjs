@@ -1,3 +1,4 @@
+import {feedback} from './feedback.mjs';
 import {seasonRates} from '../../assets/basketball-live/benchmarks.mjs';
 import { DurableObject } from 'cloudflare:workers';
 
@@ -222,6 +223,7 @@ function snapshot(entry) {
 
 export default {
   fetch(request, env) {
+    if (new URL(request.url).pathname === '/dashboard-feedback') return feedback(request, env);
     return env.FEED.getByName('maryland').fetch(request);
   }
 };

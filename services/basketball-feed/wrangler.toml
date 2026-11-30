@@ -13,3 +13,11 @@ class_name = "BasketballFeed"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["BasketballFeed"]
+
+[[kv_namespaces]]
+binding = "DASHBOARD_FEEDBACK"
+
+[[ratelimits]]
+name = "FEEDBACK_RATE_LIMIT"
+namespace_id = "112630"
+simple = { limit = 4, period = 60 }
