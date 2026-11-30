@@ -121,11 +121,24 @@ function option(value, label = value) {
   return `<option value="${esc(value)}">${esc(label)}</option>`;
 }
 
+function schoolOptions(schools) {
+  return DashboardOptions.markup(schools.map(({school, conference}) =>
+    [school, school, conference || 'Other schools']));
+}
+
+const metricCategories = {
+  rev:'Revenue', tickets:'Revenue', donors:'Revenue', media:'Revenue', fbtickets:'Revenue',
+  fbdonors:'Revenue', fbrev:'Revenue', mrev:'Revenue', wrev:'Revenue',
+  exp:'Spending', fbexp:'Spending', aid:'Spending', coaches:'Spending',
+  fbcoaches:'Spending', debt:'Spending', recruit:'Spending',
+  support:'Subsidies and student fees', fees:'Subsidies and student fees'
+};
+
 function setSchoolOptions() {
   const selected = $('school').value;
-  const schools = [...new Set(DATA.map(row => row.s))].sort();
-  $('school').innerHTML = option('', 'Maryland (default)') + schools.map(school => option(school)).join('');
-  $('school').value = schools.includes(selected) ? selected : '';
+  const schools = new Map(DATA.map(row => [row.s, {school: row.s, conference: row.c}]));
+  $('school').innerHTML = option('', 'Maryland (default)') + schoolOptions([...schools.values()]);
+  $('school').value = schools.has(selected) ? selected : '';
 }
 
 function availableYears(source, basis, window) {
@@ -149,7 +162,7 @@ function setYearOptions() {
 function sourceChanged(shouldRender = true) {
   const metrics = METRICS[$('source').value];
   const selected = $('metric').value;
-  $('metric').innerHTML = metrics.map(([key,label]) => option(key, label)).join('');
+  $('metric').innerHTML = DashboardOptions.markup(metrics.map(([key, label]) => [key, label, metricCategories[key]]));
   $('metric').value = metrics.some(([key]) => selected === key) ? selected : 'rev';
   setYearOptions();
   if (shouldRender) render();
@@ -308,8 +321,8 @@ function renderPivot(source, records, schools, year, window, basis, period, doll
   const benchmarks = new Map([['average:p4', 'Power Four average'],
     ...conferences.map(name => ['average:'+name, name+' average'])]);
   const choices = option('', 'Choose a school or benchmark') +
-    [...benchmarks].map(([key,label]) => option(key,label)).join('') +
-    [...schoolNames].map(name => option(name)).join('');
+    DashboardOptions.markup([...benchmarks].map(([key, label]) => [key, label, 'Benchmarks'])) +
+    schoolOptions(schools);
   const pickers = $('pivot-pickers');
   if (!pickers.children.length) {
     pickers.innerHTML = pivotDefaults.map((_, i) =>
@@ -422,8 +435,8 @@ function render() {
     ...years.map((year,i) => [fiscalPeriod(year,window),source,metric,dollars,...series.map(line => line.values[i])])];
   $('comparison-school').disabled = comparisonSchools.length >= COMPARISON_COLORS.length;
   $('comparison-school').innerHTML = option('', $('comparison-school').disabled ? 'Four comparisons added' : 'Choose a school') +
-    schools.filter(school => school.school !== primary.school && !comparisonSchools.includes(school.school))
-      .map(school => option(school.school)).join('');
+    schoolOptions(schools.filter(school =>
+      school.school !== primary.school && !comparisonSchools.includes(school.school)));
   $('legend').innerHTML = series.map(line => `<span><i style="border-color:${line.color};border-top-style:${line.dash ? 'dashed' : 'solid'}"></i>${esc(line.label)}${line.removable ? ` <button type="button" class="remove-school" data-school="${esc(line.label)}" aria-label="Remove ${esc(line.label)}">×</button>` : ''}</span>`).join('');
   const snapshot = {
     value:primary.periods[index].value, format:money, label:`${primary.school} · ${period} · ${source} · ${dollars}`,

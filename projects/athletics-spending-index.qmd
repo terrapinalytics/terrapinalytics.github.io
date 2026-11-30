@@ -8,6 +8,8 @@ toc: false
 <p class="data-coverage" id="coverage-athletics-spending-index"></p>
 ```
 
+{{< include _dashboard-feedback.qmd >}}
+
 From FY2019 to FY2025, the matched-school NCAA index for reporting FBS programs grew **5.8% per year**. The Group of Six series grew **4.8%** and the original 53-school Power Four benchmark grew **6.6%**. EADA shows **6.4%** for reporting FBS programs and **5.7%** for the Group of Six. [Read the Power Four analysis](../articles/college-athletics-spending-index.qmd)
 
 ## Explore the data {#explorer}

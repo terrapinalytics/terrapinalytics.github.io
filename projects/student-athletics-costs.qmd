@@ -6,6 +6,8 @@ page-layout: full
 
 [Read the analysis of student athletics fees](../articles/mandatory-athletics-fees.qmd)
 
+{{< include _dashboard-feedback.qmd >}}
+
 ::: {.panel-tabset}
 
 ## Current costs

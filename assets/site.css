@@ -202,3 +202,21 @@ iframe.content-fit{min-height:0;border:0}
   font-size: 0.9rem;
   margin: 0 0 0.8rem;
 }
+
+.dashboard-feedback {
+  border-top: 1px solid var(--line);
+  margin-block: 1.5rem;
+  padding-top: 0.8rem;
+}
+.dashboard-feedback summary { cursor: pointer; font-weight: 650; }
+.dashboard-feedback form { margin-top: 0.75rem; max-width: 38rem; }
+.dashboard-feedback label { display: block; margin-bottom: 0.35rem; }
+.dashboard-feedback textarea {
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.35rem;
+  color: var(--bs-body-color);
+  padding: 0.5rem;
+  width: 100%;
+}
+.dashboard-feedback p { color: var(--muted); font-size: 0.875rem; margin: 0.35rem 0 0.65rem; }

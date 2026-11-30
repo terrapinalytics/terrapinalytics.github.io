@@ -8,6 +8,8 @@ toc: false
 <p class="data-coverage" id="coverage-finance"></p>
 ```
 
+{{< include _dashboard-feedback.qmd >}}
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/finance/dashboard.html?v=finance-pivot" target="_blank" rel="noopener">Open full screen</a>

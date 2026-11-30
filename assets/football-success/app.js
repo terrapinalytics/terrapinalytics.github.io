@@ -67,8 +67,9 @@ function refreshGames() {
   const previous = $('game').value;
   const selected = filters();
   const games = dataset.games.filter(game => inScope(game, selected));
-  options('game', games.map(game =>
-    [game.id, gameLabel(game) + ' · ' + gameScore(game)]), 'All games');
+  $('game').innerHTML = DashboardOptions.markup([['', 'All games'], ...games.map(game =>
+    [game.id, game.opponent + ' · ' + gameScore(game), String(game.season)])],
+  (a, b) => Number(b) - Number(a));
   if (games.some(game => game.id === previous)) $('game').value = previous;
 }
 

@@ -97,7 +97,8 @@ async function start() {
   const filterIds = isOdds ? ['checkpoint','status','minimum-odds'] : ['search','conference','tier'];
   const params = new URLSearchParams(location.search);
   const schoolRows = new Map(rows.map(row=>[row.school,row]));
-  const schoolOptions = options([...schoolRows.keys()].sort((a,b)=>a.localeCompare(b)));
+  const schoolOptions = isOdds ? '' : DashboardOptions.markup([...schoolRows.values()]
+    .map(row => [row.school, row.school, row.conference || 'Other schools']));
   const comparePanel = document.getElementById('compare-panel');
   if (comparePanel) {
     comparePanel.innerHTML = `<div class="tools compare-pickers">${Array.from({length:4}, (_,i)=>`

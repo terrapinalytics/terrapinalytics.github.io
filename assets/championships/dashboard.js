@@ -164,7 +164,11 @@ loadData().then(inventory => {
   const values = field => [...new Set(data.map(record => record[field]))].sort();
   seasons = values('y');
   options('school', values('s'), 'All schools');
-  options('sport', values('p'), 'All sports');
+  $('sport').innerHTML = DashboardOptions.markup([['', 'All sports'],
+    ...values('p').map(sport => [sport, sport,
+      sport.startsWith('Men’s ') || ['Baseball', 'Football', 'Wrestling'].includes(sport)
+        ? 'Men’s sports' : 'Women’s sports'])
+  ]);
   options('season', seasons, 'All seasons');
   options('type', values('t'), 'All types');
   const selects = document.querySelectorAll('.controls select');

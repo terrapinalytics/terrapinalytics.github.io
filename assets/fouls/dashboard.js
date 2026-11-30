@@ -88,7 +88,7 @@ function aggregate(records) {
   return [...groups.values()];
 }
 function setOptions(id,items,selected) {
-  $(id).innerHTML=items.map(([v,t])=>'<option value="'+safe(v)+'">'+safe(t)+'</option>').join('');
+  $(id).innerHTML = DashboardOptions.markup(items);
   $(id).value=selected;
 }
 function syncFilters() {
@@ -214,7 +214,9 @@ function renderTable() {
 function renderProfile() {
   const ref=state.view==='refs',player=state.view==='players';
   const entity=rows.find(x=>x.id===state.entity);
-  setOptions('entity',rows.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>[x.id,x.name]),state.entity);
+  setOptions('entity', rows.map(row => [
+    row.id, row.name, ref ? row.name.charAt(0).toUpperCase() : (player ? row.team : row.conference) || 'Other schools'
+  ]), state.entity);
   $('entitytitle').innerHTML=entity?(ref?safe(entity.name):TeamLogos.label(player?entity.team:entity.name,player?null:entity.id)+(player?' '+safe(entity.name):'')):'No profile available';
   $('entity').disabled=!entity;
   $('profile-mix').hidden=$('profile-games').hidden=!entity;

@@ -8,6 +8,8 @@ toc: false
 <p class="data-coverage" id="coverage-program-rankings"></p>
 ```
 
+{{< include _dashboard-feedback.qmd >}}
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/coaching/rankings.html?v=20261129-roster-estimates" target="_blank" rel="noopener">Open full screen</a>

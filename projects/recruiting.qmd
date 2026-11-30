@@ -8,6 +8,8 @@ page-layout: full
 <p class="data-coverage" id="coverage-recruiting"></p>
 ```
 
+{{< include _dashboard-feedback.qmd >}}
+
 ```{=html}
 <div class="tool-intro">
 <a href="../articles/recruiting-distance.html">Read the recruiting distance analysis</a>

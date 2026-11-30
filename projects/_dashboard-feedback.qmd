@@ -1,0 +1,10 @@
+<details class="dashboard-feedback">
+<summary>Suggest a dashboard improvement</summary>
+<form action="https://github.com/terrapinalytics/terrapinalytics.github.io/issues/new" method="get" target="_blank" rel="noopener">
+  <input type="hidden" name="title" value="Dashboard presentation suggestion">
+  <label for="dashboard-suggestion">What would make the data easier to explore or understand?</label>
+  <textarea id="dashboard-suggestion" name="body" rows="4" maxlength="1000" required placeholder="Suggest a chart, comparison, filter, or label."></textarea>
+  <p>GitHub opens in a new tab. Posting is public and requires a GitHub account.</p>
+  <button class="btn btn-outline-primary btn-sm" type="submit">Review on GitHub</button>
+</form>
+</details>

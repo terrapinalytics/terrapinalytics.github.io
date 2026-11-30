@@ -37,7 +37,7 @@ let sample;
 
 function options(select, entries, fallback) {
   const previous = select.value;
-  select.replaceChildren(...entries.map(([value, label]) => new Option(label, value)));
+  select.innerHTML = DashboardOptions.markup(entries);
   select.value = entries.some(([value]) => String(value) === previous) ? previous : fallback;
 }
 
@@ -349,7 +349,7 @@ function render() {
 
 function updateTypes() {
   const kinds = sample.kinds.filter(kind => !group.value || groupFor(kind) === group.value);
-  options(type, [["", "All types"], ...kinds.map(kind => [kind, kind])], "");
+  options(type, [["", "All types"], ...kinds.map(kind => [kind, kind, groupFor(kind) || 'Unclassified calls'])], "");
 }
 
 function refresh() {

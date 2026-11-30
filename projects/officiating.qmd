@@ -8,6 +8,8 @@ toc: false
 <p class="data-coverage" id="coverage-officiating"></p>
 ```
 
+{{< include _dashboard-feedback.qmd >}}
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/fouls/dashboard.html?v=possessions" target="_blank" rel="noopener">Open full screen</a>

@@ -8,6 +8,8 @@ toc: false
 <p class="data-coverage" id="coverage-football-officiating"></p>
 ```
 
+{{< include _dashboard-feedback.qmd >}}
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/football-success/penalties.html" target="_blank" rel="noopener">Open full screen</a>

@@ -25,7 +25,7 @@ html.embedded { overflow: hidden; }
 .cagr-summary tbody th{font-weight:550}
 .cagr-summary th:last-child,.cagr-summary td:last-child{text-align:right}
 </style>
-<link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script></head>
+<link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script><script src="../../dashboard-options.js"></script></head>
 <body data-dashboard="spending">
 <header>
 <h1>Athletics Spending Explorer</h1>
@@ -192,7 +192,9 @@ function refreshPicker() {
   const rows=data.series.filter(s=>(!$('group').value||s.group===$('group').value)&&(!$('cohort').value||s.cohort===$('cohort').value)&&title(s).toLowerCase().includes(query));
   $('picker-status').textContent=active.size+' of '+COLORS.length+' selected · '+rows.length+' available'+(mode==='dollars'?' · Index-only series are hidden from the chart.':'');
   const box=$('series-list'),focused=document.activeElement?.dataset?.id;
-  box.innerHTML=rows.map(s=>'<label class="series-option"><input type="checkbox" data-id="'+esc(s.id)+'" '+(active.has(s.id)?'checked':'')+' '+(!active.has(s.id)&&active.size===COLORS.length?'disabled':'')+'><span>'+esc(s.name)+'<small>'+esc(s.cohort+' · '+s.source+' · '+summaryLabel(s))+(s.unit==='index'?' · Index only':'')+'</small></span></label>').join('');
+  box.innerHTML=DashboardOptions.groups(rows, s=>s.group, s=>s.name)
+    .map(([group, series])=>'<div role="group" aria-label="'+esc(group)+'"><strong>'+esc(group)+'</strong>'+
+      series.map(s=>'<label class="series-option"><input type="checkbox" data-id="'+esc(s.id)+'" '+(active.has(s.id)?'checked':'')+' '+(!active.has(s.id)&&active.size===COLORS.length?'disabled':'')+'><span>'+esc(s.name)+'<small>'+esc(s.cohort+' · '+s.source+' · '+summaryLabel(s))+(s.unit==='index'?' · Index only':'')+'</small></span></label>').join('')+'</div>').join('');
   if(focused)[...box.querySelectorAll('input')].find(input=>input.dataset.id===focused)?.focus({preventScroll:true});
 }
 function refreshChips() {
