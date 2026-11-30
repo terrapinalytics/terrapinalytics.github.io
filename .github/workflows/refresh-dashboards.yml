@@ -8,6 +8,7 @@ on:
       - scripts/dashboard_sources.py
       - scripts/build-football-success.py
       - scripts/football_penalties.py
+      - scripts/power_penalties.py
       - scripts/football_ncaa.py
       - scripts/refresh-football-success.py
       - scripts/refresh-officiating.py
@@ -36,7 +37,7 @@ jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -88,6 +89,7 @@ jobs:
             exit 0
           fi
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Refresh validated dashboard data'
+          git pull --rebase origin main
           git push origin HEAD:main
           gh api --method POST "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=dashboard-data-updated
       - name: Surface failed source checks

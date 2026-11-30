@@ -1,6 +1,7 @@
 """Refresh the published football data from completed ESPN games."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+import csv
 import json
 from pathlib import Path
 import runpy
@@ -47,6 +48,21 @@ def schedules_for(pair):
     return list(games.values())
 
 
+def archived_schedule(path, year, teams):
+    rows = []
+    with path.open() as stream:
+        for g in csv.DictReader(stream):
+            if g["status"] != "STATUS_FINAL":
+                continue
+            for side, opponent in (("home", "away"), ("away", "home")):
+                if int(g[side+"_id"]) in teams:
+                    rows.append(dict(id=g["game_id"], team=g[side+"_id"], home=g["home_id"],
+                                     date=g["game_date"][:10], season=year, neutral=g["neutral_site"]=="true",
+                                     postseason=g["season_type"]=="3", week=int(g["week"] or 0),
+                                     scores=[int(g[side+"_score"]), int(g[opponent+"_score"])]))
+    return rows
+
+
 def main():
     config = runpy.run_path(str(BUILDER))
     teams = list(config['TEAMS'])
@@ -73,10 +89,15 @@ def main():
             downloads.extend(pool.submit(fetch, f'{RELEASE}/{config["NCAA_TAG"]}/{config["NCAA_TAG"]}_{year}.parquet',
                                          inputs / f'ncaa-{year}.parquet')
                              for year in changed_years if year in config['NCAA_YEARS'])
+            downloads.extend(pool.submit(fetch, f'{RELEASE}/espn_cfb_schedules/cfb_schedule_{year}.csv',
+                                         inputs / f'schedule-{year}.csv') for year in changed_years)
             finals = [row for team_rows in pool.map(schedules_for,
-                      ((year, team) for year in changed_years for team in teams)) for row in team_rows]
+                      ((year, team) for year in changed_years if year >= 2014 for team in teams)) for row in team_rows]
             for download in downloads:
                 download.result()
+        for year in changed_years:
+            if year < 2014:
+                finals.extend(archived_schedule(inputs / f'schedule-{year}.csv', year, teams))
         if len({(r['id'], r['team']) for r in finals}) != len(finals):
             raise ValueError('Duplicate ESPN schedule rows')
         schedule.write_text(json.dumps(finals))

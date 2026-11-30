@@ -113,7 +113,7 @@ def main(site):
                 assert (football / asset).is_file(), f"Missing dashboard asset {asset}"
             coverage = json.loads((football / "coverage.json").read_text())
             seasons = coverage.get("seasons", [])
-            assert seasons and seasons == list(range(2014, seasons[-1] + 1)), "Football history snapshot is incomplete"
+            assert seasons and seasons == list(range(2004 if coverage.get("historyRevision",0) >= 4 else 2014, seasons[-1] + 1)), "Football history snapshot is incomplete"
             for year in seasons:
                 folder = football / "seasons" / str(year)
                 for asset in ("penalties.json", "benchmark.json.gz", *(f"teams/{team}.json" for team, _ in coverage["teams"])):

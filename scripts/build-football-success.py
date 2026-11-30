@@ -17,11 +17,12 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from football_penalties import PENALTY_COLUMNS, append_penalty_game
+from power_penalties import power_season
 from football_ncaa import NCAA_TAG, RATE_BOWL_BOOK, ncaa_fallback
 
 MARYLAND = 120
-YEARS = tuple(range(2014, 2027))
-HISTORY_REVISION = 3
+YEARS = tuple(range(2004, 2027))
+HISTORY_REVISION = 4
 NCAA_YEARS = {2014, 2017, 2021, 2025}
 TEAMS = {
     356: "Illinois", 84: "Indiana", 2294: "Iowa", 120: "Maryland", 130: "Michigan",
@@ -30,6 +31,7 @@ TEAMS = {
     26: "UCLA", 30: "USC", 264: "Washington", 275: "Wisconsin",
 }
 JOINED_2024 = {2483, 26, 30, 264}
+JOINED = {**dict.fromkeys(JOINED_2024, 2024), 120: 2014, 164: 2014, 158: 2011}
 MATCHED_GAMES = 11
 # Conference championships that the source assigns to a regular-season week.
 TITLE_GAMES = {400609076, 400609096, 400852677, 400852682, 400926942, 400926946,
@@ -268,7 +270,7 @@ def append_game(data, head, year, team, drives, excluded, withheld, benchmark, l
         data["drives"].append([game_index, number, offense, period, start, field, result, len(plays)])
         for play in plays:
             data["plays"].append([drive_index, *play])
-            if year < 2024 and team in JOINED_2024:
+            if year < JOINED.get(team, 2004):
                 continue
             margin = play[11] if offense else -(play[11] or 0)
             situation = (margin > 0) - (margin < 0) if margin is not None else 0
@@ -284,7 +286,7 @@ def build_season(source, schedule, year):
     output = {team: empty_dataset() for team in TEAMS}
     bench = collections.defaultdict(lambda: [0, 0])
     penalties = []
-    members = set(TEAMS) - JOINED_2024 if year < 2024 else set(TEAMS)
+    members = {t for t in TEAMS if year >= JOINED.get(t, 2004)}
     team_games = collections.Counter()
     path = source / f"{year}.parquet"
     sources = [{"season": year, "url": f"{RELEASE}/play_by_play_{year}.parquet",
@@ -342,19 +344,34 @@ def build_season(source, schedule, year):
         played = scheduled.get(str(head["game_id"]), {})
         return played.get("date", "9999"), head["seasonType"], head["week"], head["game_id"]
 
+    omitted = set()
     for records in sorted((list(plays.values()) for plays in by_game.values()), key=order):
         head = records[0]
         scheduled_game = scheduled.get(str(head["game_id"]), {})
         head["neutral"] = scheduled_game.get("neutral", False)
         teams = (head["homeTeamId"], head["awayTeamId"])
         regular = head["seasonType"] == 2 and head["game_id"] not in TITLE_GAMES
+        if year < 2014:
+            game_id = str(head["game_id"])
+            final = [head["homeFinalScore"], head["awayFinalScore"]]
+            if scheduled_game.get("team") == str(teams[1]):
+                final.reverse()
+            if final != scheduled_game.get("scores"):
+                omitted.add(game_id)
+                continue
+            if year >= 2011 and set(teams) <= members and scheduled_game["date"][5:] >= "12-01":
+                regular = False
         league_game = regular and all(team in members for team in teams)
         game_box = box[str(head["game_id"])]
-        if set(game_box) != set(teams):
+        if year >= 2014 and set(game_box) != set(teams):
             raise ValueError(f"Incomplete penalty box score for game {head['game_id']}")
         append_penalty_game(penalties, year, records, TEAMS, league_game)
-        penalties[-1].append([[team, *game_box[team]] for team in teams])
+        penalties[-1].append([[team, *game_box[team]] for team in teams if team in game_box])
         drives, excluded, withheld = prepare_drives(records)
+        if year < 2014 and not any(d[-1] for d in drives):
+            omitted.add(str(head["game_id"]))
+            penalties.pop()
+            continue
         for team in teams:
             if team not in output:
                 continue
@@ -366,14 +383,14 @@ def build_season(source, schedule, year):
     actual = {(game[0], str(team)): tuple(game[5:7])
               for team, data in output.items() for game in data["games"]}
     expected = {(row["id"], row["team"]): tuple(row["scores"]) for row in schedule}
-    missing = sorted(set(scheduled) - by_game.keys())
+    missing = sorted(set(scheduled) - (by_game.keys() - omitted))
     score_errors = [key for key in actual.keys() & expected.keys() if actual[key] != expected[key]]
     if score_errors or (year == YEARS[-1] and actual != expected):
         raise ValueError(f"{year} schedule mismatch. Missing/extra coverage: "
                          f"{sorted(actual.keys() ^ expected.keys())}; scores: {score_errors}")
-    coverage = {"season": year, "games": len(by_game), "penaltyGames": len(penalties),
+    coverage = {"season": year, "games": len(by_game.keys() - omitted), "penaltyGames": len(penalties),
                 "missingGames": missing, "fallbackGames": fallback_games, "sources": sources}
-    return output, [list(key) + totals for key, totals in bench.items()], coverage, penalties
+    return output, [list(key) + totals for key, totals in bench.items()], coverage, penalties, power_season(source, year, penalties, box) if year >= 2014 else {}
 
 
 CSV_COLUMNS = ["season", "week", "game_id", "team", "opponent", "venue", "team_score", "opponent_score", "unit",
@@ -406,7 +423,7 @@ def write_snapshot(source, schedule, output, years, previous=None):
     as_of = max(row["date"] for row in year_rows[YEARS[-1]])
     index = json.loads((previous / "coverage.json").read_text()) if previous else {}
     index.update(teams=[[str(team), name] for team, name in TEAMS.items()], asOf=as_of,
-                 matchedGames=MATCHED_GAMES, joinedIn2024=sorted(JOINED_2024), seasons=list(YEARS),
+                 matchedGames=MATCHED_GAMES, joinedIn2024=sorted(JOINED_2024), joined=JOINED, seasons=list(YEARS),
                  historyRevision=HISTORY_REVISION)
     coverage = {row["season"]: row for row in index.get("bySeason", [])}
     output.mkdir(parents=True, exist_ok=True)
@@ -431,12 +448,14 @@ def write_snapshot(source, schedule, output, years, previous=None):
         for year in years:
             if not year_rows[year]:
                 raise ValueError(f"Missing schedule for {year}")
-            data, bench, coverage[year], penalties = build_season(source, year_rows[year], year)
+            data, bench, coverage[year], penalties, conferences = build_season(source, year_rows[year], year)
             folder = output / "seasons" / str(year)
             (folder / "teams").mkdir(parents=True, exist_ok=True)
             for team, team_data in data.items():
                 write_json(folder / "teams" / f"{team}.json", team_data)
             write_json(folder / "penalties.json", penalties)
+            for conference, payload in conferences.items():
+                write_json(folder / f"penalties-{conference}.json", payload)
             bench_bytes = json.dumps(bench, separators=(",", ":")).encode()
             (folder / "benchmark.json.gz").write_bytes(gzip.compress(bench_bytes, mtime=0))
             write_export(archive, year, data)
