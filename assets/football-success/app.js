@@ -101,8 +101,7 @@ function pivotGroups(plays, emptyDrives, group) {
   return group.order().filter(key => buckets.has(key)).map(key => {
     const drives = [...buckets.get(key)].sort(([a], [b]) => a.index - b.index);
     const snaps = drives.flatMap(([, rows]) => rows);
-    const priorToMembership = coverage.joinedIn2024.includes(Number(state.team[0])) &&
-      snaps.some(play => play.game.season < 2024);
+    const priorToMembership = snaps.some(play => play.game.season < (coverage.joined?.[state.team[0]] ?? (coverage.joinedIn2024.includes(Number(state.team[0])) ? 2024 : 2004)));
     return {key, id: 'pivot-' + encodeURIComponent(key), label: group.label ? group.label(key) : key,
       drives, wins: tally(snaps), count: snaps.length, priorToMembership};
   });

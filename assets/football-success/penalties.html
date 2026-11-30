@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Big Ten Football Officiating</title>
+  <title>Power Four Football Officiating</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../peer-context.css">
   <style>
@@ -40,7 +40,7 @@
   </style>
   <script src="../peer-context.js" defer></script>
   <script src="season-range.js" defer></script>
-  <script src="penalties.js?v=box" defer></script>
+  <script src="penalties.js?v=conferences" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -52,7 +52,8 @@
       <div class="filters penalty-filters">
         <label>Season from<select id="season"></select></label>
         <label>Through<select id="through"></select></label>
-        <label>Games<select id="scope"><option value="league">Big Ten games</option><option value="all">All covered games</option></select></label>
+        <label id="conference-filter" hidden>Peer conference<select id="conference"><option>Big Ten</option><option>ACC</option><option>Big 12</option><option>SEC</option></select></label>
+        <label>Games<select id="scope"><option value="league">Conference games</option><option value="all">All covered games</option></select></label>
         <label>Calls<select id="calls"><option value="accepted">Accepted only</option><option value="all">Accepted and declined</option><option value="declined">Declined only</option></select></label>
         <label id="direction-filter">Team penalties<select id="direction"><option value="committed">Committed</option><option value="drawn">Drawn from opponents</option></select></label>
         <label>Unit<select id="unit"><option value="">All units</option><option value="O">Offense</option><option value="D">Defense</option><option value="S">Special teams</option></select></label>

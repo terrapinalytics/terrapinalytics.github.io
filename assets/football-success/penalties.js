@@ -1,4 +1,6 @@
 const get = id => document.getElementById(id);
+const conference = get("conference");
+let bigTenTeams;
 const scope = get("scope");
 const type = get("type");
 const group = get("group");
@@ -26,7 +28,7 @@ const expanded = new Set();
 let data;
 let range;
 let seasonRequest = 0;
-const penaltySeason = cacheSeason(async year => loadJSON(`seasons/${year}/penalties.json`));
+const penaltySeason = cacheSeason(async path => loadJSON(path));
 let view = "teams";
 let limit = 25;
 let order = "rate";
@@ -59,16 +61,20 @@ function isDrawn() {
 
 function collect() {
   const drawn = isDrawn();
-  const teams = new Map(data.teams.map(([id, name]) => [Number(id), {name, games: 0, counts: new Map(), boxGames: 0, boxCalls: 0, boxYards: 0}]));
+  const teams = new Map(data.teams.map(([id, name]) => [Number(id), {name, games: 0, counts: new Map(), detailGames: 0, boxGames: 0, boxCalls: 0, boxYards: 0}]));
   const players = new Map();
   const kinds = new Set();
   let games = 0;
   let unresolved = 0;
-  for (const [year, , members, league, penalties, skipped, box = []] of data.games) {
+  for (const [year, , members, league, penalties, skipped, box = [], detail = true] of data.games) {
     if (scope.value === "league" && !league) continue;
     games++;
     unresolved += skipped;
-    for (const id of members) teams.get(id).games++;
+    for (const id of members) {
+      const row = teams.get(id);
+      row.games++;
+      if (detail) row.detailGames++;
+    }
     for (const [charged, count, yards] of box) {
       const id = drawn ? members.find(member => member !== charged) : charged;
       if (!members.includes(id)) continue;
@@ -109,6 +115,10 @@ function summarize(row, kind, category) {
 function usesBox(row, kind, category) {
   return view === "teams" && !kind && !category && !unit.value && calls.value !== "declined"
     && row.boxGames > 0 && row.boxGames === row.games;
+}
+
+function gamesFor(row, kind, category) {
+  return usesBox(row, kind, category) ? row.games : row.detailGames;
 }
 
 function rankingStats(row, kind, category) {
@@ -168,10 +178,12 @@ function table(id, columns, rows, sorted = false) {
 }
 
 function renderBreakdown(own, peers, peerGames, kinds) {
-  get("mix-title").textContent = `${own.name} vs. Big Ten peers`;
+  get("mix-title").textContent = `${own.name} vs. ${conference.value} peers`;
   const metric = get("mix-metric").value;
   const yards = metric === "yards";
   const labelUnit = yards ? "yds/G" : "calls/G";
+  peers = peers.filter(([, row]) => row.detailGames);
+  peerGames = peers.reduce((sum, [, row]) => sum + row.detailGames, 0);
   const showTick = get("mix-tick").checked && peerGames > 0;
   const showRank = get("mix-rank").checked;
   const rows = [];
@@ -182,9 +194,9 @@ function renderBreakdown(own, peers, peerGames, kinds) {
     const rates = peers.map(([, peer]) => {
       const penalty = summarize(peer, kind, category);
       merge(peerStats, penalty);
-      return penalty[metric] / peer.games;
+      return penalty[metric] / peer.detailGames;
     });
-    rows.push({label, rowClass, stats, peerStats, rates, rate: stats[metric] / own.games,
+    rows.push({label, rowClass, stats, peerStats, rates, rate: stats[metric] / own.detailGames,
       benchmark: peerGames ? peerStats[metric] / peerGames : 0});
   }
   for (const category of labels) {
@@ -211,7 +223,7 @@ function renderBreakdown(own, peers, peerGames, kinds) {
   }
   const scale = Math.max(1, Math.ceil(Math.max(0, ...rows.flatMap(row => [row.rate, row.benchmark]))));
   const directionLabel = isDrawn() ? "Penalties drawn" : "Penalties committed";
-  const overlays = showTick ? " · Tick shows the Big Ten average" : "";
+  const overlays = showTick ? " · Tick shows the peer average" : "";
   const rankNote = showRank ? " · Highest rate ranks first" : "";
   get("mix-scale").textContent = `${directionLabel} · Scale 0–${scale} ${labelUnit}${overlays}${rankNote}`;
 
@@ -220,14 +232,14 @@ function renderBreakdown(own, peers, peerGames, kinds) {
     const values = document.createElement("div");
     values.className = "mix-value";
     const value = document.createElement("strong");
-    value.textContent = `${yards ? yardsText(stats, own.games) : fmt(rate)} ${labelUnit}`;
+    value.textContent = `${yards ? yardsText(stats, own.detailGames) : fmt(rate)} ${labelUnit}`;
     const count = document.createElement("small");
     count.textContent = yards ? `${yardsText(stats)} yards` : `${stats.total} calls`;
     values.append(value, count);
     if (showTick) {
       const average = document.createElement("small");
       average.className = "mix-average";
-      average.textContent = `B1G avg ${yards ? yardsText(peerStats, peerGames) : fmt(benchmark)}`;
+      average.textContent = `Peer avg ${yards ? yardsText(peerStats, peerGames) : fmt(benchmark)}`;
       values.append(average);
     }
     if (showRank) {
@@ -267,29 +279,32 @@ function render() {
   const drawn = isDrawn();
   const statsFor = row => rankingStats(row, kind, category);
   const own = teams.find(([id]) => id === selected)?.[1];
-  const peers = teams.filter(([id]) => id !== selected);
-  const peerGames = peers.reduce((sum, [, row]) => sum + row.games, 0);
+  const peers = teams.filter(([id, row]) => id !== selected && gamesFor(row, kind, category));
+  const peerGames = peers.reduce((sum, [, row]) => sum + gamesFor(row, kind, category), 0);
   const peerStats = peers.reduce((total, [, row]) => merge(total, statsFor(row)), empty());
   const overall = teams.reduce((total, [, row]) => merge(total, statsFor(row)), empty());
   const named = players.reduce((total, row) => total + statsFor(row).total, 0);
   const dated = range.values().includes(data.seasons.at(-1)) ? ` · Through ${data.asOf}` : "";
   const boxTotals = teamView && own && usesBox(own, kind, category);
   const callDetail = boxTotals ? `${overall.total} team calls · Accepted totals from ESPN box scores` : drawn ? `${overall.total} selected calls against opponents`
-    : `${named} of ${overall.total} selected Big Ten calls name a player`;
+    : `${named} of ${overall.total} selected ${conference.value} calls name a player`;
   const unitDetail = overall.missingUnit ? ` · ${overall.missingUnit} without a unit` : "";
   const typeDetail = overall.missingType ? ` · ${overall.missingType} without a penalty type` : "";
-  get("status").textContent = `${range.label()} · ${games} covered games${dated} · ${callDetail}${unitDetail}${typeDetail} · ${unresolved} ambiguous play rows skipped`;
+  const boxOnly = data.games.filter(g => (scope.value !== "league" || g[3]) && g[7] === false).length;
+  const coverageNote = (boxOnly ? ` · ${boxOnly} box-score-only games` : "")
+    + (data.missingBox ? ` · ${data.missingBox} games in the year range lack complete box scores` : "");
+  get("status").textContent = `${range.label()} · ${games} covered games${dated} · ${callDetail}${unitDetail}${typeDetail} · ${unresolved} ambiguous play rows skipped` + coverageNote;
   get("direction-filter").hidden = !teamView;
   get("player-attribution").hidden = teamView;
   get("comparison").hidden = false;
-  get("mix").hidden = !teamView || !own;
+  get("mix").hidden = !teamView || !own?.detailGames;
   const title = kind || category || "All penalty types";
   get("comparison-title").textContent = drawn ? (kind || category ? `Drawn · ${title}` : "Penalties drawn") : title;
   get("benchmark").textContent = teamView
-    ? own && peerGames ? `Big Ten peers average ${fmt(peerStats.total / peerGames)} calls and ${yardsText(peerStats, peerGames)} yards per game` : ""
-    : players.length ? `${fmt(named / players.length)} calls per player across ${players.length} Big Ten players named under the call and game filters` : "";
+    ? own && peerGames ? `${conference.value} peers average ${fmt(peerStats.total / peerGames)} calls and ${yardsText(peerStats, peerGames)} yards per game` : ""
+    : players.length ? `${fmt(named / players.length)} calls per player across ${players.length} ${conference.value} players named under the call and game filters` : "";
   const rankings = teamView
-    ? teams.map(([id, row]) => ({id, ...row, ...statsFor(row)}))
+    ? teams.filter(([, row]) => gamesFor(row, kind, category)).map(([id, row]) => ({id, ...row, ...statsFor(row), games: gamesFor(row, kind, category)}))
     : players.map(row => ({...row, ...statsFor(row)}));
   for (const row of rankings) {
     row.rate = teamView ? row.total / row.games : row.total;
@@ -301,7 +316,7 @@ function render() {
     ? a.name.localeCompare(b.name) : a[order] - b[order]) || a.name.localeCompare(b.name));
   const columns = teamView
     ? [["Team","name"], ["Games","games"], ["Calls","total"], ["Calls/G","rate"], ["Yards","yards"], ["Yds/G","yardsRate"], ["Call rank","rank"]]
-    : [["Player","name"], ["Team"], ["Calls","total"], ["Yards","yards"], ["B1G call rank","rank"]];
+    : [["Player","name"], ["Team"], ["Calls","total"], ["Yards","yards"], ["Peer call rank","rank"]];
   if (calls.value === "all") columns.splice(3, 0, ["Declined","declined"]);
   table("ranking", columns, rows.slice(0, teamView ? rows.length : limit).map(row => {
     const cells = teamView
@@ -318,7 +333,7 @@ function render() {
     const difference = value => value > 0 ? "+" + value : String(value);
     note.textContent = `${own.name} · Unattributed difference (box score minus play-by-play): ${difference(own.boxCalls - (detail.total - detail.declined))} accepted calls, ${difference(own.boxYards - detail.yards)} yards. Negative values indicate the play-by-play recorded more.`;
   }
-  if (teamView && own) renderBreakdown(own, peers, peerGames, kinds);
+  if (teamView && own?.detailGames) renderBreakdown(own, peers, peerGames, kinds);
 }
 
 function updateTypes() {
@@ -332,7 +347,7 @@ function refresh() {
     .map(label => [label, label])], "");
   updateTypes();
   const schools = sample.teams.map(([id, row]) => [id, row.name]);
-  options(team, view === "teams" ? schools : [["", "All teams"], ...schools], view === "teams" ? "120" : "");
+  options(team, view === "teams" ? schools : [["", "All teams"], ...schools], view === "teams" ? (schools.some(([id]) => id === 120) ? "120" : String(schools[0]?.[0] ?? "")) : "");
   limit = 25;
   render();
 }
@@ -377,9 +392,13 @@ async function loadPenalties() {
   get("mix").hidden = true;
   get("status").textContent = "Loading penalty data…";
   try {
-    const seasons = await Promise.all(range.values().map(penaltySeason));
+    const bigTen = conference.value === "Big Ten";
+    const file = bigTen ? "penalties" : "penalties-" + conference.value.replace(" ", "");
+    const seasons = await Promise.all(range.values().map(year => penaltySeason(`seasons/${year}/${file}.json`)));
     if (request !== seasonRequest) return;
-    data.games = seasons.flat();
+    data.teams = bigTen ? bigTenTeams : seasons[0].teams;
+    data.games = bigTen ? seasons.flat() : seasons.flatMap(s => s.games);
+    data.missingBox = bigTen ? 0 : seasons.reduce((n,s) => n + s.missingBox.length, 0);
     refresh();
   } catch (error) {
     if (request !== seasonRequest) return;
@@ -390,7 +409,10 @@ async function loadPenalties() {
 
 loadJSON("coverage.json?v=history").then(coverage => {
   data = coverage;
-  range = seasonRange(data.seasons, loadPenalties);
+  bigTenTeams = coverage.teams;
+  get("conference-filter").hidden = coverage.historyRevision < 4;
+  conference.onchange = loadPenalties;
+  range = seasonRange(data.seasons.filter(year => year >= 2014), loadPenalties);
   return loadPenalties();
 }).catch(error => {
   console.error(error);
