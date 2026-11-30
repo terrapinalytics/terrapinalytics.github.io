@@ -409,7 +409,10 @@ def build_season(source, schedule, year):
                          f"{sorted(actual.keys() ^ expected.keys())}; scores: {score_errors}")
     coverage = {"season": year, "games": len(by_game.keys() - omitted), "penaltyGames": len(penalties),
                 "missingGames": missing, "partialGames": sorted(PARTIAL_GAMES & omitted), "fallbackGames": fallback_games, "sources": sources}
-    return output, [list(key) + totals for key, totals in bench.items()], coverage, penalties, power_season(source, year, penalties, box) if year >= 2014 else {}
+    conferences = {}
+    if year >= 2014:
+        conferences, coverage["powerPenaltiesThrough"] = power_season(source, year, penalties, box)
+    return output, [list(key) + totals for key, totals in bench.items()], coverage, penalties, conferences
 
 
 CSV_COLUMNS = ["season", "week", "game_id", "team", "opponent", "venue", "team_score", "opponent_score", "unit",

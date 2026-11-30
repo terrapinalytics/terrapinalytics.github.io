@@ -13,3 +13,9 @@ Use **Actions → Refresh sports dashboard data → Run workflow** to select a d
 ## Recruiting and athletics finance
 
 Weekly checks report the authoritative source status to the Actions run summary. The 247Sports Composite and Knight-Newhouse sources may require interactive access, and those datasets need geocoding or filing-level review. The workflow reports unavailable sources and missing releases. An optional CFBD API key adds a structured recruiting comparison without changing the published Composite. For financial imports, normalize the source data into the existing panels and run the finance and spending explorer builders before publishing. Source checks do not consume ChatGPT credits or send ChatGPT messages.
+
+## Dates shown on project pages
+
+Quarto runs `scripts/build-data-dates.py` before rendering. The coverage notes above the dashboards read the published data assets, including game coverage metadata, dated snapshots, and fiscal, academic, or class years. The Pages build generates the notes again when a refresh publishes a new snapshot. The Maryland Basketball Live note uses the national team profiles built before rendering and labels the live game feed separately.
+
+Use a game date or a source snapshot date where one is recorded. For historical or undated input, use the covered reporting period. When a dashboard adds its own published source, add its date or period to the builder and include the note on the project page.

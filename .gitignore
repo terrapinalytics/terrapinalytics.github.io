@@ -3,3 +3,6 @@
 
 **/*.quarto_ipynb
 **/__pycache__/
+
+/projects/_data-dates/
+/assets/basketball-live/profiles.json

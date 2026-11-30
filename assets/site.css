@@ -196,3 +196,9 @@ iframe.content-fit{min-height:0;border:0}
 @media(max-width:750px){
   .home-dashboard-links:not([hidden]){grid-template-columns:1fr}
 }
+
+.data-coverage {
+  color: #4b5661;
+  font-size: 0.9rem;
+  margin: 0 0 0.8rem;
+}

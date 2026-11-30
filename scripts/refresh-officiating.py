@@ -5,7 +5,6 @@ from datetime import date, datetime, timedelta
 import gzip
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -163,20 +162,6 @@ def refresh(work, today):
     if player_rows != original_players:
         write_gzip(players_path, player_rows)
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + '\n')
-
-    def label(key):
-        day = date.fromisoformat(meta[key])
-        return f'{day:%B} {day.day}'
-
-    project = ROOT / 'projects/officiating.qmd'
-    note = (f'For 2026–27, box scores extend through {label("through")}, referee crews through '
-            f'{label("crewThrough")}, reconciled foul types through {label("typesThrough")}, '
-            f'and tracked player possessions through {label("playersThrough")}.')
-    original_text = project.read_text()
-    updated, matches = re.subn(r'For 2026–27, .+?(?=\n|$)', note, original_text)
-    if matches != 1:
-        raise ValueError('Unable to find officiating coverage sentence')
-    project.write_text(updated)
 
 
 if __name__ == '__main__':

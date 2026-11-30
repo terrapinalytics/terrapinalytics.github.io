@@ -4,6 +4,8 @@ page-layout: full
 toc: false
 ---
 
+{{< include _data-dates/_championships.qmd >}}
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/championships/dashboard.html" target="_blank" rel="noopener">Open full screen</a>

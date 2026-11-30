@@ -70,6 +70,10 @@ def main(site):
         for url in page.links + page.frames + page.scripts:
             target = local_file(site, path, url)
             assert target is None or target.is_file(), f"{path}: missing {url}"
+        if path.parent.name == "projects" and path.name != "index.html":
+            coverage = ("student-costs-current", "student-costs-history") if path.stem == "student-athletics-costs" else (path.stem,)
+            for slug in coverage:
+                assert f"coverage-{slug}" in page.ids, f"{path}: missing coverage note"
         if path == site / "projects" / "student-athletics-costs.html":
             targets = [local_file(site, path, url).resolve() for url in page.frames]
             dashboard_dir = site / "assets" / "articles" / "student-fee-dashboard"

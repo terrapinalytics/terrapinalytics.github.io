@@ -4,6 +4,8 @@ page-layout: full
 toc: false
 ---
 
+{{< include _data-dates/_officiating.qmd >}}
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/fouls/dashboard.html?v=possessions" target="_blank" rel="noopener">Open full screen</a>
@@ -16,4 +18,4 @@ toc: false
 
 Team and referee all-foul rates use box-score totals per 100 estimated possessions. Type-specific rates and foul mixes use games where the type counts reconcile to both team totals. Technicals count when the box-score totals include them. Referee rates describe three-person crews.
 
-Player rates use recorded events per 100 tracked on-court possessions. Historical coverage varies by season. Player rates require tracked lineups and referee rates require named crews. For 2026–27, box scores extend through November 29, referee crews through November 29, reconciled foul types through November 28, and tracked player possessions through November 28.
+Player rates use recorded events per 100 tracked on-court possessions. Historical coverage varies by season. Player rates require tracked lineups and referee rates require named crews.

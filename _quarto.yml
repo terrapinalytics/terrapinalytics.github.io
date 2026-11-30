@@ -1,5 +1,6 @@
 project:
   type: website
+  pre-render: python3 scripts/build-data-dates.py
   render:
     - "**/*.qmd"
     - "assets/**/*.md"

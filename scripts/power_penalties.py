@@ -1,6 +1,8 @@
 """Build conference penalty summaries from the same ESPN feed as Big Ten football."""
 import csv
 from collections import defaultdict
+from datetime import datetime
+from zoneinfo import ZoneInfo
 import pyarrow.parquet as pq
 from football_penalties import PENALTY_COLUMNS, summarize
 
@@ -17,6 +19,21 @@ CONFERENCES = {
 }
 JOINS = {25:2024,24:2024,2567:2024,201:2024,251:2024,12:2024,9:2024,38:2024,254:2024,
          252:2023,2116:2023,2132:2023,248:2023}
+
+
+def penalty_coverage_dates(schedule, results):
+    eastern = ZoneInfo("America/New_York")
+
+    def game_date(game):
+        return datetime.fromisoformat(schedule[game[1]]["game_date"]).astimezone(eastern).date().isoformat()
+
+    return {
+        conference: {
+            "box": max(map(game_date, payload["games"]), default=None),
+            "playByPlay": max((game_date(game) for game in payload["games"] if game[7]), default=None),
+        }
+        for conference, payload in results.items()
+    }
 
 
 def power_season(source, year, big_ten, boxes):
@@ -63,4 +80,4 @@ def power_season(source, year, big_ten, boxes):
         results[conference] = dict(
             teams=[[str(t), name] for t, name in sorted(members.items(), key=lambda pair: pair[1])],
             games=games, missingBox=missing_box, missingPlays=missing_plays)
-    return results
+    return results, penalty_coverage_dates(schedule, results)

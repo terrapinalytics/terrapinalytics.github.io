@@ -10,6 +10,8 @@ page-layout: full
 
 ## Current costs
 
+{{< include _data-dates/_student-costs-current.qmd >}}
+
 [Open the current costs dashboard in its own page](../assets/articles/student-fee-dashboard/index.html?v=low-cost-audit) · [Download costs (CSV)](../assets/articles/student-fee-dashboard/P4_Student_Annual_Athletics_Cost.csv)
 
 ```{=html}
@@ -17,6 +19,8 @@ page-layout: full
 ```
 
 ## Historical fees
+
+{{< include _data-dates/_student-costs-history.qmd >}}
 
 [Open the historical fees dashboard in its own page](../assets/articles/student-fee-dashboard/history.html)
 

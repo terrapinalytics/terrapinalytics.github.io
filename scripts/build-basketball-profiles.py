@@ -2,11 +2,12 @@
 import csv
 import json
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 from urllib.request import urlopen
+from zoneinfo import ZoneInfo
 
-today = date.today()
+today = datetime.now(ZoneInfo("America/New_York")).date()
 season = today.year + (today.month >= 10)
 release = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_team_boxscores"
 teams_url = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams?groups=50&limit=1000"
@@ -123,6 +124,7 @@ if __name__ == "__main__":
         if not ratings or "adjoe" not in ratings[0]:
             raise ValueError("Adjusted ratings unavailable")
         data["ratingsDate"] = str(today)
+        data["ratingsDateBasis"] = "retrieved"
     except (OSError, ValueError):
         snapshots = sorted(Path(__file__).parent.glob(f"torvik-{season}-*.csv"))
         ratings = []
