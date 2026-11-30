@@ -1,5 +1,6 @@
 const assert=require('assert'),fs=require('fs'),vm=require('vm'),zlib=require('zlib');
 const pc=require('../assets/peer-context.js');
+const dashboardOptions=fs.readFileSync('assets/dashboard-options.js','utf8');
 const stats=pc.stats(20,[10,20,20,30,40,null,'',undefined,'bad']);
 assert.equal(stats.n,5);assert.equal(stats.mean,24);assert.equal(stats.median,20);assert.equal(stats.rank,3);assert.equal(stats.percentile,37.5);assert.equal(pc.stats(20,[10,20,20,30,40],true).rank,2);
 assert.equal(pc.stats(1,[1,2]).rank,null);assert.equal(pc.stats(0,[0,1,2,3,4]).percentile,0);assert.equal(pc.stats(4,[0,1,2,3,4]).percentile,100);
@@ -8,12 +9,12 @@ assert(pc.comparison({value:null,cohorts:[]}).includes('selected value is missin
 const els=new Proxy({}, {get:(o,k)=>o[k]??(o[k]={value:'',innerHTML:'',textContent:'',hidden:false,options:[{}],selectedOptions:[{textContent:'Blue chips'}],setAttribute(){},scrollIntoView(){},addEventListener(){}})});
 function ctx(){return {console,PeerContext:pc,TeamLogos:{label:name=>name},document:{getElementById:k=>els[k],querySelectorAll:()=>[]},window:{},setTimeout(){}};}
 // Real financial source/year filtering, retaining zero and source separation.
-let f=fs.readFileSync('assets/finance/dashboard.js','utf8').split('loadData().then')[0],c=ctx();vm.createContext(c);vm.runInContext(f,c);
+let f=fs.readFileSync('assets/finance/dashboard.js','utf8').split('loadData().then')[0],c=ctx();vm.createContext(c);vm.runInContext(dashboardOptions,c);vm.runInContext(f,c);
 const finance=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync('assets/finance/data.packed.txt','utf8'),'base64'))).records;
 vm.runInContext('DATA='+JSON.stringify(finance),c);
 els.source.value='EADA';els.metric.value='fbrev';els.year.value='2024';els.window.value='1';els.dollars.value='nominal';els.conference.value='';els.school.value='Maryland';vm.runInContext('view="trend";render()',c);assert(els['trend-headline'].innerHTML.includes('FY2024'));assert(els.legend.innerHTML.includes('Power Four average'));
 // Real current player data and positional joins, search-independent cohort.
-f=fs.readFileSync('assets/fouls/dashboard.js','utf8').split("document.querySelectorAll('[data-view]').forEach(b=>b.onclick")[0];c=ctx();vm.createContext(c);vm.runInContext(f,c);
+f=fs.readFileSync('assets/fouls/dashboard.js','utf8').split("document.querySelectorAll('[data-view]').forEach(b=>b.onclick")[0];c=ctx();vm.createContext(c);vm.runInContext(dashboardOptions,c);vm.runInContext(f,c);
 const games=JSON.parse(zlib.gunzipSync(fs.readFileSync('assets/fouls/games-2027.json.gz'))),players=JSON.parse(zlib.gunzipSync(fs.readFileSync('assets/fouls/players-2027.json.gz'))),positions=JSON.parse(fs.readFileSync('assets/fouls/player-positions-2027.json')).positions;
 vm.runInContext('games='+JSON.stringify(games)+';players='+JSON.stringify(players)+';playerPositions='+JSON.stringify(positions)+';state.view="players";rows=aggregate(getRecords());state.entity=rows.find(x=>playerPositions[x.id]&&x.p>=100&&x.n>=3).id;renderProfile();',c);
 assert(els['mix-peer'].innerHTML.includes('position'));
