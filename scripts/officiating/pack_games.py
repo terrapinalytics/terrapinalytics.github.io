@@ -15,15 +15,25 @@ def audited(work, year):
             refs=r['crew'].split('|') if r['crew'] else []))
     return out
 
+class IncompleteBoxScore(ValueError):
+    """A final game is missing the team totals needed to calculate foul rates."""
+
+
 def boxscore_summary(event,doc,team_confs,team_names):
     g=event['competitions'][0]
     sides={c['homeAway'][0]:c['team']['id'] for c in g['competitors']}
-    box={r['team']['id']:{s['name']:s['displayValue'] for s in r['statistics']} for r in doc.get('boxscore',{}).get('teams',[])}
+    box={r['team']['id']:{s['name']:s.get('displayValue') for s in r.get('statistics',[])}
+         for r in doc.get('boxscore',{}).get('teams',[])}
     def stats(team):
-        row=box[team]
-        fga=int(row['fieldGoalsMade-fieldGoalsAttempted'].split('-')[-1])
-        fta=int(row['freeThrowsMade-freeThrowsAttempted'].split('-')[-1])
-        return int(row['fouls']),fga-int(row['offensiveRebounds'])+int(row['totalTurnovers'])+.475*fta
+        row = box.get(team, {})
+        try:
+            fga = int((row['fieldGoalsMade-fieldGoalsAttempted'] or '').split('-')[-1])
+            fta = int((row['freeThrowsMade-freeThrowsAttempted'] or '').split('-')[-1])
+            fouls = int(row['fouls'])
+            possessions = fga - int(row['offensiveRebounds']) + int(row['totalTurnovers']) + .475 * fta
+        except (KeyError, TypeError, ValueError) as error:
+            raise IncompleteBoxScore(f"team {team} has incomplete box-score totals") from error
+        return fouls, possessions
     hf,hp=stats(sides['h'])
     af,ap=stats(sides['a'])
     refs=sorted({' '.join(r['fullName'].split()) for r in doc.get('gameInfo',{}).get('officials',[]) if r.get('fullName')})

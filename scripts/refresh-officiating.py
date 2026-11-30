@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
 from dashboard_sources import ESPN, RELEASE, fetch, json_from
-from officiating.pack_games import audited, boxscore_summary
+from officiating.pack_games import IncompleteBoxScore, audited, boxscore_summary
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'assets/fouls'
@@ -65,7 +65,11 @@ def finals_on(day):
 
 def summarize(event, conferences, names):
     summary = json_from(f'{ESPN_MBB}/summary?event={event["id"]}')
-    return boxscore_summary(event, summary, conferences, names)
+    try:
+        return boxscore_summary(event, summary, conferences, names)
+    except IncompleteBoxScore as error:
+        print(f'Deferring game {event["id"]}: {error}')
+        return None
 
 
 def refresh(work, today):
@@ -114,7 +118,8 @@ def refresh(work, today):
     names = {key: value[1] for key, value in teams.items()}
     with ThreadPoolExecutor(max_workers=8) as pool:
         for gid, game in zip(missing, pool.map(lambda e: summarize(e, conferences, names), missing.values())):
-            games[gid] = game
+            if game is not None:
+                games[gid] = game
     for game in games.values():
         if game['p'] <= 0 or len(game['ht']) != 7 or len(game['at']) != 7:
             raise ValueError(f'Invalid game row {game["id"]}')
