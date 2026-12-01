@@ -42,7 +42,48 @@ for(const [view,role] of [['teams','committed'],['teams','drawn'],['refs','commi
 // Program detail actual metric cohorts use all 137 programs, independent of UI filters.
 const rankings=JSON.parse(fs.readFileSync('assets/coaching/rankings.json'));const merged=rankings.programs.map(p=>({...rankings.panel.find(x=>x.school===p.school),...p}));assert.equal(merged.length,137);const md=merged.find(x=>x.school==='Maryland'),p4=merged.filter(x=>x.p4_2026==='True');assert(p4.length>60);assert(pc.stats(md.eada_football_expenses_mean_FY2022_2024_2025usd,p4.map(x=>x.eada_football_expenses_mean_FY2022_2024_2025usd)).n>60);
 // Recruiting school peers use the full class pool, not the spatial viewport/crop.
-f=fs.readFileSync('assets/recruiting/dashboard.js','utf8');const body=f.slice(f.indexOf('function localPivotGroups('),f.indexOf('function showPlayers(ps)'));c=ctx();vm.createContext(c);vm.runInContext(fs.readFileSync('assets/recruiting/data.js','utf8'),c);vm.runInContext('const data=window.RECRUIT_DATA;const players=data.players.map(v=>({year:v[0],name:v[1],rank:v[2],rating:v[3],stars:v[4],position:v[5],hs:v[6],city:v[7],state:v[8],lat:v[9],lon:v[10],commit:v[11],url:v[12],xy:v[9]!=null}));const schools=data.schools;const sf={first:2025,last:2026,type:"blue",radius:100};const years=2,localPivotOrder="school";const $=id=>document.getElementById(id);$("local-recruit-list").querySelector=()=>({});const esc=v=>String(v);const fmt=v=>Number(v).toFixed(1);const yearsLabel=()=>"2025–2026";'+f.slice(f.indexOf('function distance('),f.indexOf('function circle('))+'const R=3958.7613,rad=Math.PI/180;const schoolStats=()=>({per:1,captured:1,capture:.5});'+body+';showSchool(schools.find(s=>s.name==="Maryland"));',c);assert(els.details.innerHTML.includes('Local share committed to school'));assert(els.details.innerHTML.includes('map viewport'));assert.equal(els['local-pivot-order'].value,'school');assert(els['local-recruit-list'].innerHTML.includes('Grand total'));
+f=fs.readFileSync('assets/recruiting/dashboard.js','utf8');
+const sourceBetween=(start,end)=>f.slice(f.indexOf(start),f.indexOf(end));
+c=ctx();
+vm.createContext(c);
+vm.runInContext(fs.readFileSync('assets/recruiting/data.js','utf8'),c);
+vm.runInContext(`
+  const schools=window.RECRUIT_DATA.schools;
+  const accessPool=window.RECRUIT_DATA.players
+    .filter(v=>v[0]>=2025&&v[4]>=4&&Number.isFinite(v[9])&&Number.isFinite(v[10]))
+    .map(v=>({year:v[0],name:v[1],rank:v[2],rating:v[3],stars:v[4],position:v[5],
+      hs:v[6],city:v[7],state:v[8],lat:v[9],lon:v[10],commit:v[11],url:v[12]}));
+  const sf={first:2025,last:2026,type:'blue',radius:100};
+  const years=2,localPivotOrder='school',statCache=new Map();
+  let peerGroup='conference',showPeerAverage=true,showPeerRank=true;
+  let showLowCapture=false,tableKey=null,selected=null;
+  const campusVisible=()=>true;
+  const $=id=>document.getElementById(id);
+  $('local-recruit-list').querySelector=()=>({});
+  const esc=String,fmt=v=>Number(v).toFixed(1),yearsLabel=()=>'2025–2026';
+  const R=3958.7613,rad=Math.PI/180;
+  ${sourceBetween('function distance(','function circle(')}
+  ${sourceBetween('function schoolStats(','function renderSoon(')}
+  ${sourceBetween('function updateLowCapture(','function render(){')}
+  ${sourceBetween('function localPivotGroups(','function showPlayers(')}
+  showSchool(schools.find(s=>s.name==='Maryland'));
+  table();
+`,c);
+assert(els.details.innerHTML.includes('Peer comparison'));
+assert(els['recruit-peer-chart'].innerHTML.includes('Capture rate'));
+assert(els['recruit-peer-chart'].innerHTML.includes('Peer avg'));
+assert(els['recruit-peer-chart'].innerHTML.includes('%ile'));
+assert.equal(els['local-pivot-order'].value,'school');
+assert(els['local-recruit-list'].innerHTML.includes('Grand total'));
+for(const body of [els.schoolRows,els.lowCaptureRows])assert(body.innerHTML.includes('%'));
+assert.equal(((els.schoolRows.innerHTML+els.lowCaptureRows.innerHTML).match(/<tr>/g)||[]).length,
+  vm.runInContext('schools.length',c));
+assert(els.lowCaptureRows.hidden);
+vm.runInContext('showLowCapture=true;updateLowCapture(1)',c);
+assert(!els.lowCaptureRows.hidden);
+els['recruit-peer-average'].checked=false;
+els['recruit-peer-average'].onchange();
+assert(!els['recruit-peer-chart'].innerHTML.includes('Peer avg'));
 console.log('Passed statistics, missing/zero/ties, real finance source/year, positional foul cohorts, sample limits, search stability, P4 inputs and recruiting context.');
 
 // All seven published seasons reconcile before foul-type filters are applied.

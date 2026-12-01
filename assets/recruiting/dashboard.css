@@ -25,8 +25,6 @@
 .commitment-band-stats strong{font-weight:700}
 .commitment-band table{min-width:44rem}
 .commitment-band td:nth-child(2),.commitment-band th:nth-child(2),.commitment-band td:nth-child(5),.commitment-band th:nth-child(5),.commitment-band td:nth-child(6),.commitment-band th:nth-child(6){text-align:left}
-#map-details.commitment-map-details{grid-template-columns:minmax(0,1fr)}
-#map-details.commitment-map-details #details:empty{display:none}
 @media(max-width:640px){.map-view{align-items:stretch}.map-mode button{flex:1}.map-mode{width:100%}#commitment-school-field{max-width:none}}
 
 .local-pivot-picker{display:flex;align-items:center;gap:.45rem .65rem;flex-wrap:wrap;margin:.65rem 0}
@@ -39,3 +37,10 @@
 .local-pivot tr[data-depth="1"] th{padding-inline-start:1.25rem}
 .local-pivot tr[data-depth="2"] th{padding-inline-start:2.4rem}
 .local-pivot-group button{display:inline-flex;align-items:center;gap:.45rem;padding:0;border:0;background:transparent;color:#a51c31;font-size:inherit;font-weight:650;text-align:left;min-height:1.5rem}
+#show-more-schools{margin-top:8px}
+.recruit-peer-toggles{display:flex;flex-wrap:wrap;column-gap:14px}
+.recruit-peer-row{margin:12px 0;font-size:.85rem}
+.recruit-peer-row small{display:inline-block;margin:0 6px;color:#53606b}
+.recruit-peer-track{position:relative;margin-top:5px;height:10px;background:#e0e6ed;border-radius:4px}
+.recruit-peer-fill{height:100%;border-radius:inherit}
+.recruit-peer-tick{position:absolute;top:-2px;bottom:-2px;width:2px;background:#202830;box-shadow:0 0 0 1px white}
