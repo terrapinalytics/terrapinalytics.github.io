@@ -58,6 +58,9 @@ function feeDetails(row) {
     ['Schedule period', row.fee_schedule_period === 'current_undated' ? 'Current source, undated' : row.fee_schedule_period || 'Unverified'],
     ['FY2025 NCAA student-fee revenue', row.fy2025_reported_student_fee_revenue_usd === '' ? 'Unavailable' : dollars(row.fy2025_reported_student_fee_revenue_usd)],
   ];
+  if (row.historical_review === 'Yes' && row.fy2024_reported_student_fee_revenue_usd !== '') {
+    feeFields.push(['FY2024 NCAA student-fee revenue', dollars(row.fy2024_reported_student_fee_revenue_usd)]);
+  }
   const proxy = Number(row.fy2025_enrollment_proxy_fee_usd);
   const revenue = Number(row.fy2025_reported_student_fee_revenue_usd);
   if (proxy > 0 && revenue > 0) {
@@ -80,27 +83,24 @@ function ticketDetails(row) {
   const low = dollars(row.annual_ticket_cost_or_priced_subset_usd);
   const price = row.ticket_range_upper_usd ? `${low}–${dollars(row.ticket_range_upper_usd)}` : low;
   const fields = [['Category', row.category], [includeHockey.checked ? 'Current ticket price' : 'Current price under this filter', price], ['Price coverage', row.ticket_status]];
+  if (row.historical_ticket_price) {
+    const label = row.historical_ticket_used === 'Yes' ? 'Benchmark used in table' : 'Older price for reference';
+    fields.push([label, row.historical_ticket_price + ' (' + row.historical_ticket_season + ')']);
+  }
+  fields.push(['Annual cost coverage', row.total_status]);
   return `<section class="panel"><h2>Student ticket options</h2><dl>${pairs(fields)}</dl>
     <p class="package">${escape(roundMoneyInText(row.student_ticket_package))}</p><p>${escape(roundMoneyInText(row.ticket_scope))}</p>
-    ${row.historical_ticket_note ? `<p>${historicalTicket(row)} ${escape(row.historical_ticket_note)}</p>` : ''}
+    ${row.historical_ticket_note ? `<p>${escape(row.historical_ticket_note)}</p>` : ''}
     ${row.hockey_ticket_scope ? `<p><strong>Hockey.</strong> ${escape(row.hockey_ticket_scope)}</p>` : ''}
     ${sourceLinks(row, [['ticket_sources', 'Ticket policy'], ['historical_ticket_sources', 'Outdated ticket price source'], ['hockey_source', 'Hockey policy']])}</section>`;
 }
 
-function yearMark(year) {
-  return `<sup class="historical-mark" title="Historical: ${escape(year)}">${escape(year)}</sup>`;
-}
-
-function historicalFee(row) {
-  const amounts = [row.fy2024_reported_student_fee_revenue_usd, row.fy2025_reported_student_fee_revenue_usd];
-  if (row.historical_review !== 'Yes' || amounts.some(amount => amount === '')) return '';
-  const value = amounts[0] === amounts[1] ? dollars(amounts[0]) : amounts.map(dollars).join(' / ');
-  return `<small class="historical-value" title="Institution-wide NCAA student-fee revenue">${escape(value)}${yearMark('FY24–25')}</small>`;
-}
-
-function historicalTicket(row) {
-  if (!row.historical_ticket_price) return '';
-  return `<small class="historical-value">${escape(row.historical_ticket_price)}${yearMark(row.historical_ticket_season)}</small>`;
+function tableAmount(low, high = '', {approximate = false, partial = false} = {}) {
+  if (low === '') return '<span title="Unverified">—</span>';
+  const amount = escape(high ? dollars(low) + '–' + dollars(high) : dollars(low));
+  const prefix = approximate ? '<span title="Estimated or based on older pricing">≈</span>' : '';
+  const suffix = partial ? '<sup title="Known costs only">†</sup>' : '';
+  return prefix + amount + suffix;
 }
 
 function withoutHockey(row) {
@@ -117,27 +117,22 @@ function withoutHockey(row) {
 }
 
 function schoolRow(row) {
-  const total = row.display_subtotal_usd;
-  const range = row.display_subtotal_upper_usd;
-  const usingHistory = row.historical_ticket_used === 'Yes';
-  const approx = usingHistory ? '≈' : '';
-  const date = usingHistory ? yearMark(row.historical_ticket_season) : '';
-  const bound = usingHistory && row.historical_ticket_price.startsWith('From ') ? '+' : '';
-  const cost = range ? `${dollars(total)}–${dollars(range)}` : dollars(total);
-  const partial = row.total_status.startsWith('Incomplete');
-  const estimated = row.price_is_approximate === 'True';
-  const status = partial && estimated ? 'Est. subtotal' : partial ? 'Subtotal' : estimated ? 'Estimated' : '';
-  const fee = dollars(row.annual_athletics_fee_used_usd);
-  const ticket = dollars(row.display_ticket_usd);
-  const ticketRange = row.display_ticket_upper_usd ? `${ticket}–${dollars(row.display_ticket_upper_usd)}` : ticket;
-  const short = amount => amount === 'Unverified' ? '<span title="Unverified">—</span>' : escape(amount);
+  const feeEstimate = row.fee_basis.includes('estimate');
+  const ticketEstimate = row.historical_ticket_used === 'Yes' || row.ticket_status === 'Estimated';
+  const partial = /^(Incomplete|Insufficient)/.test(row.total_status)
+    || row.historical_ticket_price.startsWith('From ');
+  const fee = tableAmount(row.annual_athletics_fee_used_usd, '', {approximate:feeEstimate});
+  const ticket = tableAmount(row.display_ticket_usd, row.display_ticket_upper_usd, {approximate:ticketEstimate});
+  const total = tableAmount(row.display_subtotal_usd, row.display_subtotal_upper_usd, {
+    approximate:feeEstimate || ticketEstimate || row.price_is_approximate === 'True', partial,
+  });
   const id = 'school-' + schools.findIndex(original => original.school === row.school);
   return `<tr class="school">
       <th scope="row"><button class="school-name row-disclosure" type="button" data-toggle-school="${escape(row.school)}" aria-controls="${id}" aria-expanded="false">${TeamLogos.label(row.school)}</button></th>
       <td class="conference">${escape(row.conference)}</td>
-      <td class="amount">${short(fee)}${historicalFee(row)}</td>
-      <td class="amount">${approx}${short(ticketRange)}${bound}${date}${usingHistory ? '' : historicalTicket(row)}</td>
-      <td class="amount">${approx}${short(cost)}${bound}${date}${!usingHistory && status ? `<span class="status">${status}</span>` : ''}</td>
+      <td class="amount">${fee}</td>
+      <td class="amount">${ticket}</td>
+      <td class="amount">${total}</td>
     </tr><tr class="detail-row" id="${id}" data-school="${escape(row.school)}" hidden><td colspan="5">
       <div class="breakout">${feeDetails(row)}${ticketDetails(row)}</div>
     </td></tr>`;
