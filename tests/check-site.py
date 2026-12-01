@@ -15,6 +15,7 @@ class Page(HTMLParser):
         self.in_main = False
         self.frames = []
         self.scripts = []
+        self.stylesheets = []
         self.images = []
         self.ids = set()
         self.coverage = {}
@@ -33,6 +34,8 @@ class Page(HTMLParser):
             if self.in_main:
                 self.main_links.append(attrs["href"])
             self.links.append(attrs["href"])
+        if tag == "link" and attrs.get("rel") == "stylesheet" and "href" in attrs:
+            self.stylesheets.append(attrs["href"])
         if tag == "img" and "src" in attrs:
             self.images.append(attrs["src"])
         if tag in {"iframe", "script"} and "src" in attrs:
@@ -105,6 +108,11 @@ def main(site):
             else:
                 assert len(page.frames) == 1, f"{path}: expected one dashboard embed"
                 assert page.frames[0] in page.links, f"{path}: missing full-screen link"
+                if path.stem in {"football-success", "officiating"}:
+                    embed = local_file(site, path, page.frames[0])
+                    for url in Page(embed).stylesheets:
+                        target = local_file(site, embed, url)
+                        assert target is None or target.is_file(), f"{embed}: missing {url}"
             dashboards.append(path.name)
     assert len(dashboards) >= 8, f"Missing dashboard pages: found {dashboards}"
 

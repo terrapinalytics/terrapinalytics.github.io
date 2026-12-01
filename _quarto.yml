@@ -11,6 +11,7 @@ project:
     - assets/dashboard-options.js
     - assets/dashboard-feedback.js
     - assets/tool-frame.js
+    - assets/dashboard-controls.css
     - assets/dashboard-mobile.css
     - assets/dashboard-mobile.js
     - assets/peer-context.css
