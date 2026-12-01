@@ -210,7 +210,7 @@ def penalty_unit(play, team, sides, kind, following=()):
 
 def summarize(records, *, individual=False):
     sides = {records[0]["homeTeamId"], records[0]["awayTeamId"]}
-    named_calls = []
+    individual_calls = []
     counts = Counter()
     yards = Counter()
     unknown_yards = Counter()
@@ -249,14 +249,14 @@ def summarize(records, *, individual=False):
                 distance = abs(int(review.get("yards", play["yds_penalty"])))
             except (TypeError, ValueError):
                 missing = 1
-        if individual and name:
-            named_calls.append([*key, 1, distance, missing, play["period"],
+        if individual:
+            individual_calls.append([*key, 1, distance, missing, play["period"],
                                 play.get("clock.displayValue"), play.get("text") or text])
         else:
             counts[key] += 1
             yards[key] += distance
             unknown_yards[key] += missing
-    return [[*key, count, yards[key], unknown_yards[key]] for key, count in counts.items()] + named_calls, unresolved
+    return [[*key, count, yards[key], unknown_yards[key]] for key, count in counts.items()] + individual_calls, unresolved
 
 
 def append_penalty_game(output, year, records, members, league_game):

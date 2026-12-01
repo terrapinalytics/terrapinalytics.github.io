@@ -22,7 +22,7 @@ from football_ncaa import NCAA_TAG, RATE_BOWL_BOOK, ncaa_fallback
 
 MARYLAND = 120
 YEARS = tuple(range(2004, 2027))
-HISTORY_REVISION = 6
+HISTORY_REVISION = 7
 NCAA_YEARS = {2014, 2017, 2021, 2025}
 TEAMS = {
     356: "Illinois", 84: "Indiana", 2294: "Iowa", 120: "Maryland", 130: "Michigan",

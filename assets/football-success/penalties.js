@@ -25,6 +25,7 @@ const groupByType = new Map([...penaltyGroups].flatMap(([label, kinds]) => kinds
 const groupFor = kind => kind === "Unclassified" ? null : groupByType.get(kind) || "Other penalties";
 const labels = [...penaltyGroups.keys(), "Other penalties"];
 const expanded = new Set();
+let expandedType = "";
 let data;
 let range;
 let seasonRequest = 0;
@@ -61,7 +62,7 @@ function isDrawn() {
 
 function collect() {
   const drawn = isDrawn();
-  const teams = new Map(data.teams.map(([id, name]) => [Number(id), {name, games: 0, counts: new Map(), detailGames: 0, detailBoxGames: 0, detailBoxCalls: 0, detailBoxYards: 0, boxGames: 0, boxCalls: 0, boxYards: 0}]));
+  const teams = new Map(data.teams.map(([id, name]) => [Number(id), {name, games: 0, counts: new Map(), log: [], detailGames: 0, detailBoxGames: 0, detailBoxCalls: 0, detailBoxYards: 0, boxGames: 0, boxCalls: 0, boxYards: 0}]));
   const players = new Map();
   const kinds = new Set();
   let games = 0;
@@ -99,14 +100,16 @@ function collect() {
       const stats = {total: count, declined: declined ? count : 0, yards, missing,
         missingUnit: teamUnit === "U" ? count : 0, missingType: kind === "Unclassified" ? count : 0};
       add(row.counts, kind, stats);
+      const opponent = matchup.find(([side]) => side !== id)?.[1]
+        || teams.get(members.find(side => side !== id))?.name;
+      const call = {year, gameId, opponent, kind, player, declined, count, yards, missing, period, clock, description};
+      if (view === "teams") row.log.push(call);
       if (drawn || !player) continue;
       const key = JSON.stringify([id, player.toLowerCase()]);
       if (!players.has(key)) players.set(key, {name: player, id, school: row.name, counts: new Map(), log: []});
       const entry = players.get(key);
       add(entry.counts, kind, stats);
-      const opponent = matchup.find(([side]) => side !== charged)?.[1]
-        || teams.get(members.find(side => side !== charged))?.name;
-      entry.log.push({year, gameId, opponent, kind, declined, count, yards, missing, period, clock, description});
+      entry.log.push(call);
     }
   }
   return {teams: [...teams].filter(([, row]) => row.games), players: [...players.values()], kinds: [...kinds].sort(), games, unresolved};
@@ -221,6 +224,7 @@ function renderBreakdown(own, peers, peerGames, kinds) {
     const label = action(name, () => {
       if (open) expanded.delete(name);
       else expanded.add(name);
+      if (open && groupFor(expandedType) === name) expandedType = "";
       render();
       get("breakdown").querySelector("[data-group='" + index + "']").focus();
     }, {"aria-expanded": String(open), "data-group": index, class: "row-disclosure"});
@@ -228,10 +232,11 @@ function renderBreakdown(own, peers, peerGames, kinds) {
       .map(name => ({name, ...measure(name, "")})).sort(byPeerAverage)
       .map(({name, ...stats}) => ({
         label: action(name, () => {
-          type.value = name;
-          type.onchange();
-          type.focus();
-        }, {class: "penalty-type-link"}),
+          expandedType = expandedType === name ? "" : name;
+          render();
+          [...get("breakdown").querySelectorAll("[data-play-type]")]
+            .find(button => button.dataset.playType === name)?.focus();
+        }, {class: "row-disclosure", "aria-expanded": String(expandedType === name), "data-play-type": name}),
         rowClass: name === type.value ? "type-row selected" : "type-row",
         ...stats
       })) : [])];
@@ -283,6 +288,9 @@ function renderBreakdown(own, peers, peerGames, kinds) {
     return [[label, chart], rowClass];
   });
   table("breakdown", [["Penalty"], [yards ? "Yards per game" : "Calls per game"]], chartRows);
+  const anchor = [...get("breakdown").querySelectorAll("[data-play-type]")]
+    .find(button => button.dataset.playType === expandedType)?.closest("tr");
+  if (anchor) showTeamPlays(anchor, own);
 }
 
 function closePlayerLog() {
@@ -314,17 +322,51 @@ function togglePlayerLog(button, row, kind, category) {
   records.sort((a, b) => b.year - a.year || Number(b.gameId) - Number(a.gameId));
   get("player-log-count").textContent = row.total + (row.total === 1 ? " call" : " calls") + " under the current filters";
   get("player-log-legacy").hidden = records.every(call => call.period !== undefined);
-  table("player-log-table", [["Game"], ["Clock"], ["Call"], ["Outcome"]], records.map(call => {
+  table("player-log-table", [["Game"], ["Clock"], ["Call"], ["Outcome"]], playRows(records));
+}
+
+function showTeamPlays(anchor, own) {
+  const row = document.createElement("tr");
+  row.className = "team-play-row";
+  anchor.after(row);
+  const cell = row.insertCell();
+  cell.colSpan = anchor.cells.length;
+  const records = own.log.filter(call => call.kind === expandedType)
+    .sort((a, b) => b.year - a.year || Number(b.gameId) - Number(a.gameId));
+  const count = records.reduce((sum, call) => sum + call.count, 0);
+  const note = document.createElement("p");
+  note.textContent = count ? `${own.name} · ${count} ${count === 1 ? "call" : "calls"} · ${isDrawn() ? "Drawn from opponents" : "Committed"}`
+    : `No ${expandedType.toLowerCase()} calls for ${own.name} under these filters.`;
+  cell.append(note);
+  if (!count) return;
+  if (records.some(call => call.period === undefined)) {
+    const legacy = document.createElement("p");
+    legacy.textContent = "Older records may group matching calls by game.";
+    cell.append(legacy);
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "table-wrap";
+  const plays = document.createElement("table");
+  plays.id = "team-play-table";
+  plays.setAttribute("aria-label", expandedType + " plays");
+  wrap.append(plays);
+  cell.append(wrap);
+  table("team-play-table", [["Game"], ["Clock"], ["Call"], ["Outcome"]], playRows(records, true));
+}
+
+function playRows(records, includePlayer = false) {
+  return records.map(call => {
     const link = document.createElement("a");
     link.href = "https://www.espn.com/college-football/playbyplay/_/gameId/" + encodeURIComponent(call.gameId);
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = call.year + (call.opponent ? " · " + call.opponent : " · Game " + call.gameId);
-    let details = call.kind;
+    const label = includePlayer ? call.player || "Player not listed" : call.kind;
+    let details = label;
     if (call.description) {
       details = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.textContent = call.kind;
+      summary.textContent = label;
       const description = document.createElement("p");
       description.textContent = call.description;
       details.append(summary, description);
@@ -335,7 +377,7 @@ function togglePlayerLog(button, row, kind, category) {
       : "Accepted · " + call.yards + " yd";
     return [[link, [period, call.clock].filter(Boolean).join(" ") || "—", details,
       (call.count > 1 ? call.count + " calls · " : "") + outcome], ""];
-  }));
+  });
 }
 
 function render() {
@@ -466,6 +508,36 @@ async function loadJSON(path) {
   return response.json();
 }
 
+function combinePowerFour(shards) {
+  const teams = new Map();
+  const games = new Map();
+  const missing = new Set();
+  for (const shard of shards) {
+    for (const [id, name] of shard.teams) teams.set(Number(id), name);
+    for (const id of shard.missingBox ?? []) missing.add(String(id));
+    for (const game of shard.games) {
+      const id = String(game[1]);
+      const prior = games.get(id);
+      if (!prior) {
+        games.set(id, game);
+        continue;
+      }
+      const detail = (prior[7] ?? true) ? prior : game;
+      const merged = [...detail];
+      merged[2] = [...new Set([...prior[2], ...game[2]])];
+      merged[3] = prior[3] || game[3];
+      merged[6] = [...new Map([...(prior[6] ?? []), ...(game[6] ?? [])]
+        .map(box => [box[0], box])).values()];
+      games.set(id, merged);
+    }
+  }
+  return {
+    teams: [...teams].sort((a, b) => a[1].localeCompare(b[1])),
+    games: [...games.values()],
+    missingBox: [...missing].filter(id => !games.has(id)).length
+  };
+}
+
 async function loadPenalties() {
   const request = ++seasonRequest;
   data.games = null;
@@ -473,14 +545,20 @@ async function loadPenalties() {
   get("mix").hidden = true;
   get("status").textContent = "Loading penalty data…";
   try {
-    const bigTen = conference.value === "Big Ten";
-    const file = bigTen ? "penalties" : "penalties-" + conference.value.replace(" ", "");
-    const seasons = await Promise.all(range.values().map(year =>
-      penaltySeason(`seasons/${year}/${file}.json?v=${data.historyRevision}`)));
+    const cohort = conference.value;
+    const allPower = cohort === "Power Four";
+    const conferences = allPower ? ["Big Ten", "ACC", "Big 12", "SEC"] : [cohort];
+    const shards = await Promise.all(range.values().flatMap(year => conferences.map(async league => {
+      const file = league === "Big Ten" ? "penalties" : "penalties-" + league.replace(" ", "");
+      const payload = await penaltySeason(`seasons/${year}/${file}.json?v=${data.historyRevision}`);
+      return league === "Big Ten" ? {teams: bigTenTeams, games: payload} : payload;
+    })));
     if (request !== seasonRequest) return;
-    data.teams = bigTen ? bigTenTeams : seasons[0].teams;
-    data.games = bigTen ? seasons.flat() : seasons.flatMap(s => s.games);
-    data.missingBox = bigTen ? 0 : seasons.reduce((n,s) => n + s.missingBox.length, 0);
+    const payload = allPower ? combinePowerFour(shards) : {
+      teams: shards[0].teams, games: shards.flatMap(s => s.games),
+      missingBox: shards.reduce((count, s) => count + (s.missingBox?.length ?? 0), 0)
+    };
+    Object.assign(data, payload);
     refresh();
   } catch (error) {
     if (request !== seasonRequest) return;

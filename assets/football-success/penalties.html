@@ -48,14 +48,18 @@
     #player-log th, #player-log td { position: static; text-align: left; vertical-align: top; white-space: normal; }
     #player-log td details { min-width: 7rem; }
     #player-log summary { cursor: pointer; }
-    #player-log td p { margin: .3rem 0 0; }
+    #player-log td p, #team-play-table td p { margin: .3rem 0 0; }
+    #breakdown .team-play-row > td { background: var(--paper); padding: .55rem .75rem; }
+    #team-play-table { width:100%; min-width:24rem; }
+    #team-play-table th:first-child { width:auto; }
+    #team-play-table td { vertical-align:top; }
     @media(max-width: 620px) { .penalty-filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
   </style>
   <script src="../peer-context.js" defer></script>
   <script src="season-range.js" defer></script>
   <script src="../team-logos.js" defer></script>
   <script src="../table-sort.js?v=chevrons" defer></script>
-  <script src="penalties.js?v=chevrons" defer></script>
+  <script src="penalties.js?v=power-four" defer></script>
 <script src="../dashboard-options.js"></script></head>
 <body data-manual-tables>
   <main class="shell">
@@ -67,7 +71,7 @@
       <div class="filters penalty-filters">
         <label>Season from<select id="season"></select></label>
         <label>Through<select id="through"></select></label>
-        <label id="conference-filter" hidden>Peer conference<select id="conference"><option>Big Ten</option><option>ACC</option><option>Big 12</option><option>SEC</option></select></label>
+        <label id="conference-filter" hidden>Peer group<select id="conference"><option>Big Ten</option><option>ACC</option><option>Big 12</option><option>SEC</option><option>Power Four</option></select></label>
         <label>Games<select id="scope"><option value="all">All covered games</option><option value="league">Conference games</option></select></label>
         <label>Calls<select id="calls"><option value="accepted">Accepted only</option><option value="all">Accepted and declined</option><option value="declined">Declined only</option></select></label>
         <label id="direction-filter">Team penalties<select id="direction"><option value="committed">Committed</option><option value="drawn">Drawn from opponents</option></select></label>
@@ -91,7 +95,7 @@
       </section>
     </section>
     <section class="panel" id="mix" hidden>
-      <div class="section-heading"><h2 id="mix-title"></h2><p>Expand a group to compare individual penalty types.</p></div>
+      <div class="section-heading"><h2 id="mix-title"></h2><p>Expand a group to compare penalty types. Expand a type to see the selected team’s plays.</p></div>
       <div class="mix-controls">
         <label>Metric<select id="mix-metric"><option value="total">Calls per game</option><option value="yards">Yards per game</option></select></label>
         <div class="mix-options" role="group" aria-label="Peer comparison overlays">
