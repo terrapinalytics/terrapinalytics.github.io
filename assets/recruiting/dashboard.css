@@ -37,7 +37,7 @@
 .local-pivot tr[data-depth="1"] th{padding-inline-start:1.25rem}
 .local-pivot tr[data-depth="2"] th{padding-inline-start:2.4rem}
 .local-pivot-group button{display:inline-flex;align-items:center;gap:.45rem;padding:0;border:0;background:transparent;color:#a51c31;font-size:inherit;font-weight:650;text-align:left;min-height:1.5rem}
-#show-more-schools{margin-top:8px}
+.local-pivot .pivot-show-more{min-height:32px;color:#a51c31}
 .recruit-peer-toggles{display:flex;flex-wrap:wrap;column-gap:14px}
 .recruit-peer-row{margin:12px 0;font-size:.85rem}
 .recruit-peer-row small{display:inline-block;margin:0 6px;color:#53606b}
