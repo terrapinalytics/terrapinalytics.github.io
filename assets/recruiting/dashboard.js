@@ -13,7 +13,7 @@ const schoolFocusMinZoom=5.5;
 const schoolScaleMiles=500, detailScaleMiles=200, circleScaleMiles=150;
 let commitmentMode=false;
 let localPivotOrder='school';
-let accessPool=[],tableKey=null,showLowCapture=false;
+let accessPool=[],tableKey=null;
 let peerGroup='conference',showPeerAverage=true,showPeerRank=true;
 let W=1000,H=600,z=3.5,cx=world(-97,38)[0],cy=world(-97,38)[1],filtered=[],mapped=[],years=17,lockedPeak=null,currentPeak=1,hits=[],statCache=null,selected=null,lastTouches=new Map(),drag=null,renderQueued=false;
 let sf={type:'blue',first:2010,last:2026,bandwidth:defaultBandwidth,radius:100,school:'',inside:false};
@@ -190,13 +190,11 @@ function drawRecruits(scaleMiles){
   }
   return viewCount;
 }
-function updateLowCapture(count){
-  const button=$('show-more-schools');
-  const expanded=count>0&&showLowCapture;
-  $('lowCaptureRows').hidden=!expanded;
-  button.hidden=!count;
-  button.setAttribute('aria-expanded',String(expanded));
-  button.textContent=expanded?'Show fewer teams':`Show more · ${count} teams at 1% or lower`;
+function captureText(count,total){
+  if(!total)return '—';
+  const rate=100*count/total;
+  if(rate>0&&rate<0.1)return '<0.1%';
+  return rate>1&&rate<1.05?'>1%':fmt(rate)+'%';
 }
 function table(){
   const inView=schools.filter(s=>campusVisible(s)||s===selected);
@@ -204,15 +202,11 @@ function table(){
   if(key===tableKey)return;
   tableKey=key;
   const stats=inView.map(schoolStats).sort((a,b)=>b.n-a.n||a.school.name.localeCompare(b.school.name));
-  const rows=[],low=[];
+  const rows=[];
   for(const v of stats){
-    const isLow=v.capture!==null&&v.captured*100<=v.n;
-    const rate=v.capture===null?'—':!isLow&&v.capture<1.05?'>1%':fmt(v.capture)+'%';
-    (isLow?low:rows).push(`<tr><td><button type="button" data-school="${esc(v.school.name)}">${TeamLogos.label(v.school.name)}</button></td><td data-sort-value="${v.per}">${sf.radius?fmt(v.per):'—'}</td><td data-sort-value="${v.captured/years}">${sf.radius?fmt(v.captured/years):'—'}</td><td data-sort-value="${v.capture??'—'}">${rate}</td></tr>`);
+    rows.push(`<tr><td><button type="button" data-school="${esc(v.school.name)}">${TeamLogos.label(v.school.name)}</button></td><td data-sort-value="${v.per}">${sf.radius?fmt(v.per):'—'}</td><td data-sort-value="${v.captured/years}">${sf.radius?fmt(v.captured/years):'—'}</td><td data-sort-value="${v.capture??'—'}">${esc(captureText(v.captured,v.n))}</td></tr>`);
   }
   $('schoolRows').innerHTML=rows.join('');
-  $('lowCaptureRows').innerHTML=low.join('');
-  updateLowCapture(low.length);
   $('detailTitle').textContent=sf.radius?`School access · ${sf.radius}-mile radius`:'School access';
   $('detailHint').textContent=!stats.length?'No campuses in this view. Pan or zoom out to see more schools.':
     !sf.radius?'Select a radius to see recruit counts and capture rates.':
@@ -286,7 +280,7 @@ function localPivotGroups(records, dimension, school){
       || Number(!a)-Number(!b) || bRecruits.length-aRecruits.length || a.localeCompare(b);
   return [...buckets].sort(compare)
     .map(([key,recruits])=>({
-      label:dimension==='year'?key+' class':key||'Commitment not listed',recruits
+      key,label:dimension==='year'?key+' class':key||'Commitment not listed',recruits
     }));
 }
 
@@ -299,37 +293,78 @@ function renderLocalPivot(container,records,school,order){
   const groups=localPivotGroups(records,order,school).map(group=>({
     ...group, children:localPivotGroups(group.recruits,second,school)
   }));
-  const groupRow=(group,depth,index,child=-1)=>`<tr class="local-pivot-group" data-depth="${depth}">
-    <th scope="row"><button type="button" class="row-disclosure" aria-expanded="false" data-group="${index}" data-child="${child}">
-      ${esc(group.label)}</button></th>
-    <td>${group.recruits.length.toLocaleString()}</td><td></td></tr>`;
-  container.innerHTML=`<table class="local-pivot" data-own-sort aria-label="Local recruits by class year and commitment school">
-    <thead><tr><th scope="col">Group / recruit</th><th scope="col">Recruits</th><th scope="col">Rank</th></tr></thead>
-    <tbody><tr class="local-pivot-total"><th scope="row">Grand total</th><td>${records.length.toLocaleString()}</td><td></td></tr>
-    ${groups.map((group,index)=>groupRow(group,0,index)).join('')}</tbody></table>`;
+  const yearTotals=new Map(localPivotGroups(records,'year',school).map(group=>[group.key,group.recruits.length]));
+  const capturedIn=pool=>pool.filter(recruit=>recruit.commit===school).length;
+  const groupRow=(group,depth,index,child=-1)=>{
+    const dimension=depth===0?order:second;
+    const poolSize=depth===0?records.length:groups[index].recruits.length;
+    const rate=dimension==='school'
+      ?group.key?captureText(group.recruits.length,poolSize):'—'
+      :depth>0&&!groups[index].key?'—':captureText(depth===0?capturedIn(group.recruits):group.recruits.length,yearTotals.get(group.key));
+    return `<tr class="local-pivot-group" data-depth="${depth}">
+      <th scope="row"><button type="button" class="row-disclosure" aria-expanded="false" data-group="${index}" data-child="${child}">
+        ${esc(group.label)}</button></th>
+      <td>${group.recruits.length.toLocaleString()}</td><td>${esc(rate)}</td><td></td></tr>`;
+  };
+  const sets=new Map();
+  const groupRows=(rows,depth,parent=-1)=>{
+    const dimension=depth===0?order:second;
+    const total=depth===0?records.length:groups[parent].recruits.length;
+    const main=[],low=[];
+    rows.forEach((group,i)=>{
+      const row=depth===0?groupRow(group,depth,i):groupRow(group,depth,parent,i);
+      const isLow=dimension==='school'&&group.key&&group.recruits.length*100<=total;
+      (isLow?low:main).push(row);
+    });
+    if(low.length){
+      sets.set(parent,low.join(''));
+      main.push(`<tr data-depth="${depth}"><td colspan="4"><button type="button" class="pivot-show-more"
+        data-low-capture="${parent}" aria-expanded="false">Show more · ${low.length} at 1% or lower</button></td></tr>`);
+    }
+    return main.join('');
+  };
+  const removeFollowing=(row,shouldRemove)=>{
+    while(row.nextElementSibling&&shouldRemove(row.nextElementSibling))row.nextElementSibling.remove();
+  };
+  container.innerHTML=`<p class="peer-note">Capture uses all local recruits in the selected classes, or that class’s local recruits on year rows. The grand total and top-level year rows show the focused school’s rate.</p>
+    <table class="local-pivot" data-own-sort aria-label="Local recruits by class year and commitment school">
+    <thead><tr><th scope="col">Group / recruit</th><th scope="col">Recruits</th><th scope="col">Capture</th><th scope="col">Rank</th></tr></thead>
+    <tbody><tr class="local-pivot-total"><th scope="row">Grand total</th><td>${records.length.toLocaleString()}</td>
+    <td>${captureText(capturedIn(records),records.length)}</td><td></td></tr>
+    ${groupRows(groups,0)}</tbody></table>`;
   container.querySelector('tbody').onclick=event=>{
+    const toggle=event.target.closest('button[data-low-capture]');
+    if(toggle){
+      const row=toggle.closest('tr');
+      const depth=Number(row.dataset.depth);
+      const expanded=toggle.getAttribute('aria-expanded')==='true';
+      if(expanded)removeFollowing(row,next=>Number(next.dataset.depth)>=depth);
+      else row.insertAdjacentHTML('afterend',sets.get(Number(toggle.dataset.lowCapture)));
+      if(!expanded)toggle.dataset.label=toggle.textContent;
+      toggle.setAttribute('aria-expanded',String(!expanded));
+      toggle.textContent=expanded?toggle.dataset.label:'Show fewer';
+      return;
+    }
     const button=event.target.closest('button[data-group]');
     if(!button) return;
     const row=button.closest('tr');
     const depth=Number(row.dataset.depth);
     if(button.getAttribute('aria-expanded')==='true'){
-      while(row.nextElementSibling && Number(row.nextElementSibling.dataset.depth)>depth){
-        row.nextElementSibling.remove();
-      }
+      removeFollowing(row,next=>Number(next.dataset.depth)>depth);
       button.setAttribute('aria-expanded','false');
       return;
     }
     const index=Number(button.dataset.group);
     const group=groups[index];
     const html=depth===0
-      ?group.children.map((child,i)=>groupRow(child,1,index,i)).join('')
+      ?groupRows(group.children,1,index)
       :[...group.children[Number(button.dataset.child)].recruits]
         .sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.name.localeCompare(b.name))
         .map(recruit=>{
           const name=esc(recruit.name);
           const link=recruit.url?.startsWith('https://')
             ?`<a href="${esc(recruit.url)}" target="_blank" rel="noopener">${name}</a>`:name;
-          return `<tr data-depth="2"><th scope="row">${link}</th><td></td><td>${esc(recruit.rank??'—')}</td></tr>`;
+          return `<tr data-depth="2"><th scope="row">${link}</th><td></td><td></td><td>${esc(recruit.rank??'—')}</td></tr>`;
         }).join('');
     row.insertAdjacentHTML('afterend',html);
     button.setAttribute('aria-expanded','true');
@@ -418,14 +453,12 @@ canvas.addEventListener('pointermove',e=>{if(lastTouches.has(e.pointerId)){const
 canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const r=canvas.getBoundingClientRect(),h=hit(e.clientX-r.left,e.clientY-r.top);if(h?.kind==='school'){if(!commitmentMode)focusSchool(h.s.name);}else if(h)showPlayers(h.ps);}lastTouches.delete(e.pointerId);if(!lastTouches.size)drag=null;});canvas.addEventListener('pointercancel',e=>{lastTouches.delete(e.pointerId);drag=null;});canvas.addEventListener('pointerleave',()=>{$('tooltip').hidden=true;});
 canvas.addEventListener('keydown',e=>{const moves={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]};if(moves[e.key]){e.preventDefault();cx+=moves[e.key][0]*W/(256*2**z);cy+=moves[e.key][1]*H/(256*2**z);renderSoon();}else if(e.key==='+'||e.key==='=')zoom(.5);else if(e.key==='-')zoom(-.5);});
 $('plus').onclick=()=>zoom(.6);$('minus').onclick=()=>zoom(-.6);$('reset').onclick=()=>{$('region').value='us';goPreset('us');};$('region').onchange=()=>goPreset($('region').value);$('school').onchange=()=>focusSchool($('school').value);$('school-access').onclick=e=>{const button=e.target.closest('[data-school]');if(button)focusSchool(button.dataset.school);};
-$('show-more-schools').onclick=()=>{showLowCapture=!showLowCapture;updateLowCapture($('lowCaptureRows').rows.length);};
 for(const id of ['threshold','first','last','bandwidth','radius','inside'])$(id).onchange=readFilters;for(const id of ['schoolMode','points','circles'])$(id).onchange=renderSoon;$('scale').onchange=()=>{lockedPeak=$('scale').value==='lock'?currentPeak:null;renderSoon();};
 $('download').onclick=()=>{const fields=['class_year','player_name','national_rank','composite_rating','composite_stars','position','high_school_name','listed_city','listed_state','latitude','longitude','commitment_school','player_url'];const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';const text=[fields,...filtered.map(p=>[p.year,p.name,p.rank,p.rating,p.stars,p.position,p.hs,p.city,p.state,p.lat,p.lon,p.commit,p.url])].map(r=>r.map(quote).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download='recruits_'+sf.type+'_'+yearsLabel()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('message').textContent='Exported '+filtered.length+' filtered '+(commitmentMode?'commitments':'recruits')+' (all regions).';};
 function saveHash(){const p=new URLSearchParams({t:sf.type,a:sf.first,b:sf.last,z:z.toFixed(2),lon:inverse(cx,cy)[0].toFixed(4),lat:inverse(cx,cy)[1].toFixed(4),r:sf.radius,s:sf.school,i:sf.inside?'1':'0',bw:sf.bandwidth,c:$('schoolMode').value,circles:$('circles').checked?'1':'0',p:$('points').checked?'1':'0',sc:$('scale').value,pk:lockedPeak===null?'':lockedPeak.toFixed(4),view:commitmentMode?'commitments':'recruits',pivot:localPivotOrder==='year'?'year':''});history.replaceState(null,'','#'+p);}
 $('reset-filters').onclick=()=>{
   commitmentMode=false;
   localPivotOrder='school';
-  showLowCapture=false;
   peerGroup='conference';
   showPeerAverage=showPeerRank=true;
   for(const [id,value] of Object.entries({threshold:'blue',first:'2010',last:'2026',bandwidth:String(defaultBandwidth),radius:'100',school:'',scale:'auto',schoolMode:'auto',region:defaultRegion})) $(id).value=value;

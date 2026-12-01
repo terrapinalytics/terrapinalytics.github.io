@@ -56,7 +56,7 @@ vm.runInContext(`
   const sf={first:2025,last:2026,type:'blue',radius:100};
   const years=2,localPivotOrder='school',statCache=new Map();
   let peerGroup='conference',showPeerAverage=true,showPeerRank=true;
-  let showLowCapture=false,tableKey=null,selected=null;
+  let tableKey=null,selected=null;
   const campusVisible=()=>true;
   const $=id=>document.getElementById(id);
   $('local-recruit-list').querySelector=()=>({});
@@ -64,7 +64,7 @@ vm.runInContext(`
   const R=3958.7613,rad=Math.PI/180;
   ${sourceBetween('function distance(','function circle(')}
   ${sourceBetween('function schoolStats(','function renderSoon(')}
-  ${sourceBetween('function updateLowCapture(','function render(){')}
+  ${sourceBetween('function captureText(','function render(){')}
   ${sourceBetween('function localPivotGroups(','function showPlayers(')}
   showSchool(schools.find(s=>s.name==='Maryland'));
   table();
@@ -75,12 +75,18 @@ assert(els['recruit-peer-chart'].innerHTML.includes('Peer avg'));
 assert(els['recruit-peer-chart'].innerHTML.includes('%ile'));
 assert.equal(els['local-pivot-order'].value,'school');
 assert(els['local-recruit-list'].innerHTML.includes('Grand total'));
-for(const body of [els.schoolRows,els.lowCaptureRows])assert(body.innerHTML.includes('%'));
-assert.equal(((els.schoolRows.innerHTML+els.lowCaptureRows.innerHTML).match(/<tr>/g)||[]).length,
-  vm.runInContext('schools.length',c));
-assert(els.lowCaptureRows.hidden);
-vm.runInContext('showLowCapture=true;updateLowCapture(1)',c);
-assert(!els.lowCaptureRows.hidden);
+assert(els.schoolRows.innerHTML.includes('%'));
+assert.equal((els.schoolRows.innerHTML.match(/<tr>/g)||[]).length,vm.runInContext('schools.length',c));
+assert(els['local-recruit-list'].innerHTML.includes('<th scope="col">Capture</th>'));
+vm.runInContext(`
+  const examplePool=Array.from({length:100},(_,i)=>({
+    year:2026,commit:i===0?'One percent':i<3?'Two percent':'Maryland'
+  }));
+  renderLocalPivot($('local-recruit-list'),examplePool,'Maryland','school');
+`,c);
+assert(els['local-recruit-list'].innerHTML.includes('97.0%'));
+assert(els['local-recruit-list'].innerHTML.includes('Show more · 1 at 1% or lower'));
+assert(!els['local-recruit-list'].innerHTML.includes('One percent'));
 els['recruit-peer-average'].checked=false;
 els['recruit-peer-average'].onchange();
 assert(!els['recruit-peer-chart'].innerHTML.includes('Peer avg'));
