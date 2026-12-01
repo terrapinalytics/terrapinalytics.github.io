@@ -39,5 +39,3 @@
 .local-pivot tr[data-depth="1"] th{padding-inline-start:1.25rem}
 .local-pivot tr[data-depth="2"] th{padding-inline-start:2.4rem}
 .local-pivot-group button{display:inline-flex;align-items:center;gap:.45rem;padding:0;border:0;background:transparent;color:#a51c31;font-size:inherit;font-weight:650;text-align:left;min-height:1.5rem}
-.local-pivot-chevron{flex:none;width:.45rem;height:.45rem;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
-.local-pivot-group button[aria-expanded="true"] .local-pivot-chevron{transform:rotate(45deg)}

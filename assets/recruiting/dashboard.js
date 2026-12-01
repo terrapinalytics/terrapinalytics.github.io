@@ -263,10 +263,10 @@ function renderLocalPivot(container,records,school,order){
     ...group, children:localPivotGroups(group.recruits,second,school)
   }));
   const groupRow=(group,depth,index,child=-1)=>`<tr class="local-pivot-group" data-depth="${depth}">
-    <th scope="row"><button type="button" aria-expanded="false" data-group="${index}" data-child="${child}">
-      <span class="local-pivot-chevron" aria-hidden="true"></span>${esc(group.label)}</button></th>
+    <th scope="row"><button type="button" class="row-disclosure" aria-expanded="false" data-group="${index}" data-child="${child}">
+      ${esc(group.label)}</button></th>
     <td>${group.recruits.length.toLocaleString()}</td><td></td></tr>`;
-  container.innerHTML=`<table class="local-pivot" aria-label="Local recruits by class year and commitment school">
+  container.innerHTML=`<table class="local-pivot" data-own-sort aria-label="Local recruits by class year and commitment school">
     <thead><tr><th scope="col">Group / recruit</th><th scope="col">Recruits</th><th scope="col">Rank</th></tr></thead>
     <tbody><tr class="local-pivot-total"><th scope="row">Grand total</th><td>${records.length.toLocaleString()}</td><td></td></tr>
     ${groups.map((group,index)=>groupRow(group,0,index)).join('')}</tbody></table>`;

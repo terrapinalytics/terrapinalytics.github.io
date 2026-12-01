@@ -118,7 +118,7 @@ function schoolRow(row) {
   const short = amount => amount === 'Unverified' ? '<span title="Unverified">—</span>' : escape(amount);
   const id = 'school-' + schools.indexOf(row);
   return `<tr class="school">
-      <th scope="row"><button class="school-name" type="button" data-toggle-school="${escape(row.school)}" aria-controls="${id}" aria-expanded="false">${TeamLogos.label(row.school)}</button></th>
+      <th scope="row"><button class="school-name row-disclosure" type="button" data-toggle-school="${escape(row.school)}" aria-controls="${id}" aria-expanded="false">${TeamLogos.label(row.school)}</button></th>
       <td class="conference">${escape(row.conference)}</td>
       <td class="amount">${short(fee)}${historicalFee(row)}</td>
       <td class="amount">${approx}${short(ticketRange)}${bound}${date}${usingHistory ? '' : historicalTicket(row)}</td>

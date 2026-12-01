@@ -3,7 +3,7 @@ const conference = get("conference");
 let bigTenTeams;
 const scope = get("scope");
 const type = get("type");
-const group = get("group");
+const groupPrefix = "group:";
 const calls = get("calls");
 const team = get("team");
 const direction = get("direction");
@@ -165,11 +165,12 @@ function table(id, columns, rows, sorted = false) {
     if (sorted && key) {
       cell.append(action(label, () => {
         const index = cell.cellIndex;
-        descending = key === order ? !descending : !["name", "rank"].includes(key);
+        descending = TableSort.nextDirection(key === order, descending ? -1 : 1,
+          ["name", "school", "rank"].includes(key) ? 1 : -1) === -1;
         order = key;
         render();
         element.tHead.rows[0].cells[index].querySelector("button").focus();
-      }));
+      }, {"data-sort-column": key}));
       if (key === order) cell.setAttribute("aria-sort", descending ? "descending" : "ascending");
     } else cell.textContent = label;
   }
@@ -199,9 +200,7 @@ function renderBreakdown(own, peers, peerGames, kinds) {
   peerGames = peers.reduce((sum, [, row]) => sum + row.detailGames, 0);
   const showTick = get("mix-tick").checked && peerGames > 0;
   const showRank = get("mix-rank").checked;
-  const rows = [];
-
-  function addRow(label, kind, category, rowClass) {
+  function measure(kind, category) {
     const stats = summarize(own, kind, category);
     const peerStats = empty();
     const rates = peers.map(([, peer]) => {
@@ -209,31 +208,34 @@ function renderBreakdown(own, peers, peerGames, kinds) {
       merge(peerStats, penalty);
       return penalty[metric] / peer.detailGames;
     });
-    rows.push({label, rowClass, stats, peerStats, rates, rate: stats[metric] / own.detailGames,
-      benchmark: peerGames ? peerStats[metric] / peerGames : 0});
+    return {stats, peerStats, rates, rate: stats[metric] / own.detailGames,
+      benchmark: peerGames ? peerStats[metric] / peerGames : 0};
   }
-  for (const category of labels) {
-    const types = kinds.filter(kind => groupFor(kind) === category);
-    if (!types.length) continue;
-    const open = expanded.has(category);
-    addRow(action(category, () => {
-      if (open) expanded.delete(category);
-      else expanded.add(category);
+  const byPeerAverage = (a, b) => b.benchmark - a.benchmark || a.name.localeCompare(b.name);
+  const groups = labels.map(name => ({
+    name, ...measure("", name), types: kinds.filter(kind => groupFor(kind) === name)
+  })).filter(group => group.types.length).sort(byPeerAverage);
+  const rows = groups.flatMap(({name, types, ...stats}) => {
+    const open = expanded.has(name);
+    const index = labels.indexOf(name);
+    const label = action(name, () => {
+      if (open) expanded.delete(name);
+      else expanded.add(name);
       render();
-      get("breakdown").querySelector("[data-group='" + labels.indexOf(category) + "']").focus();
-    }, {"aria-expanded": String(open), "data-group": labels.indexOf(category)}), "", category, "group-row");
-    if (!open) continue;
-    for (const kind of types) {
-      addRow(action(kind, () => {
-        group.value = category;
-        updateTypes();
-        type.value = kind;
-        limit = 25;
-        render();
-        type.focus();
-      }), kind, category, kind === type.value ? "type-row selected" : "type-row");
-    }
-  }
+      get("breakdown").querySelector("[data-group='" + index + "']").focus();
+    }, {"aria-expanded": String(open), "data-group": index, class: "row-disclosure"});
+    return [{label, rowClass: "group-row", ...stats}, ...(open ? types
+      .map(name => ({name, ...measure(name, "")})).sort(byPeerAverage)
+      .map(({name, ...stats}) => ({
+        label: action(name, () => {
+          type.value = name;
+          type.onchange();
+          type.focus();
+        }, {class: "penalty-type-link"}),
+        rowClass: name === type.value ? "type-row selected" : "type-row",
+        ...stats
+      })) : [])];
+  });
   const scale = Math.max(1, Math.ceil(Math.max(0, ...rows.flatMap(row => [row.rate, row.benchmark]))));
   const directionLabel = isDrawn() ? "Penalties drawn" : "Penalties committed";
   const overlays = showTick ? " · Tick shows the peer average" : "";
@@ -340,8 +342,8 @@ function render() {
   closePlayerLog();
   const {teams, players, kinds, games, unresolved} = sample;
   const selected = Number(team.value);
-  const kind = type.value;
-  const category = group.value;
+  const category = type.value.startsWith(groupPrefix) ? type.value.slice(groupPrefix.length) : "";
+  const kind = category ? "" : type.value;
   const teamView = view === "teams";
   const drawn = isDrawn();
   const statsFor = row => rankingStats(row, kind, category);
@@ -380,16 +382,19 @@ function render() {
   for (const row of rankings) row.rank = 1 + rankings.filter(peer => peer.rate > row.rate).length;
   const rows = rankings.filter(row => teamView || (row.total && (!selected || row.id === selected)));
   rows.sort((a, b) => (descending ? -1 : 1) * (order === "name"
-    ? a.name.localeCompare(b.name) : a[order] - b[order]) || a.name.localeCompare(b.name));
+    ? a.name.localeCompare(b.name) : order === "school" ? a.school.localeCompare(b.school) : a[order] - b[order]) || a.name.localeCompare(b.name));
   const columns = teamView
     ? [["Team","name"], ["Games","games"], ["Calls","total"], ["Calls/G","rate"], ["Yards","yards"], ["Yds/G","yardsRate"], ["Call rank","rank"]]
-    : [["Player","name"], ["Team"], ["Calls","total"], ["Yards","yards"], ["Peer call rank","rank"]];
+    : [["Player","name"], ["Team","school"], ["Calls","total"], ["Yards","yards"], ["Peer call rank","rank"]];
   if (calls.value === "all") columns.splice(3, 0, ["Declined","declined"]);
   table("ranking", columns, rows.slice(0, teamView ? rows.length : limit).map(row => {
+    const school = document.createElement("span");
+    school.innerHTML = TeamLogos.label(teamView ? row.name : row.school, row.id);
     const cells = teamView
-      ? [row.name, row.games, row.total, fmt(row.rate), yardsText(row), yardsText(row, row.games), row.rank]
-      : [row.name, row.school, action(String(row.total), event => togglePlayerLog(event.currentTarget, row, kind, category),
-        {"aria-label": `${row.total} calls for ${row.name}`, "aria-expanded": "false", "aria-controls": "player-log"}), yardsText(row), row.rank];
+      ? [school, row.games, row.total, fmt(row.rate), yardsText(row), yardsText(row, row.games), row.rank]
+      : [action(row.name, event => togglePlayerLog(event.currentTarget, row, kind, category),
+        {"aria-label": `${row.name}, ${row.total} calls`, "aria-expanded": "false", "aria-controls": "player-log",
+          class: "row-disclosure"}), school, row.total, yardsText(row), row.rank];
     if (calls.value === "all") cells.splice(3, 0, row.declined);
     return [cells, row.id === selected ? "selected" : ""];
   }), true);
@@ -406,16 +411,20 @@ function render() {
   if (teamView && own?.detailGames) renderBreakdown(own, peers, peerGames, kinds);
 }
 
-function updateTypes() {
-  const kinds = sample.kinds.filter(kind => !group.value || groupFor(kind) === group.value);
-  options(type, [["", "All types"], ...kinds.map(kind => [kind, kind, groupFor(kind) || 'Unclassified calls'])], "");
-}
-
 function refresh() {
   sample = collect();
-  options(group, [["", "All groups"], ...labels.filter(label => sample.kinds.some(kind => groupFor(kind) === label))
-    .map(label => [label, label])], "");
-  updateTypes();
+  const previous = type.value;
+  type.replaceChildren(new Option("All groups and types", ""));
+  for (const category of [...labels].sort((a, b) => a.localeCompare(b))) {
+    const kinds = sample.kinds.filter(kind => groupFor(kind) === category);
+    if (!kinds.length) continue;
+    const section = document.createElement("optgroup");
+    section.label = category;
+    section.append(new Option("All " + category.toLowerCase(), groupPrefix + category),
+      ...kinds.map(kind => new Option(kind, kind)));
+    type.append(section);
+  }
+  if ([...type.options].some(option => option.value === previous)) type.value = previous;
   const schools = sample.teams.map(([id, row]) => [id, row.name]);
   options(team, view === "teams" ? schools : [["", "All teams"], ...schools], view === "teams" ? (schools.some(([id]) => id === 120) ? "120" : String(schools[0]?.[0] ?? "")) : "");
   limit = 25;
@@ -438,14 +447,16 @@ for (const select of [scope, calls, direction, unit]) select.onchange = () => {
   if (order === "declined" && calls.value !== "all") order = "rate";
   refresh();
 };
-group.onchange = () => {
+type.onchange = () => {
   if (!data?.games) return;
-  if (group.value) expanded.add(group.value);
-  updateTypes();
+  if (type.value) {
+    const category = type.value.startsWith(groupPrefix) ? type.value.slice(groupPrefix.length) : groupFor(type.value);
+    if (category) expanded.add(category);
+  }
   limit = 25;
   render();
 };
-for (const select of [type, team]) select.onchange = () => { if (data?.games) { limit = 25; render(); } };
+team.onchange = () => { if (data?.games) { limit = 25; render(); } };
 get("more").onclick = () => { limit += 25; render(); };
 for (const id of ["mix-metric", "mix-tick", "mix-rank"]) get(id).onchange = () => { if (sample) render(); };
 

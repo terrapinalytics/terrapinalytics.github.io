@@ -114,7 +114,7 @@ function totals(wins, count) {
 
 function disclosure(id, label, school) {
   const open = state.expanded.has(id);
-  return `<button type="button" class="disclosure" id="${id}" aria-expanded="${open}" data-expand="${id}"><span class="chevron" aria-hidden="true"></span><span class="team-label">${school ? schoolIcon(school) : ''}<span>${escapeHTML(label)}</span></span></button>`;
+  return `<button type="button" class="disclosure row-disclosure" id="${id}" aria-expanded="${open}" data-expand="${id}"><span class="team-label">${school ? schoolIcon(school) : ''}<span>${escapeHTML(label)}</span></span></button>`;
 }
 
 function playRow(play) {
@@ -236,7 +236,7 @@ let pivotSort = null;
 const pivotHeaders = [...document.querySelectorAll('[data-pivot-sort]')];
 for (const button of pivotHeaders) button.addEventListener('click', () => {
   const key = button.dataset.pivotSort;
-  pivotSort = {key, direction: pivotSort?.key === key ? -pivotSort.direction : key === 'label' ? 1 : -1};
+  pivotSort = {key, direction: TableSort.nextDirection(pivotSort?.key === key, pivotSort?.direction, key === 'label' ? 1 : -1)};
   render();
 });
 function renderPivot(plays, buckets, grouping) {

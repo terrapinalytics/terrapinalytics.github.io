@@ -1,4 +1,9 @@
-th button[data-table-sort],th button[data-sort-column],.heading button[data-sort-column]{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
-button[data-table-sort]::after,button[data-sort-column]::after{content:" ↕";opacity:.55;white-space:nowrap}
-[aria-sort="ascending"]>button[data-table-sort]::after,[aria-sort="ascending"]>button[data-sort-column]::after{content:" ↑";opacity:1}
-[aria-sort="descending"]>button[data-table-sort]::after,[aria-sort="descending"]>button[data-sort-column]::after{content:" ↓";opacity:1}
+th button:is([data-table-sort],[data-sort-column],[data-pivot-sort]),.heading button[data-sort-column]{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
+button:is([data-table-sort],[data-sort-column],[data-pivot-sort])::after,
+.row-disclosure::before{content:"";display:inline-block;width:.42em;height:.42em;border:solid currentColor;border-width:0 .12em .12em 0}
+button:is([data-table-sort],[data-sort-column],[data-pivot-sort])::after{margin:0 .12em .19em .45em;transform:rotate(45deg);opacity:.4}
+[aria-sort="ascending"]>button:is([data-table-sort],[data-sort-column],[data-pivot-sort])::after{transform:rotate(225deg);opacity:1;margin-bottom:0}
+[aria-sort="descending"]>button:is([data-table-sort],[data-sort-column],[data-pivot-sort])::after{opacity:1}
+.row-disclosure{display:inline-flex;align-items:center;gap:.5em;padding:.25em;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
+.row-disclosure::before{flex:none;transform:rotate(-45deg);margin-inline-end:.12em}
+.row-disclosure[aria-expanded="true"]::before{transform:rotate(45deg)}

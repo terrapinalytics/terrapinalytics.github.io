@@ -79,8 +79,6 @@ select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns
 .play-row th { padding-left: 58px; font-weight: 400; }
 .drive-row small, .play-row small, .play-row th span { display: block; }
 .disclosure { display: inline-flex; align-items: baseline; gap: 9px; min-height: 32px; padding: 4px 6px 4px 0; text-align: left; border: 0; background: transparent; color: var(--red); }
-.disclosure .chevron { width: 7px; height: 7px; transform: rotate(-45deg); border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; flex: none; margin: 0 3px 2px 2px; }
-.disclosure[aria-expanded="true"] .chevron { transform: rotate(45deg); }
 .outcome { font-weight: 680; }
 .win { color: #19573c; }
 .loss { color: #9a2231; }
@@ -118,9 +116,6 @@ summary { font-weight: 700; cursor: pointer; }
 .filter-chips button { padding:3px 8px; background:var(--pale); }
 
 .pivot th button[data-pivot-sort]{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
-.pivot th button[data-pivot-sort]::after{content:" ↕";opacity:.55}
-.pivot th[aria-sort="ascending"] button::after{content:" ↑";opacity:1}
-.pivot th[aria-sort="descending"] button::after{content:" ↓";opacity:1}
 
 @media(max-width:600px) {
   .panel,.topline,.section-heading,.actions,.filters label { min-width: 0; }

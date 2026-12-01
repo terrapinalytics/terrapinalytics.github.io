@@ -3,6 +3,10 @@
   const settings = new WeakMap();
   const collator = new Intl.Collator(undefined, {numeric: true, sensitivity: 'base'});
 
+  const nextDirection = (same, direction, defaultDirection) => same ? -direction : defaultDirection;
+  window.TableSort = {nextDirection};
+  if (document.body.hasAttribute('data-manual-tables')) return;
+
   function number(text) {
     const match = text.replaceAll(',', '').replaceAll('−', '-')
       .match(/^(?:FY\s*|\$\s*)?([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?=$|[%\s–/])/i);
@@ -53,8 +57,8 @@
       button.addEventListener('click', () => {
         const values = [...table.tBodies].flatMap(body => sortableRows(body,header.cells.length))
           .map(row => keyOf(row.cells[i])).filter(key => !key.missing);
-        state.direction = state.column === i ? -state.direction
-          : values.length && values.every(key => key.value !== null) ? -1 : 1;
+        state.direction = nextDirection(state.column === i, state.direction,
+          values.length && values.every(key => key.value !== null) ? -1 : 1);
         state.column = i;
         apply(table,state);
       });
