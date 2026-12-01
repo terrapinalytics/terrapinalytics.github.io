@@ -12,6 +12,7 @@ const defaultRegion='dmv',defaultBandwidth=15;
 const schoolFocusMinZoom=5.5;
 const schoolScaleMiles=500, detailScaleMiles=200, circleScaleMiles=150;
 let commitmentMode=false;
+let localPivotOrder='year';
 let W=1000,H=600,z=3.5,cx=world(-97,38)[0],cy=world(-97,38)[1],filtered=[],mapped=[],years=17,lockedPeak=null,currentPeak=1,hits=[],statCache=null,selected=null,lastTouches=new Map(),drag=null,renderQueued=false;
 let sf={type:'blue',first:2010,last:2026,bandwidth:defaultBandwidth,radius:100,school:'',inside:false};
 const statePolys=data.states.features.flatMap(f=>{const g=f.geometry;return (g.type==='Polygon'?[g.coordinates[0]]:g.coordinates.map(p=>p[0])).map(r=>({name:f.properties.name,ring:r.map(p=>world(p[0],p[1]))}));});
@@ -235,6 +236,67 @@ $('commitments-view').onclick=()=>{
 };
 $('commitment-school').onchange=()=>focusSchool($('commitment-school').value);
 
+function localPivotGroups(records, dimension, school){
+  const buckets=new Map();
+  for(const recruit of records){
+    const key=dimension==='year'?recruit.year:recruit.commit||'';
+    if(!buckets.has(key)) buckets.set(key,[]);
+    buckets.get(key).push(recruit);
+  }
+  const compareSchools=(a,b)=>Number(b===school)-Number(a===school)
+    || Number(!a)-Number(!b) || a.localeCompare(b);
+  return [...buckets].sort(([a],[b])=>dimension==='year'?b-a:compareSchools(a,b))
+    .map(([key,recruits])=>({
+      label:dimension==='year'?key+' class':key||'Commitment not listed',recruits
+    }));
+}
+
+function renderLocalPivot(container,records,school,order){
+  if(!records.length){
+    container.innerHTML='<p>No local recruits match these filters.</p>';
+    return;
+  }
+  const second=order==='year'?'school':'year';
+  const groups=localPivotGroups(records,order,school).map(group=>({
+    ...group, children:localPivotGroups(group.recruits,second,school)
+  }));
+  const groupRow=(group,depth,index,child=-1)=>`<tr class="local-pivot-group" data-depth="${depth}">
+    <th scope="row"><button type="button" aria-expanded="false" data-group="${index}" data-child="${child}">
+      <span class="local-pivot-chevron" aria-hidden="true"></span>${esc(group.label)}</button></th>
+    <td>${group.recruits.length.toLocaleString()}</td><td></td></tr>`;
+  container.innerHTML=`<table class="local-pivot" aria-label="Local recruits by class year and commitment school">
+    <thead><tr><th scope="col">Group / recruit</th><th scope="col">Recruits</th><th scope="col">Rank</th></tr></thead>
+    <tbody><tr class="local-pivot-total"><th scope="row">Grand total</th><td>${records.length.toLocaleString()}</td><td></td></tr>
+    ${groups.map((group,index)=>groupRow(group,0,index)).join('')}</tbody></table>`;
+  container.querySelector('tbody').onclick=event=>{
+    const button=event.target.closest('button[data-group]');
+    if(!button) return;
+    const row=button.closest('tr');
+    const depth=Number(row.dataset.depth);
+    if(button.getAttribute('aria-expanded')==='true'){
+      while(row.nextElementSibling && Number(row.nextElementSibling.dataset.depth)>depth){
+        row.nextElementSibling.remove();
+      }
+      button.setAttribute('aria-expanded','false');
+      return;
+    }
+    const index=Number(button.dataset.group);
+    const group=groups[index];
+    const html=depth===0
+      ?group.children.map((child,i)=>groupRow(child,1,index,i)).join('')
+      :[...group.children[Number(button.dataset.child)].recruits]
+        .sort((a,b)=>(a.rank??Infinity)-(b.rank??Infinity)||a.name.localeCompare(b.name))
+        .map(recruit=>{
+          const name=esc(recruit.name);
+          const link=recruit.url?.startsWith('https://')
+            ?`<a href="${esc(recruit.url)}" target="_blank" rel="noopener">${name}</a>`:name;
+          return `<tr data-depth="2"><th scope="row">${link}</th><td></td><td>${esc(recruit.rank??'—')}</td></tr>`;
+        }).join('');
+    row.insertAdjacentHTML('afterend',html);
+    button.setAttribute('aria-expanded','true');
+  };
+}
+
 function showSchool(s){
   const pool=players.filter(p=>p.xy&&p.year>=sf.first&&p.year<=sf.last&&
     (sf.type==='blue'?p.stars>=4:sf.type==='five'?p.stars===5:p.rank<=+sf.type));
@@ -260,41 +322,28 @@ function showSchool(s){
   const context=measures.map(([key,title])=>PeerContext.comparison(snapshot(key,title))).join('');
   $('details').innerHTML=`<h2>${esc(s.name)}</h2><p>${esc(s.conference)} · ${sf.radius} miles · ${yearsLabel()} · ${esc($('threshold').selectedOptions[0].textContent)}</p>
     <div class="recruit-headlines">${summary}</div>
-    <details class="peer-disclosure" id="local-recruit-detail"><summary>Local recruits by class</summary>
+    <details class="peer-disclosure" id="local-recruit-detail"><summary>Local recruit pivot</summary>
     <p>${fmt(target.committed)} of ${fmt(target.local.length)} local recruits list ${esc(s.name)} as their commitment across ${years} ${years===1?'class':'classes'}.</p>
+    <label class="local-pivot-picker">Group rows by
+      <select id="local-pivot-order">
+        <option value="year">Year → Commitment school</option>
+        <option value="school">Commitment school → Year</option>
+      </select>
+    </label>
     <div id="local-recruit-list"></div></details>
     <details class="peer-disclosure"><summary>Peer details</summary>${context}<p class="peer-note">Peers use the same class years, threshold and radius, independently of the map viewport and spatial filter. Circles can overlap. Conference labels use current membership.</p></details>`;
-  $('local-recruit-detail').ontoggle=event=>{
-    const list=$('local-recruit-list');
-    if(!event.target.open||list.childElementCount)return;
-    const byYear = new Map();
-    for (const recruit of target.local) {
-      if (!byYear.has(recruit.year)) byYear.set(recruit.year, new Map());
-      const schools = byYear.get(recruit.year);
-      const destination = recruit.commit || '';
-      if (!schools.has(destination)) schools.set(destination, []);
-      schools.get(destination).push(recruit);
-    }
-    if (!byYear.size) {
-      list.textContent = 'No local recruits match these filters.';
-      return;
-    }
-    list.innerHTML = [...byYear].sort(([a], [b]) => b - a).map(([year, schools]) => {
-      const count = [...schools.values()].reduce((total, recruits) => total + recruits.length, 0);
-      const destinations = [...schools].sort(([a], [b]) =>
-        Number(b === s.name) - Number(a === s.name) || Number(!a) - Number(!b) || a.localeCompare(b));
-      return `<details class="peer-disclosure"><summary>${year} class · ${count} ${count === 1 ? 'recruit' : 'recruits'}</summary>
-        ${destinations.map(([school, recruits]) => `<details class="peer-disclosure">
-          <summary>${esc(school || 'Commitment not listed')} · ${recruits.length}</summary>
-          <ul>${recruits.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.name.localeCompare(b.name))
-            .map(p => {
-              const name = esc(p.name);
-              const link = p.url?.startsWith('https://') ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${name}</a>` : name;
-              return `<li>${link}${p.rank ? ' · #' + esc(p.rank) : ''}</li>`;
-            }).join('')}</ul>
-          </details>`).join('')}
-        </details>`;
-    }).join('');
+  const pivot=$('local-recruit-detail');
+  pivot.ontoggle=()=>{
+    if(!pivot.open || $('local-recruit-list').childElementCount) return;
+    const control=$('local-pivot-order');
+    control.value=localPivotOrder;
+    const draw=()=>renderLocalPivot($('local-recruit-list'),target.local,s.name,control.value);
+    control.onchange=()=>{
+      localPivotOrder=control.value;
+      draw();
+      saveHash();
+    };
+    draw();
   };
 }
 function showPlayers(ps){$('details').innerHTML=`<h2>${esc(ps[0].city)}, ${esc(ps[0].state)}</h2><p>${ps.length} matching recruits at this coordinate</p><ul>${[...ps].sort((a,b)=>b.year-a.year||a.rank-b.rank).map(p=>`<li><a target="_blank" rel="noopener" href="${esc(p.url)}">${esc(p.name)}</a> · ${p.year}<br>${p.stars}★ · #${p.rank} nationally · ${esc(p.position)} · ${p.rating??'—'}<br>${esc(p.hs)}<br>Destination: ${esc(p.commit||'Not displayed')}${PeerContext.comparison({value:p.rating,label:'Recruit rating · '+p.year+' · loaded dataset (not all national recruits)',format:fmt,cohorts:[{label:'Same class in loaded dataset',values:players.filter(x=>x.year===p.year).map(x=>x.rating)},{label:p.position+' · same class in loaded dataset',values:players.filter(x=>x.year===p.year&&x.position===p.position).map(x=>x.rating)}]})}</li>`).join('')}</ul>`;}
@@ -308,14 +357,15 @@ canvas.addEventListener('keydown',e=>{const moves={ArrowLeft:[-.15,0],ArrowRight
 $('plus').onclick=()=>zoom(.6);$('minus').onclick=()=>zoom(-.6);$('reset').onclick=()=>{$('region').value='us';goPreset('us');};$('region').onchange=()=>goPreset($('region').value);$('school').onchange=()=>focusSchool($('school').value);$('schoolRows').onclick=e=>{const button=e.target.closest('[data-school]');if(button)focusSchool(button.dataset.school);};
 for(const id of ['threshold','first','last','bandwidth','radius','inside'])$(id).onchange=readFilters;for(const id of ['schoolMode','points','circles'])$(id).onchange=renderSoon;$('scale').onchange=()=>{lockedPeak=$('scale').value==='lock'?currentPeak:null;renderSoon();};
 $('download').onclick=()=>{const fields=['class_year','player_name','national_rank','composite_rating','composite_stars','position','high_school_name','listed_city','listed_state','latitude','longitude','commitment_school','player_url'];const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';const text=[fields,...filtered.map(p=>[p.year,p.name,p.rank,p.rating,p.stars,p.position,p.hs,p.city,p.state,p.lat,p.lon,p.commit,p.url])].map(r=>r.map(quote).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download='recruits_'+sf.type+'_'+yearsLabel()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('message').textContent='Exported '+filtered.length+' filtered '+(commitmentMode?'commitments':'recruits')+' (all regions).';};
-function saveHash(){const p=new URLSearchParams({t:sf.type,a:sf.first,b:sf.last,z:z.toFixed(2),lon:inverse(cx,cy)[0].toFixed(4),lat:inverse(cx,cy)[1].toFixed(4),r:sf.radius,s:sf.school,i:sf.inside?'1':'0',bw:sf.bandwidth,c:$('schoolMode').value,circles:$('circles').checked?'1':'0',p:$('points').checked?'1':'0',sc:$('scale').value,pk:lockedPeak===null?'':lockedPeak.toFixed(4),view:commitmentMode?'commitments':'recruits'});history.replaceState(null,'','#'+p);}
+function saveHash(){const p=new URLSearchParams({t:sf.type,a:sf.first,b:sf.last,z:z.toFixed(2),lon:inverse(cx,cy)[0].toFixed(4),lat:inverse(cx,cy)[1].toFixed(4),r:sf.radius,s:sf.school,i:sf.inside?'1':'0',bw:sf.bandwidth,c:$('schoolMode').value,circles:$('circles').checked?'1':'0',p:$('points').checked?'1':'0',sc:$('scale').value,pk:lockedPeak===null?'':lockedPeak.toFixed(4),view:commitmentMode?'commitments':'recruits',pivot:localPivotOrder==='school'?'school':''});history.replaceState(null,'','#'+p);}
 $('reset-filters').onclick=()=>{
   commitmentMode=false;
+  localPivotOrder='year';
   for(const [id,value] of Object.entries({threshold:'blue',first:'2010',last:'2026',bandwidth:String(defaultBandwidth),radius:'100',school:'',scale:'auto',schoolMode:'auto',region:defaultRegion})) $(id).value=value;
   $('inside').checked=false;$('points').checked=true;$('circles').checked=true;
   readFilters();goPreset(defaultRegion);
 };
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('message').textContent='View link copied.';}catch{window.prompt('Copy view link',location.href);}};
-function restore(){let p=new URLSearchParams(location.hash.slice(1));commitmentMode=p.get('view')==='commitments';const opts={threshold:p.get('t'),first:p.get('a'),last:p.get('b'),radius:p.get('r'),school:p.get('s'),bandwidth:p.get('bw'),schoolMode:p.get('c')};for(const [id,value]of Object.entries(opts))if(value!==null&&[...$(id).options].some(o=>o.value===value))$(id).value=value;$('inside').checked=p.get('i')==='1';$('circles').checked=p.get('circles')!=='0';if(p.has('p'))$('points').checked=p.get('p')==='1';if(p.has('z')&&p.has('lon')&&p.has('lat')&&[p.get('z'),p.get('lon'),p.get('lat')].every(v=>Number.isFinite(+v))){z=Math.max(2,Math.min(11,+p.get('z')));[cx,cy]=world(+p.get('lon'),+p.get('lat'));}else{$('region').value=defaultRegion;goPreset(defaultRegion);}}
+function restore(){let p=new URLSearchParams(location.hash.slice(1));commitmentMode=p.get('view')==='commitments';localPivotOrder=p.get('pivot')==='school'?'school':'year';const opts={threshold:p.get('t'),first:p.get('a'),last:p.get('b'),radius:p.get('r'),school:p.get('s'),bandwidth:p.get('bw'),schoolMode:p.get('c')};for(const [id,value]of Object.entries(opts))if(value!==null&&[...$(id).options].some(o=>o.value===value))$(id).value=value;$('inside').checked=p.get('i')==='1';$('circles').checked=p.get('circles')!=='0';if(p.has('p'))$('points').checked=p.get('p')==='1';if(p.has('z')&&p.has('lon')&&p.has('lat')&&[p.get('z'),p.get('lon'),p.get('lat')].every(v=>Number.isFinite(+v))){z=Math.max(2,Math.min(11,+p.get('z')));[cx,cy]=world(+p.get('lon'),+p.get('lat'));}else{$('region').value=defaultRegion;goPreset(defaultRegion);}}
 const savedScale=new URLSearchParams(location.hash.slice(1));restore();readFilters();if(savedScale.get('sc')==='lock'&&+savedScale.get('pk')>0){lockedPeak=+savedScale.get('pk');$('scale').value='lock';}new ResizeObserver(resize).observe(canvas);window.addEventListener('hashchange',()=>{restore();readFilters();});
 })();
