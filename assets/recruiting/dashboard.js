@@ -260,19 +260,41 @@ function showSchool(s){
   const context=measures.map(([key,title])=>PeerContext.comparison(snapshot(key,title))).join('');
   $('details').innerHTML=`<h2>${esc(s.name)}</h2><p>${esc(s.conference)} · ${sf.radius} miles · ${yearsLabel()} · ${esc($('threshold').selectedOptions[0].textContent)}</p>
     <div class="recruit-headlines">${summary}</div>
-    <details class="peer-disclosure" id="local-recruit-detail"><summary>Open counts and recruits</summary>
+    <details class="peer-disclosure" id="local-recruit-detail"><summary>Local recruits by class</summary>
     <p>${fmt(target.committed)} of ${fmt(target.local.length)} local recruits list ${esc(s.name)} as their commitment across ${years} ${years===1?'class':'classes'}.</p>
     <div id="local-recruit-list"></div></details>
     <details class="peer-disclosure"><summary>Peer details</summary>${context}<p class="peer-note">Peers use the same class years, threshold and radius, independently of the map viewport and spatial filter. Circles can overlap. Conference labels use current membership.</p></details>`;
   $('local-recruit-detail').ontoggle=event=>{
     const list=$('local-recruit-list');
     if(!event.target.open||list.childElementCount)return;
-    const records=[...target.local].sort((a,b)=>b.year-a.year||a.rank-b.rank);
-    list.innerHTML=records.length?`<div class="tablewrap recruit-records"><table><thead><tr><th>Class</th><th>Recruit</th><th>Rank</th><th>Destination</th></tr></thead>
-      <tbody>${records.map(p=>{
-        const name=esc(p.name),link=p.url?.startsWith('https://')?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${name}</a>`:name;
-        return `<tr><td>${p.year}</td><td>${link}</td><td>${esc(p.rank??'—')}</td><td>${esc(p.commit||'Not displayed')}</td></tr>`;
-      }).join('')}</tbody></table></div>`:'<p>No local recruits match these filters.</p>';
+    const byYear = new Map();
+    for (const recruit of target.local) {
+      if (!byYear.has(recruit.year)) byYear.set(recruit.year, new Map());
+      const schools = byYear.get(recruit.year);
+      const destination = recruit.commit || '';
+      if (!schools.has(destination)) schools.set(destination, []);
+      schools.get(destination).push(recruit);
+    }
+    if (!byYear.size) {
+      list.textContent = 'No local recruits match these filters.';
+      return;
+    }
+    list.innerHTML = [...byYear].sort(([a], [b]) => b - a).map(([year, schools]) => {
+      const count = [...schools.values()].reduce((total, recruits) => total + recruits.length, 0);
+      const destinations = [...schools].sort(([a], [b]) =>
+        Number(b === s.name) - Number(a === s.name) || Number(!a) - Number(!b) || a.localeCompare(b));
+      return `<details class="peer-disclosure"><summary>${year} class · ${count} ${count === 1 ? 'recruit' : 'recruits'}</summary>
+        ${destinations.map(([school, recruits]) => `<details class="peer-disclosure">
+          <summary>${esc(school || 'Commitment not listed')} · ${recruits.length}</summary>
+          <ul>${recruits.sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.name.localeCompare(b.name))
+            .map(p => {
+              const name = esc(p.name);
+              const link = p.url?.startsWith('https://') ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${name}</a>` : name;
+              return `<li>${link}${p.rank ? ' · #' + esc(p.rank) : ''}</li>`;
+            }).join('')}</ul>
+          </details>`).join('')}
+        </details>`;
+    }).join('');
   };
 }
 function showPlayers(ps){$('details').innerHTML=`<h2>${esc(ps[0].city)}, ${esc(ps[0].state)}</h2><p>${ps.length} matching recruits at this coordinate</p><ul>${[...ps].sort((a,b)=>b.year-a.year||a.rank-b.rank).map(p=>`<li><a target="_blank" rel="noopener" href="${esc(p.url)}">${esc(p.name)}</a> · ${p.year}<br>${p.stars}★ · #${p.rank} nationally · ${esc(p.position)} · ${p.rating??'—'}<br>${esc(p.hs)}<br>Destination: ${esc(p.commit||'Not displayed')}${PeerContext.comparison({value:p.rating,label:'Recruit rating · '+p.year+' · loaded dataset (not all national recruits)',format:fmt,cohorts:[{label:'Same class in loaded dataset',values:players.filter(x=>x.year===p.year).map(x=>x.rating)},{label:p.position+' · same class in loaded dataset',values:players.filter(x=>x.year===p.year&&x.position===p.position).map(x=>x.rating)}]})}</li>`).join('')}</ul>`;}

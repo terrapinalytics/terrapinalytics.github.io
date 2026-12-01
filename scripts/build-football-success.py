@@ -22,7 +22,7 @@ from football_ncaa import NCAA_TAG, RATE_BOWL_BOOK, ncaa_fallback
 
 MARYLAND = 120
 YEARS = tuple(range(2004, 2027))
-HISTORY_REVISION = 5
+HISTORY_REVISION = 6
 NCAA_YEARS = {2014, 2017, 2021, 2025}
 TEAMS = {
     356: "Illinois", 84: "Indiana", 2294: "Iowa", 120: "Maryland", 130: "Michigan",
@@ -385,7 +385,7 @@ def build_season(source, schedule, year):
         if year >= 2014 and set(game_box) != set(teams):
             raise ValueError(f"Incomplete penalty box score for game {head['game_id']}")
         append_penalty_game(penalties, year, records, TEAMS, league_game)
-        penalties[-1].append([[team, *game_box[team]] for team in teams if team in game_box])
+        penalties[-1][6] = [[team, *game_box[team]] for team in teams if team in game_box]
         drives, excluded, withheld = prepare_drives(records)
         if year < 2014 and not any(d[-1] for d in drives):
             omitted.add(str(head["game_id"]))

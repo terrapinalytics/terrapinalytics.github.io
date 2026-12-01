@@ -208,8 +208,9 @@ def penalty_unit(play, team, sides, kind, following=()):
     return "U"
 
 
-def summarize(records):
+def summarize(records, *, individual=False):
     sides = {records[0]["homeTeamId"], records[0]["awayTeamId"]}
+    named_calls = []
     counts = Counter()
     yards = Counter()
     unknown_yards = Counter()
@@ -242,13 +243,20 @@ def summarize(records):
         name = review.get("player") or (play["fallbackPlayer"] if "fallbackPlayer" in play else named_player(clause))
         unit = review.get("unit") or penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
         key = (team, kind, name, declined, unit)
-        counts[key] += 1
+        distance, missing = 0, 0
         if not declined:
             try:
-                yards[key] += abs(int(review.get("yards", play["yds_penalty"])))
+                distance = abs(int(review.get("yards", play["yds_penalty"])))
             except (TypeError, ValueError):
-                unknown_yards[key] += 1
-    return [[*key, count, yards[key], unknown_yards[key]] for key, count in counts.items()], unresolved
+                missing = 1
+        if individual and name:
+            named_calls.append([*key, 1, distance, missing, play["period"],
+                                play.get("clock.displayValue"), play.get("text") or text])
+        else:
+            counts[key] += 1
+            yards[key] += distance
+            unknown_yards[key] += missing
+    return [[*key, count, yards[key], unknown_yards[key]] for key, count in counts.items()] + named_calls, unresolved
 
 
 def append_penalty_game(output, year, records, members, league_game):
@@ -256,5 +264,6 @@ def append_penalty_game(output, year, records, members, league_game):
     teams = [team for team in (head["homeTeamId"], head["awayTeamId"]) if team in members]
     if not teams:
         return
-    counts, unresolved = summarize(records)
-    output.append([year, str(head["game_id"]), teams, league_game, counts, unresolved])
+    counts, unresolved = summarize(records, individual=True)
+    matchup = [[head[side + "TeamId"], head.get(side + "TeamName")] for side in ("away", "home")]
+    output.append([year, str(head["game_id"]), teams, league_game, counts, unresolved, [], True, matchup])

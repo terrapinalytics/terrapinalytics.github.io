@@ -39,11 +39,11 @@ def penalty_coverage_dates(schedule, results):
 def power_season(source, year, big_ten, boxes):
     with (source / f"schedule-{year}.csv").open() as f:
         schedule = {r["game_id"]: r for r in csv.DictReader(f) if r["status"] == "STATUS_FINAL"}
-    summaries = {r[1]: (r[4], r[5]) for r in big_ten}
+    summaries = {r[1]: (r[4], r[5], r[8]) for r in big_ten}
     covered = set().union(*CONFERENCES.values())
     wanted = [int(g) for g, s in schedule.items() if g not in summaries
               and covered.intersection((int(s["home_id"]), int(s["away_id"])))]
-    columns = list(dict.fromkeys(PENALTY_COLUMNS + """game_id id game_play_number homeTeamId awayTeamId
+    columns = list(dict.fromkeys(PENALTY_COLUMNS + """game_id id game_play_number homeTeamId awayTeamId homeTeamName awayTeamName clock.displayValue
       penalty_offset penalty_all_declined penalty_enforcement text type.text down drive.id period pos_team_id
       scrimmage_play penalty_no_play""".split()))
     table = pq.read_table(source / f"{year}.parquet", columns=columns, filters=[("game_id", "in", wanted)])
@@ -52,7 +52,10 @@ def power_season(source, year, big_ten, boxes):
         for row in batch.to_pylist():
             grouped[str(row["game_id"])][row["id"]] = row
     for gid, records in grouped.items():
-        summaries[gid] = summarize(list(records.values()))
+        plays = list(records.values())
+        head = plays[0]
+        matchup = [[head[side + "TeamId"], head.get(side + "TeamName")] for side in ("away", "home")]
+        summaries[gid] = (*summarize(plays, individual=True), matchup)
 
     results = {}
     for conference, members in CONFERENCES.items():
@@ -74,9 +77,9 @@ def power_season(source, year, big_ten, boxes):
             available = gid in summaries
             if not available:
                 missing_plays.append(gid)
-            flags, skipped = summaries.get(gid, ([], 0))
+            flags, skipped, matchup = summaries.get(gid, ([], 0, []))
             league = set(sides) <= historical and row["conference_competition"] == "true" and row["season_type"] == "2"
-            games.append([year, gid, cohort, league, flags, skipped, [[t, *boxes[gid][t]] for t in sides], available])
+            games.append([year, gid, cohort, league, flags, skipped, [[t, *boxes[gid][t]] for t in sides], available, matchup])
         results[conference] = dict(
             teams=[[str(t), name] for t, name in sorted(members.items(), key=lambda pair: pair[1])],
             games=games, missingBox=missing_box, missingPlays=missing_plays)

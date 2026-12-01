@@ -66,7 +66,7 @@ function collect() {
   const kinds = new Set();
   let games = 0;
   let unresolved = 0;
-  for (const [year, , members, league, penalties, skipped, box = [], detail = true] of data.games) {
+  for (const [year, gameId, members, league, penalties, skipped, box = [], detail = true, matchup = []] of data.games) {
     if (scope.value === "league" && !league) continue;
     games++;
     unresolved += skipped;
@@ -88,7 +88,7 @@ function collect() {
         row.detailBoxYards += yards;
       }
     }
-    for (const [charged, kind, player, declined, chargedUnit, count, yards, missing] of penalties) {
+    for (const [charged, kind, player, declined, chargedUnit, count, yards, missing, period, clock, description] of penalties) {
       const id = drawn ? members.find(member => member !== charged) : charged;
       if (!members.includes(id)) continue;
       if (groupFor(kind)) kinds.add(kind);
@@ -101,8 +101,12 @@ function collect() {
       add(row.counts, kind, stats);
       if (drawn || !player) continue;
       const key = JSON.stringify([id, player.toLowerCase()]);
-      if (!players.has(key)) players.set(key, {name: player, id, school: row.name, counts: new Map()});
-      add(players.get(key).counts, kind, stats);
+      if (!players.has(key)) players.set(key, {name: player, id, school: row.name, counts: new Map(), log: []});
+      const entry = players.get(key);
+      add(entry.counts, kind, stats);
+      const opponent = matchup.find(([side]) => side !== charged)?.[1]
+        || teams.get(members.find(side => side !== charged))?.name;
+      entry.log.push({year, gameId, opponent, kind, declined, count, yards, missing, period, clock, description});
     }
   }
   return {teams: [...teams].filter(([, row]) => row.games), players: [...players.values()], kinds: [...kinds].sort(), games, unresolved};
@@ -279,7 +283,61 @@ function renderBreakdown(own, peers, peerGames, kinds) {
   table("breakdown", [["Penalty"], [yards ? "Yards per game" : "Calls per game"]], chartRows);
 }
 
+function closePlayerLog() {
+  const panel = get("player-log");
+  const expandedRow = panel.closest(".player-log-row");
+  if (!expandedRow) return;
+  expandedRow.previousElementSibling?.querySelector('[aria-expanded="true"]')?.setAttribute("aria-expanded", "false");
+  panel.hidden = true;
+  get("comparison").append(panel);
+  expandedRow.remove();
+}
+
+function togglePlayerLog(button, row, kind, category) {
+  const wasOpen = button.getAttribute("aria-expanded") === "true";
+  closePlayerLog();
+  if (wasOpen) return;
+  const panel = get("player-log");
+  const anchor = button.closest("tr");
+  const expandedRow = document.createElement("tr");
+  expandedRow.className = "player-log-row";
+  anchor.after(expandedRow);
+  const cell = expandedRow.insertCell();
+  cell.colSpan = anchor.cells.length;
+  cell.append(panel);
+  panel.hidden = false;
+  button.setAttribute("aria-expanded", "true");
+  get("player-log-title").textContent = row.name + " · " + row.school;
+  const records = row.log.filter(call => (!kind || kind === call.kind) && (!category || groupFor(call.kind) === category));
+  records.sort((a, b) => b.year - a.year || Number(b.gameId) - Number(a.gameId));
+  get("player-log-count").textContent = row.total + (row.total === 1 ? " call" : " calls") + " under the current filters";
+  get("player-log-legacy").hidden = records.every(call => call.period !== undefined);
+  table("player-log-table", [["Game"], ["Clock"], ["Call"], ["Outcome"]], records.map(call => {
+    const link = document.createElement("a");
+    link.href = "https://www.espn.com/college-football/playbyplay/_/gameId/" + encodeURIComponent(call.gameId);
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = call.year + (call.opponent ? " · " + call.opponent : " · Game " + call.gameId);
+    let details = call.kind;
+    if (call.description) {
+      details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = call.kind;
+      const description = document.createElement("p");
+      description.textContent = call.description;
+      details.append(summary, description);
+    }
+    const period = call.period > 4 ? "OT" + (call.period - 4) : call.period > 0 ? "Q" + call.period : "";
+    const outcome = call.declined ? "Declined"
+      : call.missing ? (call.missing === call.count ? "Yards unavailable" : call.yards + " yd + unknown")
+      : "Accepted · " + call.yards + " yd";
+    return [[link, [period, call.clock].filter(Boolean).join(" ") || "—", details,
+      (call.count > 1 ? call.count + " calls · " : "") + outcome], ""];
+  }));
+}
+
 function render() {
+  closePlayerLog();
   const {teams, players, kinds, games, unresolved} = sample;
   const selected = Number(team.value);
   const kind = type.value;
@@ -330,7 +388,8 @@ function render() {
   table("ranking", columns, rows.slice(0, teamView ? rows.length : limit).map(row => {
     const cells = teamView
       ? [row.name, row.games, row.total, fmt(row.rate), yardsText(row), yardsText(row, row.games), row.rank]
-      : [row.name, row.school, row.total, yardsText(row), row.rank];
+      : [row.name, row.school, action(String(row.total), event => togglePlayerLog(event.currentTarget, row, kind, category),
+        {"aria-label": `${row.total} calls for ${row.name}`, "aria-expanded": "false", "aria-controls": "player-log"}), yardsText(row), row.rank];
     if (calls.value === "all") cells.splice(3, 0, row.declined);
     return [cells, row.id === selected ? "selected" : ""];
   }), true);
@@ -405,7 +464,8 @@ async function loadPenalties() {
   try {
     const bigTen = conference.value === "Big Ten";
     const file = bigTen ? "penalties" : "penalties-" + conference.value.replace(" ", "");
-    const seasons = await Promise.all(range.values().map(year => penaltySeason(`seasons/${year}/${file}.json`)));
+    const seasons = await Promise.all(range.values().map(year =>
+      penaltySeason(`seasons/${year}/${file}.json?v=${data.historyRevision}`)));
     if (request !== seasonRequest) return;
     data.teams = bigTen ? bigTenTeams : seasons[0].teams;
     data.games = bigTen ? seasons.flat() : seasons.flatMap(s => s.games);
@@ -418,7 +478,7 @@ async function loadPenalties() {
   }
 }
 
-loadJSON("coverage.json?v=history").then(coverage => {
+loadJSON("coverage.json?v=player-log").then(coverage => {
   data = coverage;
   bigTenTeams = coverage.teams;
   get("conference-filter").hidden = coverage.historyRevision < 4;

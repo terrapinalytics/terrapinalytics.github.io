@@ -36,11 +36,18 @@
     .mix-tick { position: absolute; inset-block: -3px; width: 3px; transform: translateX(-50%); background: #24566b;
       box-shadow: 0 0 0 1px var(--white); border-radius: 1px; }
     .mix-value .mix-average { color: #24566b; }
+    #ranking .player-log-row > td { position: static; background: var(--paper); }
+    #player-log { padding: .5rem; }
+    #player-log h3 { margin: 0; }
+    #player-log th, #player-log td { position: static; text-align: left; vertical-align: top; white-space: normal; }
+    #player-log td details { min-width: 7rem; }
+    #player-log summary { cursor: pointer; }
+    #player-log td p { margin: .3rem 0 0; }
     @media(max-width: 620px) { .penalty-filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
   </style>
   <script src="../peer-context.js" defer></script>
   <script src="season-range.js" defer></script>
-  <script src="penalties.js?v=grouped-options" defer></script>
+  <script src="penalties.js?v=player-log" defer></script>
 <script src="../dashboard-options.js"></script></head>
 <body>
   <main class="shell">
@@ -61,7 +68,7 @@
         <label>Penalty type<select id="type"></select></label>
         <label>Team<select id="team"></select></label>
       </div>
-      <p class="intro-note" id="player-attribution" hidden>Player totals count flags charged to the named player.</p>
+      <p class="intro-note" id="player-attribution" hidden>Select a player’s call count to see the flags under the current filters.</p>
       <p id="status" role="status">Loading penalty data…</p>
     </section>
     <section class="panel" id="comparison" hidden>
@@ -69,6 +76,12 @@
       <div class="table-wrap"><table class="penalty-table" id="ranking" aria-labelledby="comparison-title"></table></div>
       <p class="intro-note">† Some accepted calls are missing an enforcement distance.</p>
       <button id="more" type="button" hidden>Show more players</button>
+      <section id="player-log" aria-labelledby="player-log-title" hidden>
+        <h3 id="player-log-title"></h3>
+        <p id="player-log-count"></p>
+        <p class="intro-note" id="player-log-legacy" hidden>Some older files group matching calls by game. Game links open the source play-by-play.</p>
+        <div class="table-wrap"><table class="penalty-table" id="player-log-table" aria-label="Player penalty calls"></table></div>
+      </section>
     </section>
     <section class="panel" id="mix" hidden>
       <div class="section-heading"><h2 id="mix-title"></h2><p>Expand a group to compare individual penalty types.</p></div>
