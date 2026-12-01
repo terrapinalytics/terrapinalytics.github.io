@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Big Ten Football Success Rates</title>
   <meta name="description" content="Explore Big Ten offensive success and defensive stops by game, drive, quarter, down, and play type.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=shared-controls">
   <link rel="stylesheet" href="../team-logos/style.css">
   <script defer src="../team-logos.js"></script>
   <script defer src="season-range.js"></script>
   <script defer src="../table-sort.js?v=chevrons"></script>
-  <script defer src="app.js?v=chevrons"></script>
-<script src="../dashboard-options.js"></script><link rel="stylesheet" href="../table-sort.css?v=chevrons"></head>
+  <script defer src="app.js?v=shared-controls"></script>
+<script src="../dashboard-options.js"></script><link rel="stylesheet" href="../table-sort.css?v=chevrons">  <link rel="stylesheet" href="../dashboard-controls.css">
+</head>
 <body data-manual-tables>
   <header>
     <div class="shell masthead">
@@ -24,24 +25,24 @@
     </div>
   </header>
   <main class="shell">
-    <section class="panel control-panel" aria-label="Analysis filters">
-      <div class="topline">
-        <div class="segmented" role="group" aria-label="Selected team unit">
+    <section class="panel control-panel dashboard-controls" aria-label="Analysis filters">
+      <div class="dashboard-control-bar">
+        <div class="dashboard-view-switch" role="group" aria-label="Selected team unit">
           <button type="button" id="offense" aria-pressed="true">Offense</button>
           <button type="button" id="defense" aria-pressed="false">Defense</button>
         </div>
-        <button type="button" class="text-button" id="reset">Reset filters</button>
+        <button type="button" class="dashboard-action" id="reset">Reset filters</button>
       </div>
-      <div class="filters">
+      <div class="dashboard-filter-grid">
         <label>Team<select id="team" disabled></select></label>
-        <label>Season from<select id="season"></select></label>
-        <label>Through<select id="through"></select></label>
+        <label>Start season<select id="season"></select></label>
+        <label>End season<select id="through"></select></label>
         <label>Game<select id="game"></select></label>
         <label>Down<select id="down"></select></label>
       </div>
-      <details id="more-filters">
+      <details class="dashboard-disclosure" id="more-filters">
         <summary>More filters</summary>
-        <div class="filters extra-filters">
+        <div class="dashboard-filter-grid">
         <label>Quarter<select id="quarter"></select></label>
         <label>Play type<select id="type"></select></label>
         <label>Distance<select id="distance"></select></label>
@@ -61,9 +62,9 @@
         <div><h2 id="pivot-heading">Offensive success rate</h2><p id="rate-note"></p></div>
         <div class="actions">
           <label>Group rows by<select id="group"></select></label>
-          <button type="button" id="collapse" disabled>Collapse all</button>
-          <button type="button" id="share">Copy view link</button>
-          <button type="button" id="download" disabled>Download filtered data</button>
+          <button type="button" id="collapse" class="dashboard-action" disabled>Collapse all</button>
+          <button type="button" id="share" class="dashboard-action">Copy view link</button>
+          <button type="button" id="download" class="dashboard-action" disabled>Download filtered data</button>
           <a class="download-all" href="big-ten-football-plays.zip" download>Download all teams (ZIP)</a>
         </div>
       </div>
@@ -79,8 +80,8 @@
       <p id="pivot-note" class="table-note">Game and drive subtotals use only snaps that match the filters. The score and drive result describe the full game and drive.</p>
     </section>
 
-    <details class="panel" id="method">
-      <summary>Method and sources</summary>
+    <details class="panel dashboard-disclosure" id="method">
+      <summary>Sources and methodology</summary>
       <p>A play succeeds for the team with the ball if it gains at least 50% of yards to go on first down, 70% on second, or 100% on third and fourth. Thresholds round up to the next whole yard, and goal-to-go distance is capped at the goal line. Offensive touchdowns qualify and turnovers and sacks fail. A defensive stop is an opponent play that fails the same rule. An opponent can therefore gain yards and still be stopped by this measure.</p>
       <p>Dropbacks include sacks and interceptions. Scrambles recorded as rushes stay in Rush. Other captures live snaps whose run/pass class cannot be recovered, such as a fumble-return touchdown recorded without the original action. The denominator excludes special-teams and administrative events, kneels and spikes, nullified or offsetting penalties, and plays with enforced or unresolved flags. Plays with declined penalties can count. Drive rows with zero rated snaps show a dash. All game situations are included by default. The score filter uses the selected team’s perspective on both sides. The source sometimes repeats the same clock across several plays. The play rows keep the reported quarter and hide the clock for runs of at least three snaps with the same timestamp.</p>
       <p>Ordinary rates pool the qualifying plays in the current selection. A drive that spans quarters appears in each applicable quarter, with only that quarter’s snaps in each subtotal. Each drive row uses its own denominator, so a one-play row can show 0% or 100%. Rates are descriptive and unadjusted for opponent strength.</p>

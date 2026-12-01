@@ -17,10 +17,10 @@
   body[data-dashboard] [data-mobile-scroll="wide"] th button{min-height:36px}
   body[data-dashboard="coaching"] .metric-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
   body[data-dashboard="coaching"] .tools>*{min-width:0}
-  body[data-dashboard="fouls"] :is(.cards,#filters,.ranktools,.smallcards){grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-dashboard="fouls"] :is(.cards,.ranktools,.smallcards){grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-dashboard="fouls"] .panel-top>label{min-width:0;max-width:100%}
   body[data-dashboard="fouls"] .mix-top select{width:100%}
-  body[data-dashboard="fouls"] :is(.tabs,.mix-tabs,.pagination){flex-wrap:wrap}
+  body[data-dashboard="fouls"] :is(.mix-tabs,.pagination){flex-wrap:wrap}
   body:is([data-dashboard="finance"],[data-dashboard="championships"]) .field{flex:1 1 8rem}
   body:is([data-dashboard="finance"],[data-dashboard="championships"]) .field select{width:100%;min-width:0}
   body[data-dashboard="fees"] main{padding-inline:.75rem}

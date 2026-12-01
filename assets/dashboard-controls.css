@@ -1,0 +1,111 @@
+.dashboard-controls,
+.dashboard-disclosure,
+.dashboard-action {
+  --control-ink: #25211e;
+  --control-line: #bdb4a9;
+  --control-accent: #a51b34;
+}
+
+.dashboard-control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+
+.dashboard-view-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+}
+
+.dashboard-view-switch button,
+.dashboard-action {
+  min-height: 40px;
+  padding: .45rem .7rem;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--control-ink);
+  font: 650 .875rem/1.3 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.dashboard-view-switch button[aria-pressed="true"] {
+  border-color: var(--control-accent);
+  background: var(--control-accent);
+  color: #fff;
+}
+
+.dashboard-view-switch button:hover,
+.dashboard-action:not(:disabled):hover {
+  border-color: var(--control-accent);
+}
+
+.dashboard-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .65rem;
+  margin: .85rem 0 0;
+}
+
+.dashboard-filter-grid label {
+  display: grid;
+  align-content: start;
+  gap: .3rem;
+  min-width: 0;
+  color: var(--control-ink);
+  font: 650 .875rem/1.3 Inter, system-ui, sans-serif;
+}
+
+.dashboard-filter-grid select {
+  appearance: auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: .45rem .55rem;
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--control-ink);
+  font: 400 .875rem/1.3 Inter, system-ui, sans-serif;
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.dashboard-disclosure > summary {
+  min-height: 36px;
+  padding-block: .45rem;
+  color: var(--control-accent);
+  font: 700 .875rem/1.4 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.dashboard-controls :focus-visible,
+.dashboard-disclosure > summary:focus-visible,
+.dashboard-action:focus-visible {
+  outline: 2px solid var(--control-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .dashboard-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-view-switch button,
+  .dashboard-action,
+  .dashboard-filter-grid select,
+  .dashboard-disclosure > summary {
+    min-height: 44px;
+  }
+
+  .dashboard-filter-grid select {
+    font-size: 16px;
+  }
+}
