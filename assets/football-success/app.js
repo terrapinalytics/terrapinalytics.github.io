@@ -198,7 +198,7 @@ function renderChart(buckets, grouping, selected) {
   const rated = buckets.filter(bucket => bucket.count);
   $('rate-chart').hidden = !rated.length;
   const benchmark = benchmarkFor(grouping, selected);
-  const notes = [];
+  const notes = ['The Big Ten average pools qualifying snaps from teams that were conference members in each selected season.'];
   if (selected.game || grouping === 'Game') {
     notes.push('Game comparisons use the same season and schedule week, or the same season’s postseason.');
   }
@@ -206,7 +206,6 @@ function renderChart(buckets, grouping, selected) {
     notes.push('Rank unavailable for rows that include games played before this team joined the Big Ten.');
   }
   $('benchmark-note').textContent = notes.join(' ');
-  $('benchmark-note').hidden = !notes.length;
   $('chart-bars').innerHTML = rated.map(({id, key, label, wins, count, priorToMembership}) => {
     const game = grouping === 'Game' ? dataset.games.find(game => game.id === key) : null;
     const peer = benchmark.get(game ? game.season + '/' + game.weekKey : key);
