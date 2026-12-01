@@ -1,7 +1,8 @@
 const search = document.querySelector('#search');
 const conference = document.querySelector('#conference');
 const category = document.querySelector('#category');
-const sort = document.querySelector('#sort');
+const includeHockey = document.querySelector('#include-hockey');
+let sortKey = 'total';
 const results = document.querySelector('#results');
 const count = document.querySelector('#count');
 
@@ -78,11 +79,12 @@ function feeDetails(row) {
 function ticketDetails(row) {
   const low = dollars(row.annual_ticket_cost_or_priced_subset_usd);
   const price = row.ticket_range_upper_usd ? `${low}–${dollars(row.ticket_range_upper_usd)}` : low;
-  const fields = [['Category', row.category], ['Current ticket price', price], ['Price coverage', row.ticket_status]];
+  const fields = [['Category', row.category], [includeHockey.checked ? 'Current ticket price' : 'Current price under this filter', price], ['Price coverage', row.ticket_status]];
   return `<section class="panel"><h2>Student ticket options</h2><dl>${pairs(fields)}</dl>
     <p class="package">${escape(roundMoneyInText(row.student_ticket_package))}</p><p>${escape(roundMoneyInText(row.ticket_scope))}</p>
     ${row.historical_ticket_note ? `<p>${historicalTicket(row)} ${escape(row.historical_ticket_note)}</p>` : ''}
-    ${sourceLinks(row, [['ticket_sources', 'Ticket policy'], ['historical_ticket_sources', 'Outdated ticket price source']])}</section>`;
+    ${row.hockey_ticket_scope ? `<p><strong>Hockey.</strong> ${escape(row.hockey_ticket_scope)}</p>` : ''}
+    ${sourceLinks(row, [['ticket_sources', 'Ticket policy'], ['historical_ticket_sources', 'Outdated ticket price source'], ['hockey_source', 'Hockey policy']])}</section>`;
 }
 
 function yearMark(year) {
@@ -101,6 +103,19 @@ function historicalTicket(row) {
   return `<small class="historical-value">${escape(row.historical_ticket_price)}${yearMark(row.historical_ticket_season)}</small>`;
 }
 
+function withoutHockey(row) {
+  if (includeHockey.checked || !Number(row.hockey_included_usd)) return row;
+  const result = {...row};
+  for (const key of ['display_ticket_usd','display_ticket_upper_usd','display_subtotal_usd','display_subtotal_upper_usd']) {
+    if (row[key] !== '') result[key] = String(Number(row[key]) - Number(row.hockey_included_usd));
+  }
+  if (row.historical_ticket_used !== 'Yes' && row.annual_ticket_cost_or_priced_subset_usd !== '') {
+    result.annual_ticket_cost_or_priced_subset_usd = result.display_ticket_usd;
+    result.ticket_range_upper_usd = result.display_ticket_upper_usd;
+  }
+  return result;
+}
+
 function schoolRow(row) {
   const total = row.display_subtotal_usd;
   const range = row.display_subtotal_upper_usd;
@@ -116,7 +131,7 @@ function schoolRow(row) {
   const ticket = dollars(row.display_ticket_usd);
   const ticketRange = row.display_ticket_upper_usd ? `${ticket}–${dollars(row.display_ticket_upper_usd)}` : ticket;
   const short = amount => amount === 'Unverified' ? '<span title="Unverified">—</span>' : escape(amount);
-  const id = 'school-' + schools.indexOf(row);
+  const id = 'school-' + schools.findIndex(original => original.school === row.school);
   return `<tr class="school">
       <th scope="row"><button class="school-name row-disclosure" type="button" data-toggle-school="${escape(row.school)}" aria-controls="${id}" aria-expanded="false">${TeamLogos.label(row.school)}</button></th>
       <td class="conference">${escape(row.conference)}</td>
@@ -140,15 +155,15 @@ function render() {
   const visible = schools.filter(row =>
     row.school.toLowerCase().includes(query) &&
     (!conference.value || row.conference === conference.value) &&
-    (!category.value || row.category === category.value));
-  const field = sortFields[sort.value];
+    (!category.value || row.category === category.value)).map(withoutHockey);
+  const field = sortFields[sortKey];
   visible.sort((a, b) => {
-    if (!field) return direction * a[sort.value].localeCompare(b[sort.value]) || a.school.localeCompare(b.school);
+    if (!field) return direction * a[sortKey].localeCompare(b[sortKey]) || a.school.localeCompare(b.school);
     return Number(a[field] === '') - Number(b[field] === '') ||
       direction * (Number(a[field]) - Number(b[field])) || a.school.localeCompare(b.school);
   });
   for (const button of document.querySelectorAll('[data-sort-column]')) {
-    if (button.dataset.sortColumn === sort.value) button.parentElement.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+    if (button.dataset.sortColumn === sortKey) button.parentElement.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
     else button.parentElement.removeAttribute('aria-sort');
   }
   count.textContent = `${visible.length} of ${schools.length} schools`;
@@ -163,12 +178,11 @@ function render() {
 fillOptions(conference, 'conference');
 fillOptions(category, 'category');
 search.addEventListener('input', render);
-for (const select of [conference, category]) select.addEventListener('change', render);
-sort.addEventListener('change', () => { direction = sortFields[sort.value] ? -1 : 1; render(); });
+for (const select of [conference, category, includeHockey]) select.addEventListener('change', render);
 for (const button of document.querySelectorAll('[data-sort-column]')) button.addEventListener('click', () => {
   const key = button.dataset.sortColumn;
-  direction = key === sort.value ? -direction : sortFields[key] ? -1 : 1;
-  sort.value = key;
+  direction = key === sortKey ? -direction : sortFields[key] ? -1 : 1;
+  sortKey = key;
   render();
 });
 results.addEventListener('click', event => {

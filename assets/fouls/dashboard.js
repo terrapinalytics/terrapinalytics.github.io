@@ -103,10 +103,8 @@ function syncFilters() {
   $('possession-filter').hidden = !choices;
   if (choices) setOptions('min-possessions', choices.map(n=>[n,n ? n.toLocaleString() : 'No minimum']),String(minimumPossessions()));
   $('type').options[0].textContent=state.view==='players'?'All recorded fouls':'All box-score fouls';
-  const options=ref?[['committed','Combined fouls / 100'],['home','Home foul advantage'],['n','Games worked']]:
-    [['margin','Best foul margin'],['drawn','Most drawn / 100'],['committed','Most committed / 100'],['least','Fewest committed / 100'],['n','Games']];
-  if(!options.some(([k])=>k===state.sort))state.sort=options[0][0];
-  setOptions('sort',options,state.sort);
+  const validSort=ref?['committed','home','n']:['margin','drawn','committed','least','n'];
+  if(!validSort.includes(state.sort))state.sort=validSort[0];
   $('search').placeholder=ref?'Search referees':state.view==='players'?'Search players':'Search teams';
   document.querySelector('.search').firstChild.textContent=ref?'Find a referee':state.view==='players'?'Find a player':'Find a team';
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
@@ -193,7 +191,8 @@ function renderTable() {
   const keys=ref?['rank','name','n','p','committed','home']:['rank','name','n','p','committed','drawn','margin'];
   $('ranktable').innerHTML='<thead><tr>'+headers.map((h,i)=>{
     const key=keys[i];
-    const aria=columnSort?.key===key?' aria-sort="'+(columnSort.direction===1?'ascending':'descending')+'"':'';
+    const sort=columnSort??{key:state.sort==='least'?'committed':state.sort,direction:state.sort==='least'?1:-1};
+    const aria=sort.key===key?' aria-sort="'+(sort.direction===1?'ascending':'descending')+'"':'';
     return '<th scope="col"'+aria+'><button type="button" data-sort-column="'+key+'">'+h+'</button></th>';
   }).join('')+'</tr></thead><tbody>'+
     list.map((x,i)=>'<tr data-id="'+safe(x.id)+'" class="'+(x.id===state.entity?'selected':'')+'"><td>'+x.rank+'</td><td><button class="namebutton">'+displayName(x)+'</button></td><td>'+x.n+'</td><td>'+fmt(x.p,1)+'</td>'+
@@ -201,7 +200,8 @@ function renderTable() {
     (!list.length?'<tr><td colspan="'+headers.length+'"><div class="empty">No matching records. Try a lower minimum or broader filters.</div></td></tr>':'')+'</tbody>';
   $('ranktable').querySelectorAll('[data-sort-column]').forEach(button=>button.onclick=()=>{
     const key=button.dataset.sortColumn;
-    const direction=columnSort?.key===key?-columnSort.direction:(key==='rank'||key==='name'?1:-1);
+    const current=columnSort??{key:state.sort==='least'?'committed':state.sort,direction:state.sort==='least'?1:-1};
+    const direction=key===current.key?-current.direction:(key==='rank'||key==='name'?1:-1);
     columnSort={key,direction};
     state.page=0;
     render();
@@ -390,8 +390,7 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
   state.sort=state.view==='refs'?'committed':defaults.sort;
   state.type='';state.location='';state.mixPeer='';loadSeason();
 });
-for(const id of ['conference','stage','location','type','sort'])$(id).onchange=()=>{
-  if(id==='sort')columnSort=null;
+for(const id of ['conference','stage','location','type'])$(id).onchange=()=>{
   state[id]=$(id).value;state.page=0;render();
 };
 $('min-possessions').onchange=()=>{selectedPossessions[state.view]=+$('min-possessions').value;state.page=0;render();};

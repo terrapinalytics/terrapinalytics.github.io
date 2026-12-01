@@ -16,3 +16,6 @@
 .historical-value strong{color:#784d11}
 .history-note{font-size:.85rem;color:#526174;margin:.6rem .75rem}
 .historical-mark{margin-left:.15em;color:#784d11;font-size:.67rem;white-space:nowrap}
+
+.filters .hockey-filter{display:flex;align-items:center;gap:.55rem;align-self:end;min-height:2.6rem}
+.filters .hockey-filter input{width:1rem;height:1rem;margin:0;accent-color:var(--accent)}
