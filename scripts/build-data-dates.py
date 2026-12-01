@@ -140,4 +140,8 @@ def stamp_notes(site):
 
 
 if __name__ == "__main__":
-    stamp_notes(Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", "_site")))
+    from importlib import import_module
+
+    site = Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", "_site"))
+    stamp_notes(site)
+    import_module("build-spending-coverage").build(site)

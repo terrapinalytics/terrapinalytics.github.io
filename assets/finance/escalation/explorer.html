@@ -189,6 +189,7 @@ function compoundAnnualGrowth(ratio, elapsedYears) {
   return 100*(ratio**(1/elapsedYears)-1);
 }
 function value(s,y) {
+  if(s.unit==='dollars-only' && mode!=='dollars')return null;
   if(mode==='dollars') {
     const v=level(s,y,0);
     return number(v)?v*(real?factor(y):1):null;
@@ -242,7 +243,7 @@ function refreshPicker() {
         .map(([group,series])=>'<div role="group" aria-label="'+esc(group)+'"><strong>'+esc(group)+'</strong>'+
           series.map(({s,id})=>'<label class="series-option"><input type="checkbox" data-id="'+esc(id)+'" '+
             (active.has(id)?'checked':'')+' '+(!active.has(id)&&active.size===COLORS.length?'disabled':'')+'>'+
-            '<span>'+esc(s.name)+'<small>'+esc(s.cohort+' · '+summaryLabel(s))+(s.unit==='index'?' · Index only':'')+
+            '<span>'+esc(s.name)+'<small>'+esc(s.cohort+' · '+summaryLabel(s))+(s.unit==='index'?' · Index only':s.unit==='dollars-only'?' · Dollars only':'')+
             '</small></span></label>').join('')+'</div>').join('')+'</details>').join('');
   if(!rows.length)box.textContent='No series match these filters.';
   if(focused)[...box.querySelectorAll('input')].find(input=>input.dataset.id===focused)?.focus({preventScroll:true});
@@ -562,7 +563,19 @@ function at(e){
   return Math.max(first,Math.min(last,Math.round(first+(last-first)*(e.clientX-rect.left-dimensions.left)/(dimensions.w-dimensions.left-dimensions.right))));
 }
 setSelects();
-$('series-list').addEventListener('change',e=>{if(e.target.dataset.id){select(e.target.dataset.id);sync()}});
+$('series-list').addEventListener('change',e=>{
+  const id=e.target.dataset.id;
+  if(!id)return;
+  select(id);
+  const series=S.get(id);
+  if(active.has(id)&&series.unit==='dollars-only'){
+    mode='dollars';
+    const year=Number(Object.keys(series.rows)[0]);
+    first=Math.min(first,year);
+    last=Math.max(last,year);
+  }
+  sync();
+});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-remove]');if(b){select(b.dataset.remove);sync()}});
 for(const id of ['search','group'])$(id).addEventListener(id==='search'?'input':'change',refreshPicker);
 $('cohort').addEventListener('change',()=>{cohort=$('cohort').value;clear();sync()});

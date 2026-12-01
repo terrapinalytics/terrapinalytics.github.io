@@ -1,6 +1,6 @@
 # Rebuild the College Athletics Spending Explorer
 
-The published explorer reads an embedded copy of [the chart series CSV](../assets/finance/escalation/explorer_series.csv). That snapshot includes the NCAA and EADA spending backfills, sport and category series, the fixed-weight composite, and the CPI-U comparator. The rebuild uses Python’s standard library and requires no external services.
+The published explorer reads an embedded copy of [the chart series CSV](../assets/finance/escalation/explorer_series.csv). That snapshot includes the NCAA and EADA spending backfills, sport and category series, the fixed-weight composite, and the CPI-U comparator. The rebuild uses Python’s standard library and requires no external services. During site rendering, the post-render hook adds the full-FBS EADA basketball series and FY2025 NCAA game-expense snapshot to the deployed CSV and explorer from the school-level inputs.
 
 From the repository root:
 

@@ -18,9 +18,9 @@ The chart opens to FY2016–FY2025 with FY2019 set to 100. The default view comp
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/finance/escalation/explorer.html?v=chart-cohorts" data-chart-fullscreen target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/finance/escalation/explorer.html?v=coverage-expansion" data-chart-fullscreen target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content id="spending-explorer" src="../assets/finance/escalation/explorer.html?v=chart-cohorts" title="Interactive college athletics spending explorer" loading="eager" allow="clipboard-write"></iframe>
+<iframe class="tool-frame" data-fit-content id="spending-explorer" src="../assets/finance/escalation/explorer.html?v=coverage-expansion" title="Interactive college athletics spending explorer" loading="eager" allow="clipboard-write"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 
@@ -71,6 +71,14 @@ The FY2025 scholarship and related support category reflects new reporting defin
 The FY2025 total spending observations cover 117 FBS schools in NCAA and 134 in EADA. The NCAA FY2025 link uses 116 matched schools, including 63 G6 programs. The EADA link uses 134, including 66 G6 programs. Historical grouping uses current conference membership. Earlier coverage varies by metric and fiscal year. The NCAA football series excludes nine flagged FY2012 zeros. The sport and budget-weight series from the original analysis retain their labeled reporting cohorts.
 
 The **fixed-weight composite** grew **5.7% per year** from FY2019 to FY2025. It combines the rebased indexes for coaches’ compensation, non-coaching staff compensation, facilities, debt and equipment, and all remaining expenses. It applies the FY2025 average-school budget shares of **19.3%, 16.9%, 21.6%, and 42.1%**, respectively. The comparable composite starts in FY2015 because NCAA facilities reporting changed that year.
+
+## Coverage notes
+
+**EADA basketball.** Full-FBS men’s and women’s team expense series start in FY2001. Each has 133 reporting schools in FY2025, including 68 Power Four schools with Notre Dame and 65 Group of Six schools. The download also includes the original ranked-school series.
+
+**NCAA game expenses and travel.** The FY2025 snapshot covers 62 reporting departments with a median of $18.56 million. Select it to view dollar amounts. The archive has 14 reports in FY2022, 12 in FY2023 and 16 in FY2024. All 16 FY2024 schools also report FY2025, including the seven Power Four schools in the exploratory comparison. FY2025 reporting moves postseason costs into separate categories. The archived combined expense line alone cannot support comparable growth.
+
+**NCAA basketball.** The [FY2025 filing pilot](../assets/finance/escalation/ncaa_basketball_fy2025_pilot.csv) records men’s and women’s operating expenses from original MFRS reports for Illinois, Iowa State and Washington. A broader sample is required for a benchmark.
 
 ## Downloads
 
