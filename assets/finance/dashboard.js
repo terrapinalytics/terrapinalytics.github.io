@@ -14,7 +14,8 @@ const CPI = [
   251.107, 255.657, 258.811, 270.970, 292.655, 304.702, 313.689, 321.943
 ];
 const POWER_CONFERENCES = new Set(['ACC', 'Big Ten', 'Big 12', 'SEC']);
-const COMPARISON_COLORS = ['#7c3da4', '#147e70', '#a86211', '#566b9c'];
+const MAX_COMPARISON_SCHOOLS = 4;
+const SCHOOL_LINE_DASHES = ['', '9 3', '5 3', '10 3 2 3', '3 2'];
 const SCHOOL_COLORS = {
   "Air Force": "#003594",
   "Akron": "#041e42",
@@ -280,8 +281,9 @@ function renderSchoolComparison(schools, index, period, dollars) {
   }).join('') || '<p class="disabled">No reported amounts</p>';
 }
 
-function renderDetail(schools, index, metric, period, window) {
-  $('rows').innerHTML = schools.map(school => {
+function renderDetail(schools, years, indices, metric, window) {
+  $('rows').innerHTML = schools.flatMap(school => indices.map(index => {
+    const period = fiscalPeriod(years[index], window);
     const {value,count,rows} = school.periods[index];
     const row = rows.at(-1);
     const flagged = rows.some(item => isFlaggedFootballExpense(item, metric));
@@ -294,7 +296,7 @@ function renderDetail(schools, index, metric, period, window) {
     }).filter(Boolean).join(' · ');
     return `<tr><td>${TeamLogos.label(school.school)}</td><td>${period}</td><td>${row?.a || '—'}</td>
       <td>${esc(coverage)}</td><td class="num" data-sort-value="${value ?? ''}">${money(value)}</td><td>${links || '—'}</td></tr>`;
-  }).join('');
+  })).join('');
 }
 
 const pivotDefaults = ['Maryland', 'average:p4', 'average:Big Ten', ''];
@@ -404,13 +406,14 @@ function render() {
   $('metric-field').hidden = $('reporting-detail').hidden = pivoting;
   $('benchmark-controls').hidden = !trending;
   for (const id of ['trend-panel','school-field']) $(id).hidden = !trending;
-  $('year-label').textContent = trending ? 'Reporting detail ends in' : 'Ending fiscal year';
+  $('year-label').textContent = trending ? 'Summary fiscal year' : 'Ending fiscal year';
   if (pivoting) {
     renderPivot(source, records, schools, endYear, window, basis, period, dollars);
     return;
   }
-  const detailSchools = trending ? [primary] : filtered;
-  renderDetail(detailSchools, index, metric, period, window);
+  const trendSchools = [primary, ...comparisonSchools.map(name => schools.find(school => school.school === name))];
+  const detailIndices = trending ? years.map((_, i) => i).reverse() : [index];
+  renderDetail(trending ? trendSchools : filtered, years, detailIndices, metric, window);
   $('share').textContent = 'Copy view link';
   if (!trending) {
     renderSchoolComparison(filtered, index, period, dollars);
@@ -418,14 +421,20 @@ function render() {
       ...filtered.map(school => [school.school, period, source, metric, dollars, school.periods[index].value])];
     return;
   }
+  const colorUses = new Map();
+  const schoolLines = trendSchools.map((school,i) => {
+    const color = SCHOOL_COLORS[school.school] ?? '#596474';
+    const colorKey = color.toLowerCase();
+    const occurrence = colorUses.get(colorKey) ?? 0;
+    colorUses.set(colorKey, occurrence + 1);
+    return {label:school.school, color, dash:SCHOOL_LINE_DASHES[occurrence], removable:i > 0,
+      values:school.periods.map(point => point.value)};
+  });
   const series = [
-    {label:primary.school, color:'#b51633', values:primary.periods.map(point => point.value)},
+    schoolLines[0],
     ...($('p4-benchmark').checked !== false ? [peerLine('Power Four average', '#1c4f88', '7 4', peers, years)] : []),
     ...($('conference-benchmark').checked !== false ? [peerLine(primary.conference+' average', '#596474', '2 4', conferencePeers, years)] : []),
-    ...comparisonSchools.map((name,i) => ({
-      label:name, color:COMPARISON_COLORS[i], removable:true,
-      values:schools.find(school => school.school === name).periods.map(point => point.value)
-    }))
+    ...schoolLines.slice(1)
   ];
   const metricLabel = METRICS[source].find(([key]) => key === metric)[1];
   const trendBasis = window === 1 ? 'Annual values' : `Trailing ${window}-year averages`;
@@ -433,7 +442,7 @@ function render() {
   renderChart(series, years, window);
   exportRows = [['Fiscal period','Source','Metric','Dollar basis',...series.map(line => line.label)],
     ...years.map((year,i) => [fiscalPeriod(year,window),source,metric,dollars,...series.map(line => line.values[i])])];
-  $('comparison-school').disabled = comparisonSchools.length >= COMPARISON_COLORS.length;
+  $('comparison-school').disabled = comparisonSchools.length >= MAX_COMPARISON_SCHOOLS;
   $('comparison-school').innerHTML = option('', $('comparison-school').disabled ? 'Four comparisons added' : 'Choose a school') +
     schoolOptions(schools.filter(school =>
       school.school !== primary.school && !comparisonSchools.includes(school.school)));
@@ -483,7 +492,7 @@ loadData().then(async data => {
   $('school').value = 'Maryland';
   ViewTools.restore($('school'), params.get('school'));
   const eligible = new Set(DATA.map(row => row.s));
-  comparisonSchools = [...new Set(params.getAll('compare'))].filter(name => eligible.has(name)).slice(0,4);
+  comparisonSchools = [...new Set(params.getAll('compare'))].filter(name => eligible.has(name)).slice(0,MAX_COMPARISON_SCHOOLS);
   for (const key of ['compare','trend','pivot']) $(key + '-view').onclick = () => {
     view = key;
     setSchoolOptions();

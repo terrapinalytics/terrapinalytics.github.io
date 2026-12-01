@@ -13,6 +13,14 @@ let f=fs.readFileSync('assets/finance/dashboard.js','utf8').split('loadData().th
 const finance=JSON.parse(zlib.gunzipSync(Buffer.from(fs.readFileSync('assets/finance/data.packed.txt','utf8'),'base64'))).records;
 vm.runInContext('DATA='+JSON.stringify(finance),c);
 els.source.value='EADA';els.metric.value='fbrev';els.year.value='2024';els.window.value='1';els.dollars.value='nominal';els.conference.value='';els.school.value='Maryland';vm.runInContext('view="trend";render()',c);assert(els['trend-headline'].innerHTML.includes('FY2024'));assert(els.legend.innerHTML.includes('Power Four average'));
+els.source.value='NCAA';els.metric.value='fees';els.year.value='2025';els.school.value='Texas';
+vm.runInContext('comparisonSchools=["California"];render()',c);
+assert(els.legend.innerHTML.includes('border-color:#bf5700'));
+assert(els.legend.innerHTML.includes('border-color:#003262'));
+assert(els.rows.innerHTML.includes('FY2005'));
+assert(els.rows.innerHTML.includes('FY2025'));
+assert.equal((els.rows.innerHTML.match(/<tr>/g)||[]).length,42);
+assert(els.rows.innerHTML.includes('California') && els.rows.innerHTML.includes('target="_blank"'));
 // Real current player data and positional joins, search-independent cohort.
 f=fs.readFileSync('assets/fouls/dashboard.js','utf8').split("document.querySelectorAll('[data-view]').forEach(b=>b.onclick")[0];c=ctx();vm.createContext(c);vm.runInContext(dashboardOptions,c);vm.runInContext(f,c);
 const games=JSON.parse(zlib.gunzipSync(fs.readFileSync('assets/fouls/games-2027.json.gz'))),players=JSON.parse(zlib.gunzipSync(fs.readFileSync('assets/fouls/players-2027.json.gz'))),positions=JSON.parse(fs.readFileSync('assets/fouls/player-positions-2027.json')).positions;
