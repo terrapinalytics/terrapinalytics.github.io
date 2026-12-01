@@ -5,14 +5,14 @@
 <div class="score-trend" id="score-trend" hidden></div>
 </section>
 <div class="feed" id="status" role="status"></div>
-<button id="refresh" type="button" hidden>Retry connection</button>
+<button id="refresh" class="dashboard-action" type="button" hidden>Retry connection</button>
 <div id="pregame-profile"></div>
-<label class="recent-games" id="recent-games" hidden>Recent games <select id="recent-game"></select></label>
+<label class="recent-games" id="recent-games" hidden>Recent games <select id="recent-game" class="dashboard-field"></select></label>
 <div id="analysis" hidden>
 <section aria-labelledby="factors-title">
 <div class="factors-heading">
 <h2 id="factors-title">Four Factors</h2>
-<div id="game-splits" class="game-splits" role="group" aria-label="Game split">
+<div id="game-splits" class="game-splits dashboard-view-switch" role="group" aria-label="Game split">
 <button type="button" data-half="0" aria-pressed="true">Total</button>
 <button type="button" data-half="1" aria-pressed="false">1H</button>
 <button type="button" data-half="2" aria-pressed="false">2H</button>
@@ -20,7 +20,7 @@
 </div>
 <p class="sub rate-key factors-key"><span>Vs. team season</span><span class="rate-key-swatch"><span class="rate-gradient" aria-hidden="true"></span>Performance</span><span class="rate-key-swatch"><span class="rate-gradient descriptive-gradient" aria-hidden="true"></span>Lower → higher</span></p>
 <div class="factors" id="factors"></div>
-<div id="game-profile"><details id="team-profiles"><summary>Matchup analysis</summary><div id="profile-body"></div>
+<div id="game-profile"><details id="team-profiles" class="dashboard-disclosure"><summary>Matchup analysis</summary><div id="profile-body"></div>
 <section id="ref-crew" aria-labelledby="ref-title" hidden>
 <h2 id="ref-title">Referee crew</h2>
 <div id="ref-stats"></div>
@@ -28,8 +28,8 @@
 </section>
 </details></div>
 </section>
-<section aria-labelledby="players-title"><div class="heading"><h2 id="players-title">Player box score</h2><div id="teams" role="group" aria-label="Box score team"></div></div>
-<div class="box-views" id="box-views" role="group" aria-label="Box score view">
+<section aria-labelledby="players-title"><div class="heading"><h2 id="players-title">Player box score</h2><div id="teams" class="dashboard-view-switch" role="group" aria-label="Box score team"></div></div>
+<div class="box-views dashboard-view-switch" id="box-views" role="group" aria-label="Box score view">
 <button type="button" data-view="rates" aria-pressed="true">Rates</button>
 <button type="button" data-view="shooting" aria-pressed="false">Shooting</button>
 <button type="button" data-view="totals" aria-pressed="false">Totals</button>
@@ -42,7 +42,7 @@
 <p class="sub season-hint">Tap a player to see their pregame season stats. Shooting and totals are per game.</p>
 <div class="tablebox" tabindex="0" role="region" aria-label="Player box score"><table id="players" data-view="rates"></table></div>
 </section>
-<details><summary>How the rates are calculated</summary>
+<details class="dashboard-disclosure"><summary>Sources and methodology</summary>
 <p>Team eFG% = (FGM + 0.5 × 3PM) / FGA. TO% = TO / estimated possessions, where possessions = FGA − ORB + TO + 0.475 × FTA. OR% = ORB / (ORB + opponent DRB). DR% = DRB / (DRB + opponent ORB). FT rate = FTA / FGA. 3P rate = 3PA / FGA. Team rebound totals follow the ESPN box score. The turnover breakdown uses opponent steals and the remaining turnovers. Each percentage uses estimated offensive possessions as its denominator.</p>
 <p>Player eFG% uses their own attempts. Player TO% uses TO / (FGA + 0.475 × FTA + TO), and player FT rate uses their own FTA / FGA. Player OR% and DR% divide the player’s rebounds by estimated opportunities while on the floor. Opportunities use player-credited rebounds on each end (own ORB + opponent DRB, or own DRB + opponent ORB), multiplied by five times the player’s minutes divided by total reported team player minutes. Blank rates indicate unavailable data or a zero denominator. Individual ORtg requires at least two estimated possessions and a valid estimate of points produced.</p>
 <p>Half splits use recorded plays and substitutions. Half minutes and player rebound rates may be blank when lineup coverage is incomplete. Total uses the official box score and includes overtime.</p>

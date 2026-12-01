@@ -16,10 +16,10 @@ page-layout: full
 <p class="data-coverage" id="coverage-student-costs-current"></p>
 ```
 
-[Open the current costs dashboard in its own page](../assets/articles/student-fee-dashboard/index.html?v=clean-costs) · [Download costs (CSV)](../assets/articles/student-fee-dashboard/P4_Student_Annual_Athletics_Cost.csv)
+[Open the current costs dashboard in its own page](../assets/articles/student-fee-dashboard/index.html?v=shared-controls-rollout) · [Download costs (CSV)](../assets/articles/student-fee-dashboard/P4_Student_Annual_Athletics_Cost.csv)
 
 ```{=html}
-<iframe class="mobile-embed" data-fit-content src="../assets/articles/student-fee-dashboard/index.html?v=clean-costs" title="Current Power Four student athletics costs"></iframe>
+<iframe class="mobile-embed" data-fit-content src="../assets/articles/student-fee-dashboard/index.html?v=shared-controls-rollout" title="Current Power Four student athletics costs"></iframe>
 ```
 
 ## Historical fees
@@ -28,10 +28,10 @@ page-layout: full
 <p class="data-coverage" id="coverage-student-costs-history"></p>
 ```
 
-[Open the historical fees dashboard in its own page](../assets/articles/student-fee-dashboard/history.html)
+[Open the historical fees dashboard in its own page](../assets/articles/student-fee-dashboard/history.html?v=shared-controls-rollout)
 
 ```{=html}
-<iframe class="mobile-embed" data-fit-content src="../assets/articles/student-fee-dashboard/history.html" title="Historical Power Four student athletics fees" loading="lazy"></iframe>
+<iframe class="mobile-embed" data-fit-content src="../assets/articles/student-fee-dashboard/history.html?v=shared-controls-rollout" title="Historical Power Four student athletics fees" loading="lazy"></iframe>
 ```
 
 :::

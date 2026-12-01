@@ -18,14 +18,14 @@
 #fee-tooltip .series-color{width:.55rem;height:.55rem}
 #chart-selection{min-height:1.5em;font-size:.875rem;color:#47525a}
 main>details{margin-block:1rem}summary{cursor:pointer;font-weight:650}
-</style><link rel="stylesheet" href="../../team-logos/style.css"><link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script></head><body data-dashboard="fee-history"><header><div><p>Terrapinalytics · Nov. 29, 2026</p><h1>Power Four Student Athletics Fee History</h1><p>Published charges per full-time undergraduate alongside the athletic department’s reported student-fee revenue.</p></div></header><main>
+</style><link rel="stylesheet" href="../../team-logos/style.css"><link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script><link rel="stylesheet" href="../../dashboard-controls.css?v=rollout"></head><body data-dashboard="fee-history"><header><div><p>Terrapinalytics · Nov. 29, 2026</p><h1>Power Four Student Athletics Fee History</h1><p>Published charges per full-time undergraduate alongside the athletic department’s reported student-fee revenue.</p></div></header><main>
 <section aria-labelledby="chart-heading">
 <h2 id="chart-heading">Published annual athletics fees</h2>
 <p>Select schools to compare their fees. Hover, tap, or use the arrow keys on the chart to see annual fees. Gaps indicate unverified rates.</p>
-<div class="chart-controls">
-  <details class="school-menu"><summary id="school-menu-label">Schools</summary><div id="school-series" role="group" aria-label="Choose schools"></div></details>
-  <label>From<select id="chart-from"></select></label>
-  <label>Through<select id="chart-through"></select></label>
+<div class="chart-controls dashboard-fields">
+  <details class="school-menu dashboard-disclosure"><summary id="school-menu-label">Schools</summary><div id="school-series" role="group" aria-label="Choose schools"></div></details>
+  <label>Start academic year<select id="chart-from"></select></label>
+  <label>End academic year<select id="chart-through"></select></label>
   <label>Values<select id="chart-values">
     <option value="annual">Annual fee ($)</option>
     <option value="change">Change from first year ($)</option>
@@ -39,7 +39,7 @@ main>details{margin-block:1rem}summary{cursor:pointer;font-weight:650}
 <div id="fee-tooltip" role="status" hidden></div>
 <p id="chart-selection" aria-live="polite"></p>
 </section>
-<details><summary>Coverage and notes</summary>
+<details class="dashboard-disclosure"><summary>Coverage and notes</summary>
 <p>All 23 schools with positive amounts in the prior inventory are included. The panel starts in <strong>2009–10</strong> and runs through <strong>2026–27</strong>. It contains <strong>313 annual charge values</strong> across 414 school-years, including 53 pre-introduction zeros for separately identified fees. There are 336 comparable NCAA annual revenue observations, covering FY2010–FY2025 for 21 schools. Miami and Northwestern have billing evidence with no comparable NCAA financial figures in the panel.</p>
 <ul>
 <li><strong>Maryland</strong> went from $394 in 2010–11 to $399 in 2026–27. <strong>Georgia Tech</strong> went from $246 to $346 over the same span.</li>
@@ -48,8 +48,8 @@ main>details{margin-block:1rem}summary{cursor:pointer;font-weight:650}
 <li><strong>Minnesota</strong> shows older stadium-only amounts where identifiable. In 2025–26, the $200 annual Gopher Athletics Facilities Fee joined the $12 annual stadium charge. The earlier rows marked stadium component only have a narrower scope.</li>
 <li>Remaining standard rate gaps from 2019–20 onward are in the rows marked “not verified.” Historical stadium-only rates for Minnesota document the stadium component.</li>
 </ul></details>
-<details><summary>Annual observations and source links</summary>
-<div class="toolbar"><div><label for="school">School</label> <select id="school"><option value="">All schools</option><option>Arizona State</option><option>Auburn</option><option>Clemson</option><option>Colorado</option><option>Florida</option><option>Florida State</option><option>Georgia</option><option>Georgia Tech</option><option>Louisville</option><option>Maryland</option><option>Miami</option><option>Minnesota</option><option>NC State</option><option>North Carolina</option><option>Northwestern</option><option>Oklahoma State</option><option>South Carolina</option><option>Texas Tech</option><option>UCF</option><option>Utah</option><option>Virginia</option><option>Virginia Tech</option><option>West Virginia</option></select></div><div><label for="state">Rows</label> <select id="state"><option value="all">All school-years</option><option value="rate">With annual charge</option><option value="gap">Without annual charge</option></select></div><button id="download" type="button">Download full CSV</button></div>
+<details class="dashboard-disclosure"><summary>Annual observations and source links</summary>
+<div class="toolbar"><div><label for="school">School</label> <select id="school" class="dashboard-field"><option value="">All schools</option><option>Arizona State</option><option>Auburn</option><option>Clemson</option><option>Colorado</option><option>Florida</option><option>Florida State</option><option>Georgia</option><option>Georgia Tech</option><option>Louisville</option><option>Maryland</option><option>Miami</option><option>Minnesota</option><option>NC State</option><option>North Carolina</option><option>Northwestern</option><option>Oklahoma State</option><option>South Carolina</option><option>Texas Tech</option><option>UCF</option><option>Utah</option><option>Virginia</option><option>Virginia Tech</option><option>West Virginia</option></select></div><div><label for="state">Rows</label> <select id="state" class="dashboard-field"><option value="all">All school-years</option><option value="rate">With annual charge</option><option value="gap">Without annual charge</option></select></div><button id="download" type="button" class="dashboard-action">Download full CSV</button></div>
 <p id="count" aria-live="polite">414 rows</p>
 <div class="scroll"><table id="history"><thead><tr><th>School</th><th>Academic year</th><th>Annual charge</th><th>Rate status</th><th>NCAA student-fee revenue</th><th>NCAA other institutional / government support</th><th>Source and basis</th></tr></thead><tbody>
 <tr data-school="Arizona State" data-rate="true"><td>Arizona State</td><td>2009–10</td><td>$0</td><td>pre-introduction of this fee</td><td>$0<small>FY2010</small></td><td>$10,349,536</td><td><a href="https://eoss.asu.edu/sites/g/files/litvpz141/files/2022-04/student_facing_2022_athletics_fee_review.pdf">Rate source</a> · <a href="https://collegefootballbusiness.com/schools/arizona-state/">NCAA source</a><small>Before the student-initiated athletics fee began in 2014.</small></td></tr>

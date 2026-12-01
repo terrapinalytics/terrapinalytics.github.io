@@ -108,11 +108,12 @@ def main(site):
             else:
                 assert len(page.frames) == 1, f"{path}: expected one dashboard embed"
                 assert page.frames[0] in page.links, f"{path}: missing full-screen link"
-                if path.stem in {"football-success", "officiating"}:
-                    embed = local_file(site, path, page.frames[0])
-                    for url in Page(embed).stylesheets:
-                        target = local_file(site, embed, url)
-                        assert target is None or target.is_file(), f"{embed}: missing {url}"
+            embeds = [local_file(site, path, url) for url in page.frames] or [path]
+            for embed in embeds:
+                styles = Page(embed).stylesheets
+                shared = [url for url in styles if urlsplit(url).path.endswith("/dashboard-controls.css")]
+                assert len(shared) == 1, f"{embed}: expected shared dashboard controls stylesheet"
+                assert local_file(site, embed, shared[0]).is_file(), f"{embed}: missing {shared[0]}"
             dashboards.append(path.name)
     assert len(dashboards) >= 8, f"Missing dashboard pages: found {dashboards}"
 
