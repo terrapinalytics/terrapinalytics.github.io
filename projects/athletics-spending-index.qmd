@@ -14,13 +14,13 @@ From FY2019 to FY2025, the matched-school NCAA index for reporting FBS programs 
 
 ## Explore the data {#explorer}
 
-The chart opens to FY2016–FY2025 with FY2019 set to 100. The default view compares the FBS and Power Four NCAA benchmarks with CPI-U. Use the cohort filter to select Group of Six series. Compare spending in dollars, as an index, or by growth rate. Use the date controls to go back to FY2005 for NCAA total spending and FY2001 for many EADA sports.
+The chart opens to FY2016–FY2025 with FY2019 set to 100. The default view compares the FBS and Power Four NCAA benchmarks with CPI-U. Use Chart cohort to switch selected series to Power Four, Group of Six, or the broader reporting sample where available. Compare series groups the measures by reporting source. Compare spending in dollars, as an index, or by growth rate. Use the date controls to go back to FY2005 for NCAA total spending and FY2001 for many EADA sports.
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/finance/escalation/explorer.html" data-chart-fullscreen target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/finance/escalation/explorer.html?v=chart-cohorts" data-chart-fullscreen target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content id="spending-explorer" src="../assets/finance/escalation/explorer.html" title="Interactive college athletics spending explorer" loading="eager" allow="clipboard-write"></iframe>
+<iframe class="tool-frame" data-fit-content id="spending-explorer" src="../assets/finance/escalation/explorer.html?v=chart-cohorts" title="Interactive college athletics spending explorer" loading="eager" allow="clipboard-write"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 

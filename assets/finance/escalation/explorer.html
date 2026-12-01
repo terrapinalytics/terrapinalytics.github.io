@@ -24,6 +24,13 @@ html.embedded { overflow: hidden; }
 .cagr-summary th,.cagr-summary td{padding:.4rem .35rem;border-bottom:1px solid var(--stroke);text-align:left}
 .cagr-summary tbody th{font-weight:550}
 .cagr-summary th:last-child,.cagr-summary td:last-child{text-align:right}
+
+#picker{align-self:start}
+#cohort{width:100%;margin:.25rem 0 .75rem}
+#series-picker>summary,.series-source>summary{cursor:pointer;font-weight:700;padding:.45rem 0}
+#series-picker .side-title{justify-content:flex-end}
+.series-source{border-top:1px solid #dce3e0}
+.series-source [role=group]{margin:.4rem 0 .65rem}
 </style>
 <link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script><script src="../../dashboard-options.js"></script></head>
 <body data-dashboard="spending">
@@ -50,14 +57,18 @@ html.embedded { overflow: hidden; }
 <noscript><p class="card" style="padding:14px">This chart needs JavaScript. Open this page in Safari, Chrome, or another browser with JavaScript enabled.</p></noscript>
 <div class="layout">
 <aside id="picker" class="card picker">
-<div class="side-title"><h2>Compare series</h2><button id="reset" type="button">Reset</button></div>
+<label class="label" for="cohort">Chart cohort</label>
+<select id="cohort"><option value="">Default reporting samples</option><option value="fbs">FBS / all ranked schools</option><option value="p4">Power Four</option><option value="g6">Group of Six</option></select>
+<details id="series-picker">
+<summary>Compare series</summary>
+<div class="side-title"><button id="reset" type="button">Reset</button></div>
 <div class="filters">
 <input id="search" type="search" aria-label="Find a series" placeholder="Search football, coaching…">
 <select id="group" aria-label="Filter by type"><option value="">All series</option><option>Benchmarks</option><option>Spending categories</option><option>Sports</option></select>
-<select id="cohort" aria-label="Filter by cohort"><option value="">All cohorts</option></select>
-</div>
+ </div>
 <p class="quiet" id="picker-status" aria-live="polite"></p>
 <div id="series-list" class="series-list"></div>
+</details>
 </aside>
 <section class="card chart" aria-labelledby="chartTitle">
 <div class="chart-head">
@@ -123,6 +134,30 @@ const chartState=()=>embeddedFrame
   ? new URLSearchParams(projectPage.location.search).get('chart') || ''
   : location.hash.slice(1);
 const active=new Map();
+let cohort='';
+const sourceGroup=s=>s.source.startsWith('NCAA')?'NCAA / Knight-Newhouse':s.source;
+const cohortGroup=s=>s.cohort.includes('Group of Six')?'g6':s.cohort.includes('Power Four')?'p4':
+  s.cohort==='U.S. city average'?'comparator':'fbs';
+const familyKey=s=>[sourceGroup(s),s.group,s.name].join('|');
+const families=new Map();
+for(const series of data.series){
+  const key=familyKey(series);
+  if(!families.has(key))families.set(key,[]);
+  families.get(key).push(series);
+}
+const defaultSeries=variants=>variants.find(s=>s.id.endsWith('|FBS'))
+  ?? variants.find(s=>cohortGroup(s)==='p4') ?? variants[0];
+function sliceSeries(series){
+  if(!cohort||cohortGroup(series)==='comparator'||cohortGroup(series)===cohort)return series;
+  return families.get(familyKey(series)).find(s=>cohortGroup(s)===cohort);
+}
+function selectedSeries(){
+  return [...new Map([...active].flatMap(([id,color])=>{
+    const series=sliceSeries(S.get(id));
+    return series?[[series.id,{s:series,color,id}]]:[];
+  })).values()];
+}
+const sourceState=new Map();
 let mode,real,base,first,last,log;
 let rendered=[],dimensions=null,focused=null,drag=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -134,7 +169,7 @@ const run=(s,y)=>level(s,y,5);
 const rebasing=()=>['index','change'].includes(mode);
 const reference=(s,y)=>mode==='cagr'?y-3:base==='first'?run(s,y):base;
 const baseLabel=()=>base==='first'?'first year of each run':'FY'+base;
-const periodFrom=p=>p==='all'?Math.min(...[...active.keys()].flatMap(id=>Object.keys(S.get(id).rows).filter(y=>number(run(S.get(id),y))).map(Number)),latestYear):p==='athletics'?2001:p==='2019'?2019:latestYear-Number(p)+1;
+const periodFrom=p=>p==='all'?Math.min(...selectedSeries().flatMap(({s})=>Object.keys(s.rows).filter(y=>number(run(s,y))).map(Number)),latestYear):p==='athletics'?2001:p==='2019'?2019:latestYear-Number(p)+1;
 function coverage(s) {
   const years=Object.keys(s.rows).filter(y=>number(run(s,y)));
   return years.length?'FY'+years[0]+'–'+years.at(-1):'';
@@ -180,7 +215,6 @@ function option(v,t=v){return '<option value="'+esc(v)+'">'+esc(t)+'</option>'}
 function setSelects() {
   for(const id of ['start','end','base'])$(id).innerHTML=YEARS.map(y=>option(y,'FY'+y)).join('');
   $('base').insertAdjacentHTML('afterbegin',option('first','First year of each run'));
-  $('cohort').insertAdjacentHTML('beforeend',[...new Set(data.series.map(s=>s.cohort))].sort().map(x=>option(x)).join(''));
 }
 function select(id) {
   if(active.has(id)){active.delete(id);return}
@@ -189,19 +223,40 @@ function select(id) {
 }
 function refreshPicker() {
   const query=$('search').value.toLowerCase().trim();
-  const rows=data.series.filter(s=>(!$('group').value||s.group===$('group').value)&&(!$('cohort').value||s.cohort===$('cohort').value)&&title(s).toLowerCase().includes(query));
-  $('picker-status').textContent=active.size+' of '+COLORS.length+' selected · '+rows.length+' available'+(mode==='dollars'?' · Index-only series are hidden from the chart.':'');
+  const selected=new Map([...active.keys()].map(id=>[familyKey(S.get(id)),id]));
+  const rows=[...families].flatMap(([key,variants])=>{
+    const id=selected.get(key)??defaultSeries(variants).id;
+    const s=sliceSeries(S.get(id));
+    return s&&(!$('group').value||s.group===$('group').value)&&title(s).toLowerCase().includes(query)
+      ? [{s,id}] : [];
+  });
+  const visible=selectedSeries().length;
+  $('picker-status').textContent=visible+' of '+COLORS.length+' plotted · '+rows.length+' available'
+    +(visible<active.size?' · Some selections are unavailable in this cohort.':'')
+    +(mode==='dollars'?' · Index-only series are hidden in dollar view.':'');
   const box=$('series-list'),focused=document.activeElement?.dataset?.id;
-  box.innerHTML=DashboardOptions.groups(rows, s=>s.group, s=>s.name)
-    .map(([group, series])=>'<div role="group" aria-label="'+esc(group)+'"><strong>'+esc(group)+'</strong>'+
-      series.map(s=>'<label class="series-option"><input type="checkbox" data-id="'+esc(s.id)+'" '+(active.has(s.id)?'checked':'')+' '+(!active.has(s.id)&&active.size===COLORS.length?'disabled':'')+'><span>'+esc(s.name)+'<small>'+esc(s.cohort+' · '+s.source+' · '+summaryLabel(s))+(s.unit==='index'?' · Index only':'')+'</small></span></label>').join('')+'</div>').join('');
+  box.innerHTML=DashboardOptions.groups(rows, row=>sourceGroup(row.s), row=>row.s.name)
+    .map(([source, entries])=>'<details class="series-source" data-source="'+esc(source)+'"'+
+      ((query || (sourceState.get(source)??entries.some(({id})=>active.has(id))))?' open':'')+'><summary>'+esc(source)+'</summary>'+
+      DashboardOptions.groups(entries,row=>row.s.group,row=>row.s.name)
+        .map(([group,series])=>'<div role="group" aria-label="'+esc(group)+'"><strong>'+esc(group)+'</strong>'+
+          series.map(({s,id})=>'<label class="series-option"><input type="checkbox" data-id="'+esc(id)+'" '+
+            (active.has(id)?'checked':'')+' '+(!active.has(id)&&active.size===COLORS.length?'disabled':'')+'>'+
+            '<span>'+esc(s.name)+'<small>'+esc(s.cohort+' · '+summaryLabel(s))+(s.unit==='index'?' · Index only':'')+
+            '</small></span></label>').join('')+'</div>').join('')+'</details>').join('');
+  if(!rows.length)box.textContent='No series match these filters.';
   if(focused)[...box.querySelectorAll('input')].find(input=>input.dataset.id===focused)?.focus({preventScroll:true});
 }
 function refreshChips() {
-  $('chips').innerHTML=[...active].map(([id,color])=>'<button type="button" data-remove="'+esc(id)+'" aria-label="Remove '+esc(title(S.get(id)))+'"><i class="swatch" style="--swatch:'+color+'"></i>'+esc(S.get(id).name)+(S.get(id).group==='Sports'?' · '+esc(S.get(id).cohort):'')+' <span aria-hidden="true">×</span></button>').join('');
+  $('chips').innerHTML=[...active].map(([id,color])=>{
+    const original=S.get(id);
+    const series=sliceSeries(original);
+    return '<button type="button" data-remove="'+esc(id)+'" aria-label="Remove '+esc(title(series??original))+'"><i class="swatch" style="--swatch:'+color+'"></i>'+
+      esc(series?legendName(series):original.name+' · unavailable')+' <span aria-hidden="true">×</span></button>';
+  }).join('');
 }
 function legendName(s) {
-  return [...active.keys()].some(id=>id!==s.id&&S.get(id).name===s.name)?s.name+' · '+s.cohort+' · '+s.source:s.name;
+  return selectedSeries().some(row=>row.s.id!==s.id&&row.s.name===s.name)?s.name+' · '+s.cohort+' · '+s.source:s.name;
 }
 function fiscalSpan(a,b) {
   return a===b?'FY'+a:'FY'+a+'–'+b;
@@ -232,7 +287,8 @@ function baseYearText(row) {
   return refs.length?'Base '+refs.map(y=>'FY'+y).join(', '):'';
 }
 function refreshCpiGap() {
-  const pair=[active.has('NCAA total spending|FBS')?'NCAA total spending|FBS':'Total athletics spending benchmark','CPI-U comparator'].map(id=>rendered.find(row=>row.s.id===id));
+  const pair=[rendered.find(row=>familyKey(row.s)===familyKey(S.get('NCAA total spending|FBS')))
+    ?? rendered.find(row=>row.s.id==='Total athletics spending benchmark'), rendered.find(row=>row.s.id==='CPI-U comparator')];
   const year=pair.every(Boolean)&&rebasing()&&!real&&typeof base==='number'
     ? [...pair[0].points.keys()].reverse().find(y=>y>base&&pair.every(row=>number(row.points.get(y)))):null;
   $('cpi-gap').hidden=!year;
@@ -267,8 +323,8 @@ function refreshSeriesContext() {
   }).join('');
 }
 function sharedYear() {
-  if(active.size<2)return null;
-  const selected=[...active.keys()].map(id=>S.get(id));
+  const selected=selectedSeries().map(row=>row.s);
+  if(selected.length<2)return null;
   const visible=years();
   const target=base==='first'?DEFAULT_BASE:base;
   const options=YEARS.filter(y=>selected.every(s=>number(run(s,y))&&level(s,y,1)>0));
@@ -329,7 +385,7 @@ function render() {
   const left=w<480?55:76,right=16,top=22,bottom=41;
   const plotW=w-left-right, plotH=h-top-bottom;
   const x=y=>left+(first===last?.5:(y-first)/(last-first))*plotW;
-  rendered=[...active].map(([id,color])=>({s:S.get(id),color,points:new Map(ys.map(y=>[y,value(S.get(id),y)]))}));
+  rendered=selectedSeries().map(({s,color})=>({s,color,points:new Map(ys.map(y=>[y,value(s,y)]))}));
   const values=rendered.flatMap(r=>[...r.points.values()].filter(number));
   const canLog=values.length>0&&values.every(v=>v>0)&&!isRate();
   $('log').disabled=!canLog;
@@ -417,9 +473,11 @@ function sync() {
     const p=b.dataset.period;
     b.setAttribute('aria-pressed',String(last===latestYear&&first===periodFrom(p)));
   });
+  $('cohort').value=cohort;
   refreshPicker();refreshChips();render();
 }
 function reset() {
+  cohort='';sourceState.clear();
   active.clear();defaults.forEach(select);
   mode='index';real=false;base=DEFAULT_BASE;first=periodFrom(DEFAULT_RANGE);last=latestYear;log=false;
   for(const id of ['search','group','cohort'])$(id).value='';
@@ -427,7 +485,7 @@ function reset() {
 }
 function chartLink() {
   const url=new URL(projectPage.location.href);
-  const params=new URLSearchParams({view:'1',mode,base,first,last,real:real?'1':'0',log:log?'1':'0'});
+  const params=new URLSearchParams({view:'1',mode,base,first,last,cohort,real:real?'1':'0',log:log?'1':'0'});
   for(const id of active.keys())params.append('series',id);
   if(embeddedFrame){
     url.searchParams.set('chart',params.toString());
@@ -440,6 +498,7 @@ function chartLink() {
 function loadChartLink(state) {
   const params=new URLSearchParams(state);
   if(params.get('view')!=='1')return false;
+  cohort=['fbs','p4','g6'].includes(params.get('cohort'))?params.get('cohort'):'';
   const selectedMode=params.get('mode');
   if(Object.hasOwn(labels,selectedMode))mode=selectedMode;
   const readYear=(key,fallback)=>{
@@ -505,7 +564,13 @@ function at(e){
 setSelects();
 $('series-list').addEventListener('change',e=>{if(e.target.dataset.id){select(e.target.dataset.id);sync()}});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-remove]');if(b){select(b.dataset.remove);sync()}});
-for(const id of ['search','group','cohort'])$(id).addEventListener(id==='search'?'input':'change',refreshPicker);
+for(const id of ['search','group'])$(id).addEventListener(id==='search'?'input':'change',refreshPicker);
+$('cohort').addEventListener('change',()=>{cohort=$('cohort').value;clear();sync()});
+$('series-list').addEventListener('click',event=>{
+  const summary=event.target.closest('.series-source > summary');
+  if(summary&&!$('search').value.trim())sourceState.set(summary.parentElement.dataset.source,!summary.parentElement.open);
+});
+document.querySelector('.compare-jump').addEventListener('click',()=>{$('series-picker').open=true});
 for(const id of ['mode','base','prices','log','start','end'])$(id).addEventListener('change',()=>{
   if(id==='mode')mode=$('mode').value;
   if(id==='base')base=$('base').value==='first'?'first':+$('base').value;
