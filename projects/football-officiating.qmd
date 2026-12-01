@@ -12,9 +12,9 @@ toc: false
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/football-success/penalties.html?v=power-four" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/football-success/penalties.html?v=shared-controls-rollout" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/football-success/penalties.html?v=power-four" title="Power Four football penalty dashboard" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/football-success/penalties.html?v=shared-controls-rollout" title="Power Four football penalty dashboard" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 

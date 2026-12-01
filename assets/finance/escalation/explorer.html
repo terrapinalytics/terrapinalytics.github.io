@@ -32,7 +32,7 @@ html.embedded { overflow: hidden; }
 .series-source{border-top:1px solid #dce3e0}
 .series-source [role=group]{margin:.4rem 0 .65rem}
 </style>
-<link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script><script src="../../dashboard-options.js"></script></head>
+<link rel="stylesheet" href="../../table-sort.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script><script src="../../dashboard-options.js"></script><link rel="stylesheet" href="../../dashboard-controls.css?v=rollout"></head>
 <body data-dashboard="spending">
 <header>
 <h1>Athletics Spending Explorer</h1>
@@ -58,13 +58,13 @@ html.embedded { overflow: hidden; }
 <div class="layout">
 <aside id="picker" class="card picker">
 <label class="label" for="cohort">Chart cohort</label>
-<select id="cohort"><option value="">Default reporting samples</option><option value="fbs">FBS / all ranked schools</option><option value="p4">Power Four</option><option value="g6">Group of Six</option></select>
-<details id="series-picker">
+<select id="cohort" class="dashboard-field"><option value="">Default reporting samples</option><option value="fbs">FBS / all ranked schools</option><option value="p4">Power Four</option><option value="g6">Group of Six</option></select>
+<details id="series-picker" class="dashboard-disclosure">
 <summary>Compare series</summary>
-<div class="side-title"><button id="reset" type="button">Reset</button></div>
+<div class="side-title"><button id="reset" type="button" class="dashboard-action">Reset filters</button></div>
 <div class="filters">
-<input id="search" type="search" aria-label="Find a series" placeholder="Search football, coaching…">
-<select id="group" aria-label="Filter by type"><option value="">All series</option><option>Benchmarks</option><option>Spending categories</option><option>Sports</option></select>
+<input id="search" type="search" aria-label="Find a series" placeholder="Search football, coaching…" class="dashboard-field">
+<select id="group" aria-label="Filter by type" class="dashboard-field"><option value="">All series</option><option>Benchmarks</option><option>Spending categories</option><option>Sports</option></select>
  </div>
 <p class="quiet" id="picker-status" aria-live="polite"></p>
 <div id="series-list" class="series-list"></div>
@@ -74,19 +74,19 @@ html.embedded { overflow: hidden; }
 <div class="chart-head">
 <h2 id="chartTitle">Spending over time</h2>
 <a class="compare-jump" href="#picker">Compare series</a>
-<div class="actions"><button id="share" type="button">Copy view link</button><button id="export" type="button">Download filtered data</button><button id="save" type="button">Save chart</button></div>
+<div class="actions"><button id="share" type="button" class="dashboard-action">Copy view link</button><button id="export" type="button" class="dashboard-action">Download filtered data</button><button id="save" type="button" class="dashboard-action">Save chart</button></div>
 </div>
 <div id="share-feedback" class="quiet share-feedback" role="status"></div>
 <div id="share-fallback" class="share-feedback" hidden><label class="label" for="share-url">Chart link</label><input id="share-url" type="url" readonly></div>
-<div class="controls">
+<div class="controls dashboard-fields">
 <label>View<select id="mode"><option value="index">Index · base year = 100</option><option value="dollars">Dollar amounts</option><option value="yoy">Annual % change</option><option value="change">Cumulative % change</option><option value="cagr">3-year CAGR</option></select></label>
 <label id="base-field">Base fiscal year<select id="base"></select></label>
-<button id="shared-base" class="shared-base" type="button">Use a shared year</button>
+<button id="shared-base" class="shared-base dashboard-action" type="button">Use a shared year</button>
 <label>Price basis<select id="prices"><option value="nominal">Nominal</option><option value="real">Inflation-adjusted</option></select></label>
-</div><details class="chart-options"><summary>Chart options</summary><div class="controls"><label class="check"><input id="log" type="checkbox"> Log scale</label>
+</div><details class="chart-options dashboard-disclosure"><summary>Chart options</summary><div class="controls dashboard-fields"><label class="check"><input id="log" type="checkbox"> Log scale</label>
 </div></details>
 <div class="range">
-<span class="label">Fiscal years</span><select id="start" aria-label="First fiscal year"></select><span aria-hidden="true">–</span><select id="end" aria-label="Last fiscal year"></select>
+<span class="label">Fiscal years</span><select id="start" aria-label="Start fiscal year" class="dashboard-field"></select><span aria-hidden="true">–</span><select id="end" aria-label="End fiscal year" class="dashboard-field"></select>
 <div class="range-presets"><button data-period="athletics">Since FY2001</button><button data-period="all">All selected years</button><button data-period="10">10 years</button><button data-period="5">5 years</button><button data-period="2019">Since FY2019</button></div>
 </div>
 <div id="chips" class="chips" aria-label="Selected series"></div>
@@ -96,12 +96,12 @@ html.embedded { overflow: hidden; }
 <div class="tooltip" id="tooltip" hidden></div>
 </div>
 <p class="quiet status" id="status" aria-live="polite"></p>
-<p id="cpi-gap" class="quiet" hidden></p><details class="chart-options"><summary>Series coverage and sources</summary><div id="series-context" class="series-context"></div></details>
+<p id="cpi-gap" class="quiet" hidden></p><details class="chart-options dashboard-disclosure"><summary>Series coverage and sources</summary><div id="series-context" class="series-context"></div></details>
 </section>
 </div>
 <div class="details">
-<details class="card"><summary>View chart data</summary><div class="table-wrap" id="table"></div></details>
-<details class="card"><summary>Sources and definitions</summary>
+<details class="card dashboard-disclosure"><summary>View chart data</summary><div class="table-wrap" id="table"></div></details>
+<details class="card dashboard-disclosure"><summary>Sources and definitions</summary>
 <p>Dollar amounts are nominal or stated in FY2025 dollars using CPI-U. They show median reported spending per school or team. For scope and coverage, inspect a fiscal year using your pointer or arrow keys. Missing observations appear as gaps. Each series shows its available years in the picker.</p>
 <p>Index and cumulative change rebase the published spending series to the chosen fiscal year. Annual growth uses each source series’ reported year-over-year change. The 3-year CAGR is the compound annual growth rate over three years. First year of each run uses a separate base for each uninterrupted span, so lines with different starting years show growth from different dates. The fixed-weight composite and CPI-U are index series, so they have no dollar values.</p>
 <p>Earlier NCAA spending and football values use the original and backfilled filings. Sample counts may vary and annual growth uses schools present in both years. The comparable facilities, remaining-expense and composite indices begin in FY2015 because NCAA changed the facilities definition. The seven-school games and travel comparison starts in FY2024.</p>

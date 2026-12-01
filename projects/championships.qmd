@@ -12,9 +12,9 @@ toc: false
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/championships/dashboard.html" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/championships/dashboard.html?v=shared-controls-rollout" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/championships/dashboard.html" title="Big Ten championship tracker" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/championships/dashboard.html?v=shared-controls-rollout" title="Big Ten championship tracker" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 

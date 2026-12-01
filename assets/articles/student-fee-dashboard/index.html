@@ -9,7 +9,7 @@
 <script defer src="data.js?v=hockey-scope"></script>
 <script defer src="../../team-logos.js"></script>
 <script defer src="app.js?v=clean-costs"></script>
-<link rel="stylesheet" href="../../team-logos/style.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script></head>
+<link rel="stylesheet" href="../../team-logos/style.css"><link rel="stylesheet" href="../../dashboard-mobile.css"><script defer src="../../dashboard-mobile.js"></script><link rel="stylesheet" href="../../dashboard-controls.css?v=rollout"></head>
 <body data-dashboard="fees">
 <main>
 <header class="intro">
@@ -18,13 +18,13 @@
   <p>Compare mandatory athletics charges and standard student ticket prices across 68 schools.</p>
 </header>
 <section aria-label="School cost comparison">
-  <div class="filters">
+  <div class="filters dashboard-fields">
     <label>School<input id="search" type="search" placeholder="Search schools"></label>
     <label>Conference<select id="conference"><option value="">All conferences</option></select></label>
     <label>Ticket category<select id="category"><option value="">All categories</option></select></label>
     <label class="hockey-filter"><span>Include hockey tickets</span><input id="include-hockey" type="checkbox"></label>
   </div>
-  <div class="list-meta"><span id="count" aria-live="polite"></span><details class="method"><summary>Methodology</summary><div><p>Costs reflect a typical full-time undergraduate over two regular terms. Credit-based illustrations use 15 credits per term unless the school uses a specific block or cap. Only the athletics-related portion of tuition and mandatory fees enters the calculation.</p><p>Published charges take precedence. When the athletics share is unpublished, an enrollment-based estimate divides reported athletics student-fee revenue by an enrollment proxy. A zero charge requires reported zero NCAA student-fee revenue and a fee schedule with no identified athletics allocation.</p><p>A zero ticket price indicates broad free access across regular-season home sports, subject to availability. Standard paid season options count even where students can use free claims. Guest tickets, postseason admission and extra donor benefits are outside the comparison. Where major sports are priced and no other paid student product was found, remaining sports may be treated as free. Assumptions are listed in the school details. A subtotal includes only priced components. Displayed dollar amounts are rounded to the nearest dollar.</p><a href="P4_Student_Annual_Athletics_Cost.csv">Open source CSV</a></div></details></div>
+  <div class="list-meta"><span id="count" aria-live="polite"></span><details class="method dashboard-disclosure"><summary>Methodology</summary><div><p>Costs reflect a typical full-time undergraduate over two regular terms. Credit-based illustrations use 15 credits per term unless the school uses a specific block or cap. Only the athletics-related portion of tuition and mandatory fees enters the calculation.</p><p>Published charges take precedence. When the athletics share is unpublished, an enrollment-based estimate divides reported athletics student-fee revenue by an enrollment proxy. A zero charge requires reported zero NCAA student-fee revenue and a fee schedule with no identified athletics allocation.</p><p>A zero ticket price indicates broad free access across regular-season home sports, subject to availability. Standard paid season options count even where students can use free claims. Guest tickets, postseason admission and extra donor benefits are outside the comparison. Where major sports are priced and no other paid student product was found, remaining sports may be treated as free. Assumptions are listed in the school details. A subtotal includes only priced components. Displayed dollar amounts are rounded to the nearest dollar.</p><a href="P4_Student_Annual_Athletics_Cost.csv">Open source CSV</a></div></details></div>
   <div class="ranking" role="region" aria-label="School costs table" tabindex="0">
     <p class="history-note">Separately priced hockey tickets are excluded by default. Bundled passes retain their price when required for other sports.</p><p class="history-note">≈ Estimate or older pricing · † Known costs only · — Unverified. Expand a school for details.</p><table data-own-sort>
       <thead><tr class="heading">

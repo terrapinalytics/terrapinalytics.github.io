@@ -24,7 +24,6 @@
     .penalty-table tbody .row-disclosure { font-weight:inherit; }
     #ranking .team-label { justify-content:inherit; }
     #ranking td:first-child { z-index:1; }
-    .penalty-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .table-wrap { overflow-x: auto; }
     .mix-controls, .mix-options, .mix-value { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
     .mix-controls { margin-bottom: .7rem; }
@@ -53,24 +52,23 @@
     #team-play-table { width:100%; min-width:24rem; }
     #team-play-table th:first-child { width:auto; }
     #team-play-table td { vertical-align:top; }
-    @media(max-width: 620px) { .penalty-filters {grid-template-columns: repeat(2, minmax(0, 1fr));} }
   </style>
   <script src="../peer-context.js" defer></script>
   <script src="season-range.js" defer></script>
   <script src="../team-logos.js" defer></script>
   <script src="../table-sort.js?v=chevrons" defer></script>
   <script src="penalties.js?v=power-four" defer></script>
-<script src="../dashboard-options.js"></script></head>
+<script src="../dashboard-options.js"></script><link rel="stylesheet" href="../dashboard-controls.css?v=rollout"></head>
 <body data-manual-tables>
   <main class="shell">
-    <section class="panel" aria-label="Penalty filters">
-      <div class="segmented" role="group" aria-label="View">
+    <section class="panel dashboard-controls" aria-label="Penalty filters">
+      <div class="dashboard-view-switch" role="group" aria-label="View">
         <button type="button" id="teams-view" aria-pressed="true">Teams</button>
         <button type="button" id="players-view" aria-pressed="false">Players</button>
       </div>
-      <div class="filters penalty-filters">
-        <label>Season from<select id="season"></select></label>
-        <label>Through<select id="through"></select></label>
+      <div class="dashboard-filter-grid">
+        <label>Start season<select id="season"></select></label>
+        <label>End season<select id="through"></select></label>
         <label id="conference-filter" hidden>Peer group<select id="conference"><option>Big Ten</option><option>ACC</option><option>Big 12</option><option>SEC</option><option>Power Four</option></select></label>
         <label>Games<select id="scope"><option value="all">All covered games</option><option value="league">Conference games</option></select></label>
         <label>Calls<select id="calls"><option value="accepted">Accepted only</option><option value="all">Accepted and declined</option><option value="declined">Declined only</option></select></label>
@@ -86,7 +84,7 @@
       <div class="section-heading"><h2 id="comparison-title"></h2><p id="benchmark"></p></div>
       <div class="table-wrap"><table class="penalty-table" id="ranking" aria-labelledby="comparison-title"></table></div>
       <p class="intro-note">† Some accepted calls are missing an enforcement distance.</p>
-      <button id="more" type="button" hidden>Show more players</button>
+      <button id="more" type="button" hidden class="dashboard-action">Show more players</button>
       <section id="player-log" aria-labelledby="player-log-title" hidden>
         <h3 id="player-log-title"></h3>
         <p id="player-log-count"></p>
@@ -96,7 +94,7 @@
     </section>
     <section class="panel" id="mix" hidden>
       <div class="section-heading"><h2 id="mix-title"></h2><p>Expand a group to compare penalty types. Expand a type to see the selected team’s plays.</p></div>
-      <div class="mix-controls">
+      <div class="mix-controls dashboard-fields">
         <label>Metric<select id="mix-metric"><option value="total">Calls per game</option><option value="yards">Yards per game</option></select></label>
         <div class="mix-options" role="group" aria-label="Peer comparison overlays">
           <label><input type="checkbox" id="mix-tick" checked> Peer average tick</label>
