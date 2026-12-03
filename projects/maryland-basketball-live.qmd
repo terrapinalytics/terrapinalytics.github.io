@@ -15,5 +15,5 @@ toc: false
 ```{=html}
 <link rel="stylesheet" href="../assets/basketball-live/style.css?v=scoreboard-minutes">
 <link rel="stylesheet" href="../assets/dashboard-controls.css?v=rollout">
-<script type="module" src="../assets/basketball-live/app.mjs?v=extended-runs"></script>
+<script type="module" src="../assets/basketball-live/app.mjs?v=benchmark-colors"></script>
 ```

@@ -1,3 +1,4 @@
+import {rateColorSignal,scaleColor} from './benchmark-colors.mjs';
 import {crewTendencies,refPercentile} from './officials.mjs?v=3';
 import {descriptors,shootingStats,threePointRateColumn,seasonCounts} from './benchmarks.mjs?v=5';
 import {rate,fmt,unpack} from './metrics.mjs?v=5';
@@ -63,20 +64,12 @@ function loadSeason(teamId,event) {
   return seasons.get(key);
 }
 
-function scaleColor(value, descriptive=false) {
-  const high = descriptive ? 'orange' : 'green';
-  const low = descriptive ? 'blue' : 'red';
-  const color = value >= 0 ? high : low;
-  return 'color-mix(in srgb,var(--bench-'+color+') '+Math.round(Math.min(1,Math.abs(value))*100)+'%,var(--bench-neutral))';
-}
-
 function rateComparison(pair,reference,lower=false,descriptive=false,format=percent) {
   const value = rate(pair), average = rate(reference ?? []);
   if (value == null || average == null) return {style:'',note:'Season comparison unavailable'};
-  const edge = (value-average)*(lower?-1:1);
-  const strength = average > 0 ? Math.min(1,Math.abs(edge)/average*2) : Number(edge!==0);
+  const {difference,confidence} = rateColorSignal(pair,reference);
   return {
-    style:'--rate-bg:'+scaleColor(Math.sign(edge)*strength,descriptive),
+    style:'--rate-bg:'+scaleColor(lower ? -difference : difference,descriptive,confidence),
     note:'Game '+format(value)+' · Season '+format(average)
   };
 }
@@ -272,7 +265,7 @@ async function renderOfficials() {
       const percentile = shade && games>=3 ? refPercentile(value,peers[metric]) : null;
       const display = (metric==='homeMargin' && value>0 ? '+' : '')+fmt(value);
       if (percentile == null) return display;
-      return '<span class="profile-value" style="background:'+scaleColor(2*percentile-1,true)+
+      return '<span class="profile-value" style="background:'+scaleColor(2*percentile-1,true,games/(games+5))+
         '">'+display+'<small class="ref-percentile">'+Math.round(percentile*100)+'%ile</small></span>';
     };
     const row = (name,r,summary=false,shade=true)=>'<tr'+(summary?' class="ref-summary"':'')+'><th scope="row">'+escape(name)+
