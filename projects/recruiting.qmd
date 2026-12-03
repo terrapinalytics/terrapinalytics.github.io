@@ -12,7 +12,6 @@ page-layout: full
 
 ```{=html}
 <div class="tool-intro">
-<a href="../articles/recruiting-distance.html">Read the recruiting distance analysis</a>
 <a href="../assets/recruiting/dashboard.html?v=shared-controls-rollout" target="_blank" rel="noopener">Open full screen</a>
 </div>
 <iframe class="tool-frame" data-fit-content src="../assets/recruiting/dashboard.html?v=shared-controls-rollout" title="Interactive US recruiting heat map" loading="eager"></iframe>

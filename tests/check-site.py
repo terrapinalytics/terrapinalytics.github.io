@@ -1,10 +1,10 @@
-"""Check published dashboard pages and the preset views linked from articles."""
+"""Check published dashboards, homepage links, and articles."""
 
 from html.parser import HTMLParser
 import json
 from pathlib import Path
 import sys
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import unquote, urlsplit
 
 
 class Page(HTMLParser):
@@ -61,16 +61,6 @@ def local_file(site, page, url):
     if target.is_dir():
         target /= "index.html"
     return target
-
-
-def preset_link(page, *, path_end, field=None):
-    matches = [
-        urlsplit(link) for link in page.links
-        if urlsplit(link).path.endswith(path_end)
-        and (field is None or field in parse_qs(urlsplit(link).query))
-    ]
-    assert len(matches) == 1, f"Expected one preset link to {path_end}"
-    return matches[0]
 
 
 def main(site):
@@ -161,38 +151,14 @@ def main(site):
         assert any(urlsplit(url).fragment == category and local_file(site, site / "index.html", url) == explore
                    for url in home.main_links), f"Missing homepage category {category}"
 
-    for project, article in [
-        ("recruiting", "recruiting-distance"),
-        ("athletics-spending-index", "college-athletics-spending-index"),
-        ("student-athletics-costs", "mandatory-athletics-fees"),
-        ("finance", "mandatory-athletics-fees"),
-        ("finance", "college-athletics-spending-index"),
-    ]:
-        dashboard = site / "projects" / (project + ".html")
-        companion = site / "articles" / (article + ".html")
-        for source, target in ((dashboard, companion), (companion, dashboard)):
-            assert any(link.resolve() == target.resolve() for url in Page(source).main_links
-                       if (link := local_file(site, source, url))), (
-                f"{source.name}: missing companion link to {target.name}"
-            )
-
-    recruiting = preset_link(Page(site / "articles/recruiting-distance.html"), path_end="dashboard.html")
-    mapped = parse_qs(recruiting.fragment)
-    assert {key: mapped[key] for key in ("t", "a", "b", "s", "r")} == {
-        "t": ["blue"], "a": ["2010"], "b": ["2025"], "s": ["Maryland"], "r": ["250"]
+    articles = site / "articles"
+    assert {page.name for page in articles.glob("*.html")} == {"index.html", "welcome.html"}
+    assert not any("/articles/" in "/" + urlsplit(url).path for url in home.links)
+    about = site / "about.html"
+    assert articles / "welcome.html" in {
+        local_file(site, about, url) for url in Page(about).main_links
     }
-
-    spending_page = site / "articles/college-athletics-spending-index.html"
-    spending = preset_link(Page(spending_page), path_end="athletics-spending-index.html", field="chart")
-    chart = parse_qs(parse_qs(spending.query)["chart"][0])
-    assert spending.fragment in Page(local_file(site, spending_page, spending.geturl())).ids
-    assert chart["base"] == chart["first"] == ["2019"] and chart["last"] == ["2025"]
-    assert chart["series"] == [
-        "Total athletics spending benchmark",
-        "Total athletics expense|Same 53 reporting Power Four|EADA",
-        "CPI-U comparator",
-    ]
-    print(f"Checked local links, {len(dashboards)} dashboard pages, homepage dashboard links, and two article presets.")
+    print(f"Checked local links, {len(dashboards)} dashboard pages, homepage links, and published articles.")
 
 
 if __name__ == "__main__":

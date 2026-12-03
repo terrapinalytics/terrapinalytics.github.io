@@ -4,6 +4,10 @@ project:
   render:
     - "**/*.qmd"
     - "assets/**/*.md"
+    - "!articles/college-athletics-spending-index.qmd"
+    - "!articles/down-14-two-point-conversions.qmd"
+    - "!articles/mandatory-athletics-fees.qmd"
+    - "!articles/recruiting-distance.qmd"
   resources:
     - styles.css
     - assets/peer-context.js
@@ -64,18 +68,6 @@ website:
           - href: projects/championships.qmd
           - href: projects/athletics-spending-index.qmd
           - href: projects/student-athletics-costs.qmd
-      - text: Articles
-        menu:
-          - text: All articles
-            href: articles/index.qmd
-          - text: Football
-          - href: articles/down-14-two-point-conversions.qmd
-          - href: articles/recruiting-distance.qmd
-          - text: College Athletics
-          - href: articles/college-athletics-spending-index.qmd
-          - href: articles/mandatory-athletics-fees.qmd
-          - text: Site
-          - href: articles/welcome.qmd
       - href: about.qmd
         text: About
     right:

@@ -2,6 +2,8 @@
 title: "About"
 ---
 
+[Why Terrapinalytics?](articles/welcome.qmd)
+
 For over a decade, I’ve built little pet projects around the things I’m most interested in, inspired by the likes of FiveThirtyEight, KenPom, and all sorts of nerds online. I like to engage with the world through data and economics, and I’ve generally expressed that through college sports with a Maryland flair.
 
 A lot of the projects on this site began in college on a random Google Sheet. The early ones were copied data and a few rudimentary Excel formulas. Some later ones dabbled in web scraping and R as I tried to learn new skills the old-fashioned way. Few ever saw the light of day and most were limited by my own abilities. Terrapinalytics is an opportunity to revisit some of those, expand on them, and maybe learn a few more skills along the way.
