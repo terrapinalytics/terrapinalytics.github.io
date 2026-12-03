@@ -19,7 +19,7 @@ class IncompleteBoxScore(ValueError):
     """A final game is missing the team totals needed to calculate foul rates."""
 
 
-def boxscore_summary(event,doc,team_confs,team_names):
+def boxscore_summary(event,doc,team_confs,team_names, *, fallback_stats=None, fallback_refs=None):
     g=event['competitions'][0]
     sides={c['homeAway'][0]:c['team']['id'] for c in g['competitors']}
     box={r['team']['id']:{s['name']:s.get('displayValue') for s in r.get('statistics',[])}
@@ -34,9 +34,12 @@ def boxscore_summary(event,doc,team_confs,team_names):
         except (KeyError, TypeError, ValueError) as error:
             raise IncompleteBoxScore(f"team {team} has incomplete box-score totals") from error
         return fouls, possessions
-    hf,hp=stats(sides['h'])
-    af,ap=stats(sides['a'])
+    team_stats = stats if fallback_stats is None else fallback_stats.__getitem__
+    hf,hp=team_stats(sides['h'])
+    af,ap=team_stats(sides['a'])
     refs=sorted({' '.join(r['fullName'].split()) for r in doc.get('gameInfo',{}).get('officials',[]) if r.get('fullName')})
+    if fallback_refs and len(refs) < 3:
+        refs = fallback_refs
     stage='conference regular season' if g.get('conferenceCompetition') else ('nonconference regular season with event label' if g.get('notes') else 'nonconference regular season')
     date=datetime.fromisoformat(event['date']).astimezone(ZoneInfo('America/New_York')).date().isoformat()
     h,a=sides['h'],sides['a']

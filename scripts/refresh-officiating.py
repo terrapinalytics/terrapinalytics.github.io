@@ -31,6 +31,15 @@ BOX_FALLBACK = {
     '401929289': [('213', 54, 21, 12, 14, 20), ('344', 61, 27, 13, 5, 19)],
 }
 
+# Missouri State's official box score supplies team totals and crew for this ESPN final.
+# https://missouristatebears.com/sports/mens-basketball/stats/2026/lindenwood/boxscore/8045
+SUMMARY_FALLBACK = {
+    '401928625': (
+        {'2623': (12, 67 - 16 + 9 + .475 * 24), '2815': (18, 64 - 13 + 13 + .475 * 16)},
+        ['Bharat Ramnanan', 'Kevin Mathis', 'Mike Wallace'],
+    ),
+}
+
 
 def fill_known_box_gaps(path):
     with path.open(newline='') as file:
@@ -68,6 +77,10 @@ def summarize(event, conferences, names):
     try:
         return boxscore_summary(event, summary, conferences, names)
     except IncompleteBoxScore as error:
+        if event['id'] in SUMMARY_FALLBACK:
+            stats, refs = SUMMARY_FALLBACK[event['id']]
+            return boxscore_summary(event, summary, conferences, names,
+                                    fallback_stats=stats, fallback_refs=refs)
         print(f'Deferring game {event["id"]}: {error}')
         return None
 
@@ -102,7 +115,8 @@ def refresh(work, today):
             if (game['h'], game['a'], game['date']) != (previous['h'], previous['a'], previous['date']):
                 raise ValueError(f'Disagreeing game identity for {game["id"]}')
             if previous['clean'] and not game['clean']:
-                raise ValueError(f'Published foul reconciliation regressed for {game["id"]}')
+                print(f'Keeping reconciled game {game["id"]} after upstream revision')
+                continue
             if len(previous['refs']) == 3 and len(game['refs']) < 3:
                 game['refs'] = previous['refs']
         games[game['id']] = game

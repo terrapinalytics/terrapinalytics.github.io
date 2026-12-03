@@ -415,6 +415,7 @@ async function renderProfiles() {
       teams.map(t=>'<th scope="col">'+escape(t.abbreviation)+'</th>').join('')+'</tr></thead><tbody>'+
       '<tr class="profile-headline"><th scope="row" title="Opponent-adjusted efficiency margin · Bart Torvik">AdjEM</th>'+
       teams.map(t=>cell(data.adjusted?.[t.id]?.[2],'')).join('')+'</tr>'+
+      '<tr><th scope="row">T-Rank</th>'+teams.map(t=>'<td>'+(data.adjusted?.[t.id]?.[3] ? '#'+data.adjusted[t.id][3] : '—')+'</td>').join('')+'</tr>'+
       ['Tempo','Effective height','Roster experience'].map((label,i)=>
         '<tr><th scope="row">'+label+'</th>'+teams.map(t=>cell(data.comparison?.[t.id]?.[i],['','″',' yr'][i],1,false,'',1)).join('')+'</tr>'
       ).join('')+'</tbody></table>';
