@@ -1,0 +1,29 @@
+name: Check CBBD basketball ratings
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/check-cbbd.yml
+      - scripts/check-cbbd.py
+  schedule:
+    - cron: '41 9 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check ratings and team stats
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY || secrets.CFBD_API_KEY }}
+        run: python scripts/check-cbbd.py
