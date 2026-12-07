@@ -39,7 +39,7 @@ def load(year):
 
 def audit(year,frame):
     s=suffix(year)
-    cols=['game_date','home_espn_team_id','away_espn_team_id','espn_game_id','contest_id','period','clock','home_score','away_score','event_type','event_description','event_team_espn_team_id','event_team','home','away','player_1_id','player_1_clean_name','foul_class','is_shooting_foul','is_looseball_foul','is_flagrant','is_one_and_one','ft_awarded','poss_team_espn_team_id','event_result']
+    cols=['game_date','home_espn_team_id','away_espn_team_id','espn_game_id','contest_id','period','clock','home_score','away_score','event_type','event_description','event_team_espn_team_id','event_team','home','away','player_1_id','player_1_clean_name','foul_class','is_shooting_foul','is_looseball_foul','is_flagrant','is_one_and_one','poss_team_espn_team_id','event_result']
     data=pd.read_csv(DATA/('ncaa'+s if s else 'ncaa_csv'),compression='gzip',usecols=cols,dtype=str,keep_default_na=False)
     if data.espn_game_id.eq("").any():
         missing=data.espn_game_id.eq('')
