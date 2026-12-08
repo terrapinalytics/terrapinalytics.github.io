@@ -37,7 +37,7 @@ MATCHED_GAMES = 11
 TITLE_GAMES = {313370127, 323360275, 400434615, 333410127, 400609076, 400609096, 400852677, 400852682, 400926942, 400926946,
                400955149, 400955156, 401056702, 401056704, 401132973, 401132983,
                401249434, 401247349, 401331159, 401331447, 401437031, 401437035,
-               401539475, 401539480, 401673464, 401777353}
+               401539475, 401539480, 401673464, 401777353, 401869534}
 PARTIAL_GAMES = {"272862294", "272860127", "273210164", "283132711", "283272509"}
 FALLBACK_YEARS = {2014, 2017, 2021, 2022, 2023, 2024}
 RELEASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp"
@@ -57,6 +57,10 @@ PASS_WORDS = re.compile(r"\bpass(?:es|ed|ing)?\b", re.I)
 RUN_WORDS = re.compile(r"\b(?:runs?|rush(?:es|ed)?)\b", re.I)
 # The ESPN row has only the return. UCLA's game book identifies the snap as an interception.
 UCLA_INTERCEPTION = 401752879104969801
+TITLE_2026 = 401869534
+TITLE_2026_SUMMARY = ("https://site.api.espn.com/apis/site/v2/sports/football/college-football/summary"
+                      f"?event={TITLE_2026}")
+TITLE_2026_BOOK = "https://static.iuhoosiers.com/custompages/stats/fb/2026/26-FB-Game13.pdf"
 
 
 def read_season(path):
@@ -159,6 +163,8 @@ def cfbd_fallback(path, game_id, scores, postseason):
     for row_index, row in enumerate(table.to_pylist(), 1):
         home, away = row["home_team"], row["away_team"]
         home_id, away_id = row["home_team_id"], row["away_team_id"]
+        if game_id == TITLE_2026:
+            home_id, away_id = int(home_id), int(away_id)
         names = {home: home_id, away: away_id}
         yard = row["drive_start_yards_to_goal"]
         field = f"{int(yard)} yd to goal" if yard is not None else ""
@@ -187,6 +193,98 @@ def cfbd_fallback(path, game_id, scores, postseason):
             **fallback_flag(row)
         })
     return results
+
+
+
+# Official Indiana game book, PDF pages 8, 11, 14 and 16. Clocks without an official
+# value stay blank; all individual names are withheld for this team-only fallback.
+TITLE_2026_PENALTIES = {
+    "40186953456": (1, "10:37", 26, "False Start", 5, "O"),
+    "401869534122": (1, "05:10", 84, "Delay of Game", 5, "S"),
+    "401869534224": (2, "12:53", 84, "False Start", 5, "O"),
+    "401869534239": (2, "10:56", 26, "Pass Interference", 7, "D"),
+    "401869534248": (2, "10:26", 26, "Substitution Infraction", 5, "D"),
+    "401869534321": (2, "05:41", 26, "Unnecessary Roughness", 15, "D"),
+    "401869534374": (2, None, 26, "Delay of Game", 5, "S"),
+    "401869534446": (3, "10:40", 26, "Face Mask", 15, "D"),
+    "401869534471": (3, "07:35", 26, "Face Mask", 7, "D"),
+    "401869534581": (4, "12:44", 26, "Holding", 10, "O"),
+    "401869534615": (4, None, 84, "Delay of Game", 5, "S"),
+    "401869534618": (4, "09:14", 26, "Holding", 10, "S"),
+    "401869534683": (4, None, 26, "False Start", 5, "O"),
+    "401869534705": (4, "05:04", 26, "Pass Interference", 15, "D"),
+    "401869534729": (4, "02:57", 26, "Personal Foul", 12, "S"),
+}
+
+
+def title_penalty_clause(text):
+    parts = re.split(r"\bPENALTY\b", text or "", flags=re.I)
+    return " ".join(parts[1].lower().split()) if len(parts) == 2 else ""
+
+
+def title_2026_fallback(records, summary, game):
+    """Apply audited team-level flags and correct two strip sacks in the alternate feed."""
+    score = game["scores"] if game["home"] == game["team"] else game["scores"][::-1]
+    competition = summary["header"]["competitions"][0]
+    espn_scores = {int(c["id"]): int(c["score"]) for c in competition["competitors"]}
+    if (str(competition["id"]) != str(TITLE_2026) or not competition["status"]["type"]["completed"]
+            or not competition["neutralSite"] or game["home"] != "84" or score != [31, 21]
+            or espn_scores != {84: score[0], 26: score[1]}):
+        raise ValueError("2026 title-game source does not agree with the final schedule")
+    direct_plays = {p["id"]: p for d in summary["drives"]["previous"] for p in d["plays"]}
+    if len(direct_plays) != len(records) or len({r["drive.id"] for r in records}) != len(summary["drives"]["previous"]):
+        raise ValueError("2026 title-game alternate feed does not cover the direct ESPN play sequence")
+    scraped_flags = {p["id"] for p in direct_plays.values() if p.get("isPenalty") or title_penalty_clause(p["text"])}
+    if scraped_flags != TITLE_2026_PENALTIES.keys():
+        raise ValueError("2026 title-game direct source has changed penalty coverage")
+    by_clause = {}
+    for play_id, details in TITLE_2026_PENALTIES.items():
+        quarter, _, team, _, yards, _ = details
+        p = direct_plays[play_id]
+        clause = title_penalty_clause(p["text"])
+        match = re.match(r"(iu|ucl)\s+.+?\b(\d+) yards?\b", clause)
+        if (not match or p["period"]["number"] != quarter or int(match[2]) != yards
+                or {"iu": 84, "ucl": 26}[match[1]] != team or clause in by_clause):
+            raise ValueError(f"2026 title-game flag disagrees with the official fixture: {play_id}")
+        by_clause[clause] = (play_id, details)
+    matched = set()
+    for row in records:
+        if not row["penalty_count"]:
+            continue
+        play_id, details = by_clause[title_penalty_clause(row["penalty_text"])]
+        quarter, clock, team, kind, yards, unit = details
+        if play_id in matched or quarter != row["period"] or row["penalty_all_declined"] or row["penalty_offset"]:
+            raise ValueError(f"Unexpected 2026 title-game flag: {play_id}")
+        matched.add(play_id)
+        row.update(id=play_id, penalty_team_id=team, penalty_detail=kind, yds_penalty=yards,
+                   fallbackPlayer=None, fallbackUnit=unit,
+                   penalty_enforcement="no_play" if row["penalty_no_play"] else "play_stands")
+        row["clock.displayValue"] = clock
+    if matched != TITLE_2026_PENALTIES.keys():
+        raise ValueError("Incomplete 2026 title-game penalty fixture")
+    for play_id, text, team, yards in (
+        ("40186953480", "J.Hoover sacked for loss of 20 yards", 84, -20),
+        ("401869534292", "T.Dieffenbach sacked for loss of 1 yard", 26, -1),
+    ):
+        candidates = [r for r in records if text in r["text"] and "fumble" in r["text"]]
+        if (len(candidates) != 1 or candidates[0]["pos_team_id"] != team
+                or int(direct_plays[play_id]["start"]["team"]["id"]) != team
+                or text not in direct_plays[play_id]["text"]):
+            raise ValueError(f"Could not verify the original offense on 2026 title-game strip sack {play_id}")
+        candidates[0].update(id=play_id, sack=True, scrimmage_play=True, statYardage=yards,
+                             is_pos_team_turnover=True, pos_fumble_lost=True, offense_score_play=False)
+        candidates[0]["type.text"] = "Sack"
+    box = {}
+    for t in summary["boxscore"]["teams"]:
+        team = int(t["team"]["id"])
+        stats, = [s["displayValue"] for s in t["statistics"] if s["name"] == "totalPenaltiesYards"]
+        box[team] = [int(v) for v in stats.split("-")]
+    expected = {team: [sum(f[2] == team for f in TITLE_2026_PENALTIES.values()),
+                       sum(f[4] for f in TITLE_2026_PENALTIES.values() if f[2] == team)]
+                for team in (84, 26)}
+    if box != expected:
+        raise ValueError("2026 title-game penalty totals do not match the official fixture")
+    return box
 
 
 def format_clock(minutes, seconds):
@@ -327,10 +425,23 @@ def build_season(source, schedule, year):
         for game_id in sorted(scheduled.keys() - by_game.keys()):
             game = scheduled[game_id]
             # The alternate CFBD sequence repeats several UCLA–Stanford snaps.
-            if game_id == "401309858":
+            if game_id == "401309858" or (year == 2026 and game_id != str(TITLE_2026)):
                 continue
             scores = game["scores"] if game["home"] == game["team"] else game["scores"][::-1]
-            records = cfbd_fallback(fallback_path, int(game_id), scores, game["postseason"])
+            title_game = game_id == str(TITLE_2026)
+            records = cfbd_fallback(fallback_path, int(game_id), scores, game["postseason"] or title_game)
+            if title_game:
+                summary_path = source / f"title-{game_id}.json"
+                summary_bytes = summary_path.read_bytes()
+                verified_box = title_2026_fallback(records, json.loads(summary_bytes), game)
+                for team, totals in verified_box.items():
+                    if box[game_id].setdefault(team, totals) != totals:
+                        raise ValueError("2026 title-game boxes disagree with the official fixture")
+                sources.extend([
+                    {"season": year, "game_ids": [game_id], "url": TITLE_2026_SUMMARY,
+                     "sha256": hashlib.sha256(summary_bytes).hexdigest()},
+                    {"season": year, "game_ids": [game_id], "url": TITLE_2026_BOOK},
+                ])
             if records:
                 by_game[game_id] = {row["id"]: row for row in records}
                 fallback_games.append(game_id)
@@ -370,6 +481,11 @@ def build_season(source, schedule, year):
             continue
         scheduled_game = scheduled.get(game_id, {})
         head["neutral"] = scheduled_game.get("neutral", False)
+        if game_id == str(TITLE_2026):
+            head["seasonType"] = 3
+            # Never add this game to individual leaderboards, including from future primary releases.
+            for record in records:
+                record["fallbackPlayer"] = None
         teams = (head["homeTeamId"], head["awayTeamId"])
         regular = head["seasonType"] == 2 and head["game_id"] not in TITLE_GAMES
         if year < 2014:
@@ -386,7 +502,22 @@ def build_season(source, schedule, year):
             raise ValueError(f"Incomplete penalty box score for game {head['game_id']}")
         append_penalty_game(penalties, year, records, TEAMS, league_game)
         penalties[-1][6] = [[team, *game_box[team]] for team in teams if team in game_box]
+        if game_id == str(TITLE_2026):
+            expected_calls = collections.Counter((f[2], f[3], f[4]) for f in TITLE_2026_PENALTIES.values())
+            calls, unresolved = penalties[-1][4:6]
+            actual_calls = collections.Counter((c[0], c[1], c[6]) for c in calls if not c[3] and not c[7])
+            if (unresolved or actual_calls != expected_calls or any(c[2] for c in calls)
+                    or game_box != {84: [3, 15], 26: [12, 111]}):
+                raise ValueError("2026 title-game penalty output does not reconcile to the official fixture")
+            # The raw description may name a disputed player even when the player
+            # field is empty. Show only audited team-level facts in calls.
+            for call in calls:
+                call[10] = f"{TEAMS[call[0]]}: {call[1]}, {call[6]} yards enforced."
         drives, excluded, withheld = prepare_drives(records)
+        if game_id == str(TITLE_2026):
+            rated = collections.Counter(owner for owner, *_, plays in drives for _ in plays)
+            if rated != {84: 61, 26: 64}:
+                raise ValueError(f"2026 title-game rated plays do not reconcile: {rated}")
         if year < 2014 and not any(d[-1] for d in drives):
             omitted.add(str(head["game_id"]))
             penalties.pop()

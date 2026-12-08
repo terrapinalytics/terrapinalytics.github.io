@@ -241,7 +241,8 @@ def summarize(records, *, individual=False):
         if review.get("discard") and kind == review["expected_kind"]:
             continue
         name = review.get("player") or (play["fallbackPlayer"] if "fallbackPlayer" in play else named_player(clause))
-        unit = review.get("unit") or penalty_unit(play, team, sides, kind, plays[index + 1:index + 5])
+        unit = review.get("unit") or play.get("fallbackUnit") or penalty_unit(
+            play, team, sides, kind, plays[index + 1:index + 5])
         key = (team, kind, name, declined, unit)
         distance, missing = 0, 0
         if not declined:

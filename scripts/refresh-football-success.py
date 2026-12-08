@@ -11,6 +11,8 @@ import sys
 from tempfile import TemporaryDirectory
 from zoneinfo import ZoneInfo
 
+import pyarrow.parquet as pq
+
 from dashboard_sources import ESPN, RELEASE, fetch, json_from
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -100,6 +102,16 @@ def main():
                 finals.extend(archived_schedule(inputs / f'schedule-{year}.csv', year, teams))
         if len({(r['id'], r['team']) for r in finals}) != len(finals):
             raise ValueError('Duplicate ESPN schedule rows')
+        title = config["TITLE_2026"]
+        if any(int(g["id"]) == title for g in finals):
+            primary = inputs / "2026.parquet"
+            if pq.read_table(primary, columns=["game_id"], filters=[("game_id", "=", title)]).num_rows == 0:
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    fallback = pool.submit(fetch, f"{RELEASE}/cfbfastR_cfb_pbp/play_by_play_2026.parquet",
+                                           inputs / "cfbd-2026.parquet")
+                    summary = pool.submit(fetch, config["TITLE_2026_SUMMARY"], inputs / f"title-{title}.json")
+                    fallback.result()
+                    summary.result()
         schedule.write_text(json.dumps(finals))
         command = [sys.executable, str(BUILDER), str(inputs), '--schedule', str(schedule), '--output', str(output)]
         if previous:
