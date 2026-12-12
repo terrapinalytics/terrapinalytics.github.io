@@ -277,3 +277,10 @@
 .maryland-live .ref-rate-values small{color:var(--muted)}
 
 .maryland-live .ref-rate-negative .peer-bar-fill{background:#bd777b}
+
+.maryland-live #team-fouls{margin:.6rem 0;padding:.45rem .65rem}
+.maryland-live #team-fouls label{display:block;margin:.55rem 0;font-size:.85rem}
+.maryland-live #team-foul-comparison table{width:100%;table-layout:fixed;white-space:normal}
+.maryland-live #team-foul-comparison td,.maryland-live #team-foul-comparison th{padding:.35rem .25rem;font-size:.76rem;position:static}
+.maryland-live #team-foul-comparison th:first-child{width:34%}
+.maryland-live #team-foul-comparison .peer-bar{margin:.3rem .15rem .15rem 0}

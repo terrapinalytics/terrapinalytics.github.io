@@ -1,3 +1,4 @@
+import {teamFoulBenchmarks} from './team-fouls.mjs';
 import {peerBar} from '../fouls/peer-bar.mjs';
 import {foulNames,playFoulType,reconcileGameTypes} from '../fouls/foul-types.mjs';
 import {rateColorSignal,scaleColor} from './benchmark-colors.mjs';
@@ -247,9 +248,9 @@ async function renderFinalFouls() {
   const current = finalFouls;
   if (!current || current.loaded || !$('ref-center').open || document.hidden) return;
   const {event,year,elapsed} = current;
-  let game;
+  let game, games;
   try {
-    const games = await loadOfficialGames(year);
+    games = await loadOfficialGames(year);
     const row = games.find(game=>String(game.id) === String(event.id));
     if (row) game = reconcileGameTypes(row);
   } catch {
@@ -261,8 +262,9 @@ async function renderFinalFouls() {
     const counts = matchupTeams.map(team=>team.id===String(game.h) ? game.ht : game.at);
     if (counts.every(types=>types.at(-1)===0)) {
       current.loaded = true;
+      const typical = matchupFoulBenchmarks(games,event).teams;
       renderFoulTable(counts,game.minutes ? game.minutes*60 : elapsed || 2400,
-        'Final foul types from NCAA play-by-play, checked against both teams’ box-score totals.');
+        'Final foul types from NCAA play-by-play, checked against both teams’ box-score totals.',typical);
       return;
     }
     $('live-foul-rates').textContent = 'The final officiating data includes fouls without a specific type.';
@@ -341,6 +343,62 @@ async function renderOfficials() {
   }
 }
 
+const foulRows = [...foulNames.slice(0,-1),'Total'];
+
+function matchupFoulBenchmarks(games,event) {
+  const [month,day,year] = easternDay(new Date(event.date)).split('/');
+  const cutoff = [year,month.padStart(2,'0'),day.padStart(2,'0')].join('-');
+  return teamFoulBenchmarks(games,matchupTeams.map(team=>team.id),cutoff,event.id);
+}
+
+let teamFoulRequest;
+async function renderTeamFouls() {
+  if (!$('ref-center').open || !$('team-fouls').open || matchupTeams.length!==2 || !crewData) return;
+  const {event,year} = crewData;
+  const view = $('team-foul-direction');
+  const out = $('team-foul-comparison');
+  const direction = Number(view.value);
+  const [offense,defense] = direction ? [1,0] : [0,1];
+  const [off,def] = [matchupTeams[offense],matchupTeams[defense]];
+  const names = matchupTeams.map(team=>team.abbreviation);
+  view.options[0].textContent = names[0]+' drawn / '+names[1]+' committed';
+  view.options[1].textContent = names[1]+' drawn / '+names[0]+' committed';
+  const request = teamFoulRequest = {};
+  out.textContent = 'Loading season foul rates…';
+  try {
+    const games = await loadOfficialGames(year);
+    if (teamFoulRequest!==request || active!==event.id) return;
+    const {teams,peer} = matchupFoulBenchmarks(games,event);
+    const profiles = [teams[offense],teams[defense]];
+    const rates = [profiles[0].drawn,profiles[1].committed];
+    if (!profiles.some(profile=>profile.games)) {
+      out.textContent = 'No prior games with a complete foul breakdown.';
+      return;
+    }
+    const scaleFor = values => 5*Math.ceil(Math.max(1,...values.filter(Number.isFinite))/5);
+    const typeScale = scaleFor([...rates[0].slice(0,-1),...rates[1].slice(0,-1),...peer.committed.slice(0,-1),...peer.drawn.slice(0,-1)]);
+    const totalScale = scaleFor([rates[0].at(-1),rates[1].at(-1),peer.committed.at(-1),peer.drawn.at(-1)]);
+    const rows = foulRows.map((label,i)=>{
+      const scale = i===foulRows.length-1 ? totalScale : typeScale;
+      const cells = rates.map((values,j)=>{
+        const average = (j ? peer.committed : peer.drawn)[i];
+        const value = values[i];
+        if (value==null) return '<td>—</td>';
+        return '<td><strong>'+fmt(value)+'</strong>'+
+          (average==null ? '' : ' <small>D-I '+fmt(average)+'</small>')+
+          peerBar(value,average,scale,'D-I average '+fmt(average)+' per 40 minutes')+'</td>';
+      }).join('');
+      return '<tr><th scope="row">'+label+'</th>'+cells+'</tr>';
+    });
+    out.innerHTML = '<p class="sub">Season rates per 40 minutes before tipoff. Ticks show the D-I average, excluding the two teams’ own records.</p>'+
+      '<table><thead><tr><th scope="col">Foul type</th><th scope="col">'+escape(off.abbreviation)+' drawn <small>('+profiles[0].games+
+      ' games)</small></th><th scope="col">'+escape(def.abbreviation)+' committed <small>('+profiles[1].games+
+      ' games)</small></th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+  } catch {
+    if (teamFoulRequest===request && active===event.id) out.textContent = 'Season foul rates are unavailable.';
+  }
+}
+
 function renderLiveFouls(plays,elapsed,state) {
   const out = $('live-foul-rates');
   if (state === 'pre' || !elapsed || !plays.length || matchupTeams.length !== 2) {
@@ -364,12 +422,17 @@ function renderLiveFouls(plays,elapsed,state) {
   renderFoulTable([...counts.values()],elapsed,'Play-by-play totals may differ from the box score.');
 }
 
-function renderFoulTable(teamCounts,elapsed,note) {
+function renderFoulTable(teamCounts,elapsed,note,typical) {
   const out = $('live-foul-rates');
   const row = (label,values) => '<tr><th scope="row">'+label+'</th>'+
-    values.map(count=>'<td>'+fmt(2400*count/elapsed)+' <small>('+count+')</small></td>').join('')+'</tr>';
+    values.map((count,j)=>{
+      const rate = typical?.[j].committed[foulRows.indexOf(label)];
+      return typical ? '<td><strong>'+count+'</strong> <small>usual '+fmt(rate==null ? null : rate*elapsed/2400)+'</small></td>' :
+        '<td>'+fmt(2400*count/elapsed)+' <small>('+count+')</small></td>';
+    }).join('')+'</tr>';
   const totals = teamCounts.map(values=>values.reduce((sum,count)=>sum+count,0));
-  const markup = '<p class="sub">'+fmt(elapsed/60)+' minutes played · Rates per 40 minutes (recorded calls)</p>'+
+  const markup = '<p class="sub">'+fmt(elapsed/60)+(typical ? ' minutes played · Fouls committed. Usual counts use each team’s prior season rates scaled to this game’s length.' :
+    ' minutes played · Rates per 40 minutes (recorded calls)')+'</p>'+
     '<table><thead><tr><th scope="col">Foul type</th>'+matchupTeams.map(team=>
       '<th scope="col">'+escape(team.abbreviation)+'</th>').join('')+'</tr></thead><tbody>'+
     foulNames.slice(0,-1).map((label,i)=>row(label,teamCounts.map(values=>values[i]))).join('')+
@@ -547,7 +610,10 @@ async function renderProfiles() {
   }
 }
 $('team-profiles').ontoggle = renderProfiles;
+$('team-fouls').ontoggle = renderTeamFouls;
+$('team-foul-direction').onchange = renderTeamFouls;
 $('ref-center').ontoggle = () => {
+  renderTeamFouls();
   renderOfficials();
   renderFinalFouls();
 };
@@ -569,6 +635,10 @@ function placeProfiles(competition, pregame) {
     profile.open = pregame;
   }
   renderProfiles();
+  if ($('team-foul-comparison').fixture !== crewData?.event.id && matchupTeams.length===2) {
+    $('team-foul-comparison').fixture = crewData?.event.id;
+    renderTeamFouls();
+  }
 }
 
 function renderSplit() {
