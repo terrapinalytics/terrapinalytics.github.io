@@ -73,7 +73,7 @@ def main(site):
         for url in page.links + page.frames + page.scripts:
             target = local_file(site, path, url)
             assert target is None or target.is_file(), f"{path}: missing {url}"
-        if path.parent.name == "projects" and path.name != "index.html":
+        if path.parent.name == "projects" and path.stem not in {"index", "maryland-basketball-live"}:
             coverage = ("student-costs-current", "student-costs-history") if path.stem == "student-athletics-costs" else (path.stem,)
             for slug in coverage:
                 key = f"coverage-{slug}"

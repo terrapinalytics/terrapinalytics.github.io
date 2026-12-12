@@ -302,40 +302,37 @@ async function renderOfficials() {
     const [month,day,y] = easternDay(new Date(event.date)).split('/');
     const cutoff = [y,month.padStart(2,'0'),day.padStart(2,'0')].join('-');
     const {officials,crew,average,peers} = crewTendencies(games,names,cutoff,event.id);
-    const profiles = crew ? [...officials,{name:'Crew estimate',...crew}] : officials;
+    const profiles = crew ? [{name:'Crew estimate',...crew},...officials] : officials;
     const limit = values => 5*Math.ceil(Math.max(1,...values.filter(Number.isFinite).map(Math.abs))/5);
     const totalScale = limit(profiles.flatMap(ref=>[ref.fouls,ref.benchmark.fouls]).concat(average.fouls));
     const marginScale = limit(profiles.flatMap(ref=>[ref.homeMargin,ref.benchmark.homeMargin]).concat(average.homeMargin));
     const typeScale = limit(profiles.flatMap(ref=>[...ref.typeRates,...ref.benchmark.typeRates]));
     const signed = value => (value > 0 ? '+' : '')+fmt(value);
-    const barRow = (label,value,benchmark,scale,percentile,margin=false) => {
+    const cell = (value,benchmark,scale,distribution,games,margin=false) => {
+      if (!Number.isFinite(value)) return '<td>—</td>';
+      const percentile = games>=3 ? refPercentile(value,distribution) : null;
       const format = margin ? signed : fmt;
-      const negative = margin && value<0 ? ' ref-rate-negative' : '';
-      return '<div class="ref-rate'+negative+'"><div class="ref-rate-values"><span>'+label+'</span><strong>'+format(value)+'</strong>'+
-        (percentile == null ? '' : '<small>'+Math.round(percentile*100)+'%ile</small>')+
-        (Number.isFinite(benchmark) ? '<small>Peer '+format(benchmark)+'</small>' : '')+'</div>'+
-        peerBar(margin && Number.isFinite(value) ? Math.abs(value) : value,
-          margin && Number.isFinite(benchmark) ? Math.abs(benchmark) : benchmark,
-          scale,'Peer benchmark '+format(benchmark)+' per 40 minutes')+'</div>';
+      const negative = margin && value<0 ? ' class="ref-rate-negative"' : '';
+      return '<td'+negative+'><div class="ref-pivot-value"><strong>'+format(value)+'</strong>'+
+        (percentile == null ? '' : '<small>'+Math.round(percentile*100)+'%ile</small>')+'</div>'+
+        peerBar(Math.abs(value),Number.isFinite(benchmark) ? Math.abs(benchmark) : benchmark,
+          scale,'Peer benchmark '+format(benchmark)+' per 40 minutes')+'</td>';
     };
-    const profile = ref => {
+    const rows = profiles.map((ref,i)=>{
       const benchmark = ref.benchmark;
-      const rank = (value,distribution,games) => games>=3 ? refPercentile(value,distribution) : null;
-      const summary = '<summary><span>'+escape(ref.name)+'</span><small>'+ref.games+' '+(ref.games===1?'game':'games')+
-        (ref.games?' · '+fmt(ref.fouls)+' fouls / 40 min':'')+'</small></summary>';
-      const totals = barRow('Combined fouls',ref.fouls,benchmark.fouls,totalScale,rank(ref.fouls,peers.fouls,ref.games))+
-        barRow('Home margin',ref.homeMargin,benchmark.homeMargin,marginScale,
-          rank(ref.homeMargin,peers.homeMargin,ref.homeGames),true);
-      const types = ref.typeGames ? '<p class="sub">Foul types · '+ref.typeGames+' reconciled '+(ref.typeGames===1?'game':'games')+'</p>'+
-        foulNames.map((label,i)=>barRow(label,ref.typeRates[i],benchmark.typeRates[i],typeScale,
-          rank(ref.typeRates[i],peers.types[i],ref.typeGames))).join('') :
-        '<p class="sub">No reconciled foul-type history.</p>';
-      return '<details class="dashboard-disclosure ref-profile">'+summary+(ref.games?
-        '<div class="ref-rates">'+totals+types+'</div>' : '<p class="sub">No prior assignments in this season’s data.</p>')+'</details>';
-    };
-    out.innerHTML = '<p class="sub">All rates per 40 minutes. Peer ticks pool other D-I crew games. Home margin is visitor fouls minus home fouls at non-neutral sites. Red bars show negative margins. Crew percentiles compare pooled assignments with the same referee distribution.</p>'+
-      profiles.map(profile).join('')+
-      (average.games ? '<p class="sub">D-I baseline · '+fmt(average.fouls)+' combined fouls · '+signed(average.homeMargin)+' home margin per 40 minutes</p>' : '');
+      return '<tr'+(crew && i===0?' class="ref-crew-estimate"':'')+'><th scope="row">'+escape(ref.name)+
+        '<small>'+ref.games+' '+(ref.games===1?'game':'games')+'</small></th>'+
+        cell(ref.fouls,benchmark.fouls,totalScale,peers.fouls,ref.games)+
+        cell(ref.homeMargin,benchmark.homeMargin,marginScale,peers.homeMargin,ref.homeGames,true)+
+        ref.typeRates.map((value,j)=>cell(value,benchmark.typeRates[j],typeScale,peers.types[j],ref.typeGames)).join('')+'</tr>';
+    }).join('');
+    const baseline = average.games ? '<tfoot><tr><th scope="row">D-I baseline</th><td>'+fmt(average.fouls)+'</td><td>'+
+      signed(average.homeMargin)+'</td>'+average.typeRates.map(value=>'<td>'+fmt(value)+'</td>').join('')+'</tr></tfoot>' : '';
+    out.innerHTML = '<div class="ref-pivot-scroll" role="region" aria-label="Referee crew comparison" tabindex="0">'+
+      '<table class="ref-pivot"><caption>Fouls per 40 minutes</caption><thead><tr><th scope="col">Official</th>'+
+      '<th scope="col">Combined fouls</th><th scope="col" title="Visitor fouls minus home fouls at non-neutral sites">Home margin</th>'+
+      foulNames.map(label=>'<th scope="col">'+label+'</th>').join('')+
+      '</tr></thead><tbody>'+rows+'</tbody>'+baseline+'</table></div>';
   } catch {
     if (crewKey !== key) return;
     out.renderedCrew = null;
@@ -642,6 +639,14 @@ async function renderProfiles() {
   }
 }
 $('team-profiles').ontoggle = renderProfiles;
+function openGameFoulLink() {
+  if (['#live-fouls','#live-fouls-title'].includes(location.hash)) {
+    $('ref-center').open = true;
+    $('live-fouls').open = true;
+  }
+}
+openGameFoulLink();
+window.addEventListener('hashchange',openGameFoulLink);
 $('team-fouls').ontoggle = renderTeamFouls;
 $('team-foul-direction').onchange = renderTeamFouls;
 $('ref-center').ontoggle = () => {

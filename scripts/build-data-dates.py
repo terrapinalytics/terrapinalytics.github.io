@@ -93,15 +93,6 @@ def build_notes():
     fee_history = re.findall(r'<tr\b[^>]*\bdata-school="[^"]+"[^>]*>\s*<td>[^<]+</td>\s*<td>(\d{4})[–-]\d{2}</td>',
                              (fees / "history.html").read_text(encoding="utf-8"))
 
-    profiles_path = ASSETS / "basketball-live/profiles.json"
-    live = "Game data updates live during Maryland games."
-    if profiles_path.exists():
-        profiles = read_json(profiles_path)
-        live += f" National team profiles include games through {datestr(profiles['through'])}."
-        if profiles.get("adjusted") and profiles.get("ratingsDate"):
-            basis = "retrieved" if profiles.get("ratingsDateBasis") == "retrieved" else "dated"
-            live += f" Adjusted efficiency ratings {basis} {datestr(profiles['ratingsDate'])}."
-
     return {
         "athletics-spending-index": f"Headline spending index covers {span(headline_years, lambda year: f'FY{year}')}. Coverage varies by series.",
         "championships": f"Recorded championships span {span(title_years, season_label)}.",
@@ -109,7 +100,6 @@ def build_notes():
         "finance": f"NCAA/Knight-Newhouse reporting covers {finance_periods['NCAA']}. EADA reporting covers {finance_periods['EADA']}.",
         "football-officiating": penalties,
         "football-success": f"Play-by-play covers the {span(football_seasons)} seasons, with games through {football_latest}.",
-        "maryland-basketball-live": live,
         "officiating": (
             f"Game coverage spans {span(foul_ranges, season_label)}. "
             f"Box scores through {datestr(fouls['through'])}, named referee crews through {datestr(fouls['crewThrough'])}, "

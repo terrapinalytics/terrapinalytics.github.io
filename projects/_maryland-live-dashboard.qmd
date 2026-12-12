@@ -26,7 +26,6 @@
 <section id="ref-crew" aria-labelledby="ref-title">
 <h2 id="ref-title">Referee crew</h2>
 <div id="ref-stats">Crew assignments pending.</div>
-<p class="sub">Prior games worked by each official’s crew. The feed does not identify who made each call. Historical games without a recorded duration use 40 minutes.</p>
 <a href="officiating.html">Explore officiating rates</a>
 </section>
 <details id="team-fouls" class="dashboard-disclosure">
@@ -34,10 +33,10 @@
 <label>Matchup direction <select id="team-foul-direction" class="dashboard-field"><option value="0">Maryland drawn / opponent committed</option><option value="1">Opponent drawn / Maryland committed</option></select></label>
 <div id="team-foul-comparison"></div>
 </details>
-<section id="live-fouls" aria-labelledby="live-fouls-title">
-<h2 id="live-fouls-title">Game foul rates</h2>
+<details id="live-fouls" class="dashboard-disclosure">
+<summary id="live-fouls-title">Game foul rates</summary>
 <div id="live-foul-rates">Foul rates are available after tipoff.</div>
-</section>
+</details>
 </details></div>
 </section>
 <section aria-labelledby="players-title"><div class="heading"><h2 id="players-title">Player box score</h2><div id="teams" class="dashboard-view-switch" role="group" aria-label="Box score team"></div></div>
