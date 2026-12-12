@@ -13,8 +13,8 @@ toc: false
 {{< include _maryland-live-dashboard.qmd >}}
 
 ```{=html}
-<link rel="stylesheet" href="../assets/basketball-live/style.css?v=ref-peer-bars">
+<link rel="stylesheet" href="../assets/basketball-live/style.css?v=ref-margin">
 <link rel="stylesheet" href="../assets/fouls/peer-bar.css">
 <link rel="stylesheet" href="../assets/dashboard-controls.css?v=rollout">
-<script type="module" src="../assets/basketball-live/app.mjs?v=ref-peer-bars"></script>
+<script type="module" src="../assets/basketball-live/app.mjs?v=ref-margin"></script>
 ```

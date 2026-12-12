@@ -264,22 +264,24 @@ async function renderOfficials() {
     const marginScale = limit(profiles.flatMap(ref=>[ref.homeMargin,ref.benchmark.homeMargin]).concat(average.homeMargin));
     const typeScale = limit(profiles.flatMap(ref=>[...ref.typeRates,...ref.benchmark.typeRates]));
     const signed = value => (value > 0 ? '+' : '')+fmt(value);
-    const barRow = (label,value,benchmark,scale,percentile,min=0) => {
-      const format = min<0 ? signed : fmt;
-      return '<div class="ref-rate"><div class="ref-rate-values"><span>'+label+'</span><strong>'+format(value)+'</strong>'+
+    const barRow = (label,value,benchmark,scale,percentile,margin=false) => {
+      const format = margin ? signed : fmt;
+      const negative = margin && value<0 ? ' ref-rate-negative' : '';
+      return '<div class="ref-rate'+negative+'"><div class="ref-rate-values"><span>'+label+'</span><strong>'+format(value)+'</strong>'+
         (percentile == null ? '' : '<small>'+Math.round(percentile*100)+'%ile</small>')+
         (Number.isFinite(benchmark) ? '<small>Peer '+format(benchmark)+'</small>' : '')+'</div>'+
-        peerBar(value,benchmark,scale,'Peer benchmark '+format(benchmark)+' per 40 minutes',min)+'</div>';
+        peerBar(margin && Number.isFinite(value) ? Math.abs(value) : value,
+          margin && Number.isFinite(benchmark) ? Math.abs(benchmark) : benchmark,
+          scale,'Peer benchmark '+format(benchmark)+' per 40 minutes')+'</div>';
     };
     const profile = ref => {
       const benchmark = ref.benchmark;
-      const isOfficial = officials.includes(ref);
-      const rank = (value,distribution,games) => isOfficial && games>=3 ? refPercentile(value,distribution) : null;
+      const rank = (value,distribution,games) => games>=3 ? refPercentile(value,distribution) : null;
       const summary = '<summary><span>'+escape(ref.name)+'</span><small>'+ref.games+' '+(ref.games===1?'game':'games')+
         (ref.games?' · '+fmt(ref.fouls)+' fouls / 40 min':'')+'</small></summary>';
       const totals = barRow('Combined fouls',ref.fouls,benchmark.fouls,totalScale,rank(ref.fouls,peers.fouls,ref.games))+
         barRow('Home margin',ref.homeMargin,benchmark.homeMargin,marginScale,
-          rank(ref.homeMargin,peers.homeMargin,ref.homeGames),-marginScale);
+          rank(ref.homeMargin,peers.homeMargin,ref.homeGames),true);
       const types = ref.typeGames ? '<p class="sub">Foul types · '+ref.typeGames+' reconciled '+(ref.typeGames===1?'game':'games')+'</p>'+
         foulNames.map((label,i)=>barRow(label,ref.typeRates[i],benchmark.typeRates[i],typeScale,
           rank(ref.typeRates[i],peers.types[i],ref.typeGames))).join('') :
@@ -287,7 +289,7 @@ async function renderOfficials() {
       return '<details class="dashboard-disclosure ref-profile">'+summary+(ref.games?
         '<div class="ref-rates">'+totals+types+'</div>' : '<p class="sub">No prior assignments in this season’s data.</p>')+'</details>';
     };
-    out.innerHTML = '<p class="sub">All rates per 40 minutes. Peer ticks pool other D-I crew games. Home margin is visitor fouls minus home fouls at non-neutral sites.</p>'+
+    out.innerHTML = '<p class="sub">All rates per 40 minutes. Peer ticks pool other D-I crew games. Home margin is visitor fouls minus home fouls at non-neutral sites. Red bars show negative margins. Crew percentiles compare pooled assignments with the same referee distribution.</p>'+
       profiles.map(profile).join('')+
       (average.games ? '<p class="sub">D-I baseline · '+fmt(average.fouls)+' combined fouls · '+signed(average.homeMargin)+' home margin per 40 minutes</p>' : '');
   } catch {
@@ -321,7 +323,7 @@ function renderLiveFouls(plays,elapsed,state) {
     '<table><thead><tr><th scope="col">Foul type</th>'+matchupTeams.map(team=>
       '<th scope="col">'+escape(team.abbreviation)+'</th>').join('')+'</tr></thead><tbody>'+
     foulNames.map((label,i)=>row(label,teamCounts.map(values=>values[i]))).join('')+
-    row('Total',totals)+'</tbody></table><p class="sub">Unresolved calls have no specific type in the live feed. Play-by-play totals may differ from the box score.</p>';
+    row('Total',totals)+'</tbody></table><p class="sub">Unresolved counts include generic foul calls whose type is missing from the play-by-play. Play-by-play totals may differ from the box score.</p>';
   if (out.innerHTML !== markup) out.innerHTML = markup;
 }
 

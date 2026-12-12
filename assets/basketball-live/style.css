@@ -275,3 +275,5 @@
 .maryland-live .ref-rate-values{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .55rem;margin-bottom:.3rem}
 .maryland-live .ref-rate-values strong{margin-left:auto;font-variant-numeric:tabular-nums}
 .maryland-live .ref-rate-values small{color:var(--muted)}
+
+.maryland-live .ref-rate-negative .peer-bar-fill{background:#bd777b}
