@@ -1,5 +1,5 @@
 import {peerBar} from '../fouls/peer-bar.mjs';
-import {foulNames,playFoulType} from '../fouls/foul-types.mjs';
+import {foulNames,playFoulType,reconcileGameTypes} from '../fouls/foul-types.mjs';
 import {rateColorSignal,scaleColor} from './benchmark-colors.mjs';
 import {crewTendencies,refPercentile} from './officials.mjs?v=5';
 import {descriptors,shootingStats,threePointRateColumn,seasonCounts} from './benchmarks.mjs?v=5';
@@ -223,6 +223,57 @@ function renderScore(event,competition,plays=[],fallback={}) {
 }
 
 const officialGames = new Map();
+const foulRefreshMs = 15 * 60000;
+function loadOfficialGames(year) {
+  if (!Number.isInteger(Number(year))) throw Error('Season unavailable');
+  const cached = officialGames.get(year);
+  if (cached && Date.now() < cached.expires) return cached.request;
+  const url = new URL('../fouls/games-'+year+'.json.gz',import.meta.url);
+  const entry = {expires:Date.now()+foulRefreshMs};
+  entry.request = fetch(url,{cache:'no-cache'}).then(response=>{
+    if (!response.ok) throw Error('Officiating data unavailable');
+    return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  }).catch(error=>{
+    if (officialGames.get(year) === entry) officialGames.delete(year);
+    throw error;
+  });
+  officialGames.set(year,entry);
+  return entry.request;
+}
+
+let finalFouls, foulRetry;
+async function renderFinalFouls() {
+  clearTimeout(foulRetry);
+  const current = finalFouls;
+  if (!current || current.loaded || !$('ref-center').open || document.hidden) return;
+  const {event,year,elapsed} = current;
+  let game;
+  try {
+    const games = await loadOfficialGames(year);
+    const row = games.find(game=>String(game.id) === String(event.id));
+    if (row) game = reconcileGameTypes(row);
+  } catch {
+    // Keep the postgame status visible until the officiating data can be loaded.
+  }
+  if (finalFouls !== current || !$('ref-center').open) return;
+  if (game?.clean && matchupTeams.length === 2 &&
+      matchupTeams.every(team=>team.id===String(game.h) || team.id===String(game.a))) {
+    const counts = matchupTeams.map(team=>team.id===String(game.h) ? game.ht : game.at);
+    if (counts.every(types=>types.at(-1)===0)) {
+      current.loaded = true;
+      renderFoulTable(counts,game.minutes ? game.minutes*60 : elapsed || 2400,
+        'Final foul types from NCAA play-by-play, checked against both teams’ box-score totals.');
+      return;
+    }
+    $('live-foul-rates').textContent = 'The final officiating data includes fouls without a specific type.';
+  }
+  // The officiating refresh revisits recent games for seven days.
+  if (Date.now()-Date.parse(event.date) < 7*24*60*60000) {
+    clearTimeout(foulRetry);
+    foulRetry = setTimeout(renderFinalFouls,foulRefreshMs);
+  }
+}
+
 let crewKey, crewData;
 function setOfficials(officials,event,year) {
   const names = [...new Set((Array.isArray(officials) ? officials : [])
@@ -244,16 +295,7 @@ async function renderOfficials() {
   if (out.renderedCrew === key) return;
   out.renderedCrew = key;
   try {
-    if (!Number.isInteger(Number(year))) throw Error('Season unavailable');
-    if (!officialGames.has(year)) {
-      const url = new URL('../fouls/games-'+year+'.json.gz',import.meta.url);
-      const request = fetch(url).then(response=>{
-        if (!response.ok) throw Error('Official assignments unavailable');
-        return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
-      }).catch(error=>{officialGames.delete(year);throw error;});
-      officialGames.set(year,request);
-    }
-    const games = await officialGames.get(year);
+    const games = await loadOfficialGames(year);
     if (crewKey !== key) return;
     const [month,day,y] = easternDay(new Date(event.date)).split('/');
     const cutoff = [y,month.padStart(2,'0'),day.padStart(2,'0')].join('-');
@@ -319,15 +361,19 @@ function renderLiveFouls(plays,elapsed,state) {
     if (play.id != null) seen.add(play.id);
     team[type]++;
   }
+  renderFoulTable([...counts.values()],elapsed,'Play-by-play totals may differ from the box score.');
+}
+
+function renderFoulTable(teamCounts,elapsed,note) {
+  const out = $('live-foul-rates');
   const row = (label,values) => '<tr><th scope="row">'+label+'</th>'+
     values.map(count=>'<td>'+fmt(2400*count/elapsed)+' <small>('+count+')</small></td>').join('')+'</tr>';
-  const teamCounts = [...counts.values()];
   const totals = teamCounts.map(values=>values.reduce((sum,count)=>sum+count,0));
   const markup = '<p class="sub">'+fmt(elapsed/60)+' minutes played · Rates per 40 minutes (recorded calls)</p>'+
     '<table><thead><tr><th scope="col">Foul type</th>'+matchupTeams.map(team=>
       '<th scope="col">'+escape(team.abbreviation)+'</th>').join('')+'</tr></thead><tbody>'+
     foulNames.slice(0,-1).map((label,i)=>row(label,teamCounts.map(values=>values[i]))).join('')+
-    row('Total',totals)+'</tbody></table><p class="sub">Play-by-play totals may differ from the box score.</p>';
+    row('Total',totals)+'</tbody></table><p class="sub">'+note+'</p>';
   if (out.innerHTML !== markup) out.innerHTML = markup;
 }
 
@@ -501,7 +547,10 @@ async function renderProfiles() {
   }
 }
 $('team-profiles').ontoggle = renderProfiles;
-$('ref-center').ontoggle = renderOfficials;
+$('ref-center').ontoggle = () => {
+  renderOfficials();
+  renderFinalFouls();
+};
 $('profile-body').addEventListener('click',event=>{
   const button = event.target.closest('.profile-factor-toggle');
   if (!button) return;
@@ -723,6 +772,8 @@ async function refresh(pushedGame) {
     if (!event) throw Error('Maryland schedule is empty');
     if (active !== event.id) {
       active = event.id;
+      finalFouls = null;
+      clearTimeout(foulRetry);
       box = null;
       renderedRevision = undefined;
       expandedSeasonRows.clear();
@@ -763,7 +814,17 @@ async function refresh(pushedGame) {
         setOfficials(game.officials?.length ? game.officials : competition.officials ?? event.competitions[0].officials,event,schedule.season.year);
         const clock = {...event.competitions[0].status,...competition.status,type:status};
         const elapsed = gameElapsed({...competition,status:clock},game.plays ?? []);
-        renderLiveFouls(game.plays ?? [],elapsed,status?.state);
+        if (status?.completed && !/suspend|postponed|cancel/i.test(status.name ?? '')) {
+          if (!finalFouls) {
+            finalFouls = {event,year:schedule.season.year,elapsed};
+            $('live-foul-rates').textContent = 'Final foul rates will appear when verified officiating data is available.';
+            renderFinalFouls();
+          }
+        } else {
+          finalFouls = null;
+          clearTimeout(foulRetry);
+          renderLiveFouls(game.plays ?? [],elapsed,status?.state);
+        }
         if (hasBox) {
           const samples = box?.samples ?? new Map();
           const byId = new Map(teams.map(({team,data})=>[String(team.id),data]));
@@ -803,7 +864,10 @@ $('refresh').onclick = () => {
 };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) closeStream();
-  else if (liveSchedule) nextCheck = 0;
+  else {
+    if (liveSchedule) nextCheck = 0;
+    renderFinalFouls();
+  }
   armTimer();
 });
 armTimer();
