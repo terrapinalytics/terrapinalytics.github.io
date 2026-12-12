@@ -310,6 +310,10 @@ function renderLiveFouls(plays,elapsed,state) {
   for (const play of plays) {
     const type = playFoulType(play);
     if (type < 0 || (play.id != null && seen.has(play.id))) continue;
+    if (type === foulNames.length - 1) {
+      out.textContent = 'Game foul rates are hidden because the play-by-play includes fouls without a specific type.';
+      return;
+    }
     const team = counts.get(String(play.team?.id));
     if (!team) continue;
     if (play.id != null) seen.add(play.id);
@@ -322,8 +326,8 @@ function renderLiveFouls(plays,elapsed,state) {
   const markup = '<p class="sub">'+fmt(elapsed/60)+' minutes played · Rates per 40 minutes (recorded calls)</p>'+
     '<table><thead><tr><th scope="col">Foul type</th>'+matchupTeams.map(team=>
       '<th scope="col">'+escape(team.abbreviation)+'</th>').join('')+'</tr></thead><tbody>'+
-    foulNames.map((label,i)=>row(label,teamCounts.map(values=>values[i]))).join('')+
-    row('Total',totals)+'</tbody></table><p class="sub">Unresolved counts include generic foul calls whose type is missing from the play-by-play. Play-by-play totals may differ from the box score.</p>';
+    foulNames.slice(0,-1).map((label,i)=>row(label,teamCounts.map(values=>values[i]))).join('')+
+    row('Total',totals)+'</tbody></table><p class="sub">Play-by-play totals may differ from the box score.</p>';
   if (out.innerHTML !== markup) out.innerHTML = markup;
 }
 
