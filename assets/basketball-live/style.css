@@ -222,11 +222,6 @@
 
 .maryland-live #ref-crew{margin:.6rem 0;padding:.45rem .65rem;border:1px solid var(--line);border-radius:8px;background:white;font-size:.85rem}
 .maryland-live #ref-crew h2{font-size:1rem;margin:0}
-.maryland-live #ref-stats table{width:100%;table-layout:fixed;white-space:normal;margin-top:.3rem}
-.maryland-live #ref-stats th,.maryland-live #ref-stats td{padding:.22rem .15rem;font-size:.76rem;position:static}
-.maryland-live #ref-stats th:first-child{width:44%}
-.maryland-live #ref-stats .ref-summary>*{background:#eee5e0;font-weight:750}
-.maryland-live #ref-stats .ref-percentile{display:block;font-size:.68rem;font-weight:500}
 .maryland-live .factor-stats .fd-label{white-space:nowrap}
 
 @media (width > 800px) {
@@ -273,7 +268,10 @@
 .maryland-live #live-fouls table{width:100%;table-layout:fixed;white-space:normal;margin-top:.3rem}
 .maryland-live #live-fouls th,.maryland-live #live-fouls td{padding:.22rem .15rem;font-size:.76rem;position:static}
 .maryland-live #live-fouls th:first-child{width:44%}
-.maryland-live #ref-stats .ref-mix{padding:.1rem .15rem .5rem}
-.maryland-live .ref-type-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.25rem .65rem;margin:.25rem 0 0}
-.maryland-live .ref-type-rates div{display:flex;justify-content:space-between;gap:.25rem}
-.maryland-live .ref-type-rates dd{margin:0;font-weight:650}
+.maryland-live .ref-profile{margin-top:.45rem;padding:.3rem .55rem}
+.maryland-live .ref-profile summary small{margin-left:.55rem;color:var(--muted);font-weight:500}
+.maryland-live .ref-rates{padding:.2rem .25rem .5rem}
+.maryland-live .ref-rate{margin:.55rem 0}
+.maryland-live .ref-rate-values{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .55rem;margin-bottom:.3rem}
+.maryland-live .ref-rate-values strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.maryland-live .ref-rate-values small{color:var(--muted)}

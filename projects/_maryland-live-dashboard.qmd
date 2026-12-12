@@ -26,7 +26,7 @@
 <section id="ref-crew" aria-labelledby="ref-title">
 <h2 id="ref-title">Referee crew</h2>
 <div id="ref-stats">Crew assignments pending.</div>
-<p class="sub">Prior games worked by each official’s crew. The feed does not identify who made each call.</p>
+<p class="sub">Prior games worked by each official’s crew. The feed does not identify who made each call. Historical games without a recorded duration use 40 minutes.</p>
 <a href="officiating.html">Explore officiating rates</a>
 </section>
 <section id="live-fouls" aria-labelledby="live-fouls-title">

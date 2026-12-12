@@ -1,9 +1,10 @@
 const assert=require('assert'),fs=require('fs'),vm=require('vm'),zlib=require('zlib');
 const pc=require('../assets/peer-context.js');
 const {foulKinds:kinds,foulNames:names,sumCounts,reconcileGameTypes}=require('../assets/fouls/foul-types.mjs');
-const foulContext={kinds,names,sumCounts,reconcileGameTypes};
+const {peerBar}=require('../assets/fouls/peer-bar.mjs');
+const foulContext={kinds,names,sumCounts,reconcileGameTypes,peerBar};
 const foulDashboard=fs.readFileSync('assets/fouls/dashboard.js','utf8')
-  .replace(/^import .*\n/,'').split("document.querySelectorAll('[data-view]').forEach(b=>b.onclick")[0];
+  .replace(/^import .*\n/gm,'').split("document.querySelectorAll('[data-view]').forEach(b=>b.onclick")[0];
 const dashboardOptions=fs.readFileSync('assets/dashboard-options.js','utf8');
 const stats=pc.stats(20,[10,20,20,30,40,null,'',undefined,'bad']);
 assert.equal(stats.n,5);assert.equal(stats.mean,24);assert.equal(stats.median,20);assert.equal(stats.rank,3);assert.equal(stats.percentile,37.5);assert.equal(pc.stats(20,[10,20,20,30,40],true).rank,2);

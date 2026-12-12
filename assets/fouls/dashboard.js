@@ -1,3 +1,4 @@
+import {peerBar} from './peer-bar.mjs';
 import {foulKinds as kinds,foulNames as names,sumCounts,reconcileGameTypes} from './foul-types.mjs';
 const $ = id => document.getElementById(id);
 const mixBuckets = ['Shooting', 'Non-shooting', 'Offensive', 'Other'];
@@ -310,14 +311,10 @@ function renderMix(entity, peerGroups, headline, ref, player) {
       : null;
     const percentileLabel = percentile === null ? 'Percentile unavailable' : Math.round(percentile)+'%ile';
     const peerLabel = 'Peer benchmark '+fmt(peerValue,1)+suffix;
-    const tick = Number.isFinite(peerValue)
-      ? '<span class="benchmark-marker" style="left:'+(100*peerValue/scale)+'%"></span>' : '';
     return '<tr><th scope="row">'+label+'</th><td><div class="mix-value"><strong>'+
       fmt(value,1)+(Number.isFinite(value)?suffix:'')+'</strong><small>'+count.toLocaleString()+
       ' fouls</small><span class="peer-badge">'+percentileLabel+'</span></div>'+
-      '<div class="bartrack" aria-hidden="true"'+(tick?' title="'+peerLabel+'"':'')+'><div class="barfill" style="width:'+
-      (Number.isFinite(value)?100*value/scale:0)+'%"></div>'+tick+'</div>'+
-      (tick?'<span class="mix-sr-only">'+peerLabel+'</span>':'')+'</td></tr>';
+      peerBar(value,peerValue,scale,peerLabel)+'</td></tr>';
   }).join('');
   const legend = benchmark.possessions > 0 ?
     '<p class="muted mix-legend"><span class="benchmark-marker" aria-hidden="true"></span>'+

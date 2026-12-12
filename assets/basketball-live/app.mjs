@@ -1,6 +1,7 @@
+import {peerBar} from '../fouls/peer-bar.mjs';
 import {foulNames,playFoulType} from '../fouls/foul-types.mjs';
 import {rateColorSignal,scaleColor} from './benchmark-colors.mjs';
-import {crewTendencies,refPercentile} from './officials.mjs?v=4';
+import {crewTendencies,refPercentile} from './officials.mjs?v=5';
 import {descriptors,shootingStats,threePointRateColumn,seasonCounts} from './benchmarks.mjs?v=5';
 import {rate,fmt,unpack} from './metrics.mjs?v=5';
 import {halfBoxes} from './half-box.mjs?v=6';
@@ -257,28 +258,38 @@ async function renderOfficials() {
     const [month,day,y] = easternDay(new Date(event.date)).split('/');
     const cutoff = [y,month.padStart(2,'0'),day.padStart(2,'0')].join('-');
     const {officials,crew,average,peers} = crewTendencies(games,names,cutoff,event.id);
-    if (!officials.some(ref=>ref.games)) {
-      out.textContent = names.join(' · ')+' — No prior assignments in this season’s data.';
-      return;
-    }
-    const refCell = (value,metric,games,shade) => {
-      const percentile = shade && games>=3 ? refPercentile(value,peers[metric]) : null;
-      const display = (metric==='homeMargin' && value>0 ? '+' : '')+fmt(value);
-      if (percentile == null) return display;
-      return '<span class="profile-value" style="background:'+scaleColor(2*percentile-1,true,games/(games+5))+
-        '">'+display+'<small class="ref-percentile">'+Math.round(percentile*100)+'%ile</small></span>';
+    const profiles = crew ? [...officials,{name:'Crew estimate',...crew}] : officials;
+    const limit = values => 5*Math.ceil(Math.max(1,...values.filter(Number.isFinite).map(Math.abs))/5);
+    const totalScale = limit(profiles.flatMap(ref=>[ref.fouls,ref.benchmark.fouls]).concat(average.fouls));
+    const marginScale = limit(profiles.flatMap(ref=>[ref.homeMargin,ref.benchmark.homeMargin]).concat(average.homeMargin));
+    const typeScale = limit(profiles.flatMap(ref=>[...ref.typeRates,...ref.benchmark.typeRates]));
+    const signed = value => (value > 0 ? '+' : '')+fmt(value);
+    const barRow = (label,value,benchmark,scale,percentile,min=0) => {
+      const format = min<0 ? signed : fmt;
+      return '<div class="ref-rate"><div class="ref-rate-values"><span>'+label+'</span><strong>'+format(value)+'</strong>'+
+        (percentile == null ? '' : '<small>'+Math.round(percentile*100)+'%ile</small>')+
+        (Number.isFinite(benchmark) ? '<small>Peer '+format(benchmark)+'</small>' : '')+'</div>'+
+        peerBar(value,benchmark,scale,'Peer benchmark '+format(benchmark)+' per 40 minutes',min)+'</div>';
     };
-    const row = (name,r,summary=false,shade=true)=>'<tr'+(summary?' class="ref-summary"':'')+'><th scope="row">'+escape(name)+
-      '</th><td>'+r.games+'</td><td>'+refCell(r.fouls,'fouls',r.games,shade)+'</td><td>'+
-      refCell(r.homeMargin,'homeMargin',r.homeGames,shade)+'</td></tr>';
-    const typeRow = ref => '<tr><td class="ref-mix" colspan="4">'+(ref.typeGames ?
-      '<small>Foul types / 100 possessions · '+ref.typeGames+' games</small><dl class="ref-type-rates">'+
-      foulNames.map((label,i)=>'<div><dt>'+label+'</dt><dd>'+fmt(ref.typeRates[i])+'</dd></div>').join('')+'</dl>' :
-      '<small>No reconciled foul-type history.</small>')+'</td></tr>';
-    out.innerHTML = '<table><thead><tr><th scope="col">Official</th><th scope="col">Games</th><th scope="col">Fouls / 100</th>'+
-      '<th scope="col" title="Visitor fouls minus home fouls per 100 possessions, excluding neutral sites">Home margin / 100</th></tr></thead><tbody>'+
-      officials.map(ref=>row(ref.name,ref)+typeRow(ref)).join('')+
-      (crew ? row('Crew estimate',crew,true) : '')+row('D-I baseline',average,false,false)+'</tbody></table>';
+    const profile = ref => {
+      const benchmark = ref.benchmark;
+      const isOfficial = officials.includes(ref);
+      const rank = (value,distribution,games) => isOfficial && games>=3 ? refPercentile(value,distribution) : null;
+      const summary = '<summary><span>'+escape(ref.name)+'</span><small>'+ref.games+' '+(ref.games===1?'game':'games')+
+        (ref.games?' · '+fmt(ref.fouls)+' fouls / 40 min':'')+'</small></summary>';
+      const totals = barRow('Combined fouls',ref.fouls,benchmark.fouls,totalScale,rank(ref.fouls,peers.fouls,ref.games))+
+        barRow('Home margin',ref.homeMargin,benchmark.homeMargin,marginScale,
+          rank(ref.homeMargin,peers.homeMargin,ref.homeGames),-marginScale);
+      const types = ref.typeGames ? '<p class="sub">Foul types · '+ref.typeGames+' reconciled '+(ref.typeGames===1?'game':'games')+'</p>'+
+        foulNames.map((label,i)=>barRow(label,ref.typeRates[i],benchmark.typeRates[i],typeScale,
+          rank(ref.typeRates[i],peers.types[i],ref.typeGames))).join('') :
+        '<p class="sub">No reconciled foul-type history.</p>';
+      return '<details class="dashboard-disclosure ref-profile">'+summary+(ref.games?
+        '<div class="ref-rates">'+totals+types+'</div>' : '<p class="sub">No prior assignments in this season’s data.</p>')+'</details>';
+    };
+    out.innerHTML = '<p class="sub">All rates per 40 minutes. Peer ticks pool other D-I crew games. Home margin is visitor fouls minus home fouls at non-neutral sites.</p>'+
+      profiles.map(profile).join('')+
+      (average.games ? '<p class="sub">D-I baseline · '+fmt(average.fouls)+' combined fouls · '+signed(average.homeMargin)+' home margin per 40 minutes</p>' : '');
   } catch {
     if (crewKey !== key) return;
     out.renderedCrew = null;

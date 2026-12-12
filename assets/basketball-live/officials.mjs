@@ -5,27 +5,28 @@ const normalize = name => name.normalize('NFKD').replace(/\p{M}/gu,'')
   .toLowerCase().replace(/[^\p{L}]/gu,'');
 
 function summarize(games) {
-  const totals = {possessions:0, fouls:0, homeGames:0, homePossessions:0, homeMargin:0};
+  const totals = {minutes:0, fouls:0, homeGames:0, homeMinutes:0, homeMargin:0};
   const counts = foulKinds.map(()=>0);
-  let typeGames = 0, typePossessions = 0;
+  let typeGames = 0, typeMinutes = 0;
   for (const game of games) {
+    const minutes = game.minutes ?? 40;
     if (game.clean) {
       typeGames++;
-      typePossessions += game.p;
+      typeMinutes += minutes;
       counts.forEach((_,i)=>{counts[i] += game.ht[i]+game.at[i];});
     }
-    totals.possessions += game.p;
+    totals.minutes += minutes;
     totals.fouls += game.hf + game.af;
     if (game.n) continue;
     totals.homeGames++;
-    totals.homePossessions += game.p;
+    totals.homeMinutes += minutes;
     totals.homeMargin += game.af - game.hf;
   }
   return {
     games:games.length, homeGames:totals.homeGames, typeGames,
-    typeRates:counts.map(count=>typePossessions ? 100*count/typePossessions : null),
-    fouls:totals.possessions ? 100*totals.fouls/totals.possessions : null,
-    homeMargin:totals.homePossessions ? 100*totals.homeMargin/totals.homePossessions : null
+    typeRates:counts.map(count=>typeMinutes ? 40*count/typeMinutes : null),
+    fouls:totals.minutes ? 40*totals.fouls/totals.minutes : null,
+    homeMargin:totals.homeMinutes ? 40*totals.homeMargin/totals.homeMinutes : null
   };
 }
 
@@ -45,13 +46,19 @@ export function crewTendencies(games,names,cutoff,eventId) {
     if (keys.some(key=>members.has(key))) crewGames.push(game);
   }
   const rates = new Map([...assignments].map(([name,games])=>[name,summarize(games)]));
-  const officials = names.map((name,i)=>({name,...(rates.get(keys[i]) ?? summarize([]))}));
+  const officials = names.map((name,i)=>{
+    const worked = new Set(assignments.get(keys[i]) ?? []);
+    return {name,...(rates.get(keys[i]) ?? summarize([])),
+      benchmark:summarize(eligible.filter(game=>!worked.has(game)))};
+  });
+  const workedByCrew = new Set(crewGames);
   const distribution = (metric,count) => [...rates.values()].filter(r=>r[count]>=3).map(r=>r[metric]);
   return {
     officials,
-    crew:names.length===3 && officials.every(ref=>ref.games) ? summarize(crewGames) : null,
+    crew:names.length===3 && officials.every(ref=>ref.games) ? {...summarize(crewGames),benchmark:summarize(eligible.filter(game=>!workedByCrew.has(game)))} : null,
     average:summarize(eligible),
-    peers:{fouls:distribution('fouls','games'),homeMargin:distribution('homeMargin','homeGames')}
+    peers:{fouls:distribution('fouls','games'),homeMargin:distribution('homeMargin','homeGames'),
+      types:foulKinds.map((_,i)=>[...rates.values()].filter(r=>r.typeGames>=3).map(r=>r.typeRates[i]))}
   };
 }
 
