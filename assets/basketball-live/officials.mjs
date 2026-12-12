@@ -1,10 +1,19 @@
+import {foulKinds,reconcileGameTypes} from '../fouls/foul-types.mjs';
+
 // Each observation is a whole game worked by a crew. Whistles are unattributed.
 const normalize = name => name.normalize('NFKD').replace(/\p{M}/gu,'')
   .toLowerCase().replace(/[^\p{L}]/gu,'');
 
 function summarize(games) {
   const totals = {possessions:0, fouls:0, homeGames:0, homePossessions:0, homeMargin:0};
+  const counts = foulKinds.map(()=>0);
+  let typeGames = 0, typePossessions = 0;
   for (const game of games) {
+    if (game.clean) {
+      typeGames++;
+      typePossessions += game.p;
+      counts.forEach((_,i)=>{counts[i] += game.ht[i]+game.at[i];});
+    }
     totals.possessions += game.p;
     totals.fouls += game.hf + game.af;
     if (game.n) continue;
@@ -13,7 +22,8 @@ function summarize(games) {
     totals.homeMargin += game.af - game.hf;
   }
   return {
-    games:games.length, homeGames:totals.homeGames,
+    games:games.length, homeGames:totals.homeGames, typeGames,
+    typeRates:counts.map(count=>typePossessions ? 100*count/typePossessions : null),
     fouls:totals.possessions ? 100*totals.fouls/totals.possessions : null,
     homeMargin:totals.homePossessions ? 100*totals.homeMargin/totals.homePossessions : null
   };
@@ -22,7 +32,7 @@ function summarize(games) {
 export function crewTendencies(games,names,cutoff,eventId) {
   const eligible = [...new Map(games.filter(g=>g.date < cutoff && String(g.id)!==String(eventId) &&
     g.p>0 && Number.isFinite(g.hf) && Number.isFinite(g.af) && g.refs?.length===3)
-    .map(g=>[String(g.id),g])).values()];
+    .map(g=>[String(g.id),reconcileGameTypes(g)])).values()];
   const assignments = new Map();
   const keys = names.map(normalize);
   const crewGames = [];

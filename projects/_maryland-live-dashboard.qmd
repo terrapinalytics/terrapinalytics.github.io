@@ -20,11 +20,18 @@
 </div>
 <p class="sub rate-key factors-key"><span>Vs. team season</span><span class="rate-key-swatch"><span class="rate-gradient" aria-hidden="true"></span>Performance</span><span class="rate-key-swatch"><span class="rate-gradient descriptive-gradient" aria-hidden="true"></span>Lower → higher</span></p>
 <div class="factors" id="factors"></div>
-<div id="game-profile"><details id="team-profiles" class="dashboard-disclosure"><summary>Matchup analysis</summary><div id="profile-body"></div>
-<section id="ref-crew" aria-labelledby="ref-title" hidden>
+<div id="game-profile"><details id="team-profiles" class="dashboard-disclosure"><summary>Matchup analysis</summary><div id="profile-body"></div></details>
+<details id="ref-center" class="dashboard-disclosure">
+<summary>Ref Center</summary>
+<section id="ref-crew" aria-labelledby="ref-title">
 <h2 id="ref-title">Referee crew</h2>
-<div id="ref-stats"></div>
+<div id="ref-stats">Crew assignments pending.</div>
+<p class="sub">Prior games worked by each official’s crew. The feed does not identify who made each call.</p>
 <a href="officiating.html">Explore officiating rates</a>
+</section>
+<section id="live-fouls" aria-labelledby="live-fouls-title">
+<h2 id="live-fouls-title">Game foul rates</h2>
+<div id="live-foul-rates">Foul rates are available after tipoff.</div>
 </section>
 </details></div>
 </section>

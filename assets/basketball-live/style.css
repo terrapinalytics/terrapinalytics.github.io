@@ -173,7 +173,7 @@
 .maryland-live .game-splits button+button{margin-left:0}
 .maryland-live .game-splits button:disabled{opacity:.42;cursor:default}
 .maryland-live #players .team-total>*{background:#f3e9ea;font-weight:750;border-bottom:2px solid #d9bdc3}
-.maryland-live #team-profiles{margin-top:.45rem;padding:.4rem .65rem}
+.maryland-live #team-profiles,.maryland-live #ref-center{margin-top:.45rem;padding:.4rem .65rem}
 .maryland-live #profile-body table{table-layout:fixed;width:100%}
 .maryland-live #profile-body th,.maryland-live #profile-body td{padding:.18rem .12rem;text-align:center;font-size:.8rem}
 .maryland-live #profile-body tbody th,.maryland-live #profile-body thead th[rowspan]{text-align:left;width:30%;white-space:normal}
@@ -267,3 +267,13 @@
 .maryland-live .descriptive-gradient{background:linear-gradient(90deg,var(--bench-blue),var(--bench-neutral),var(--bench-orange))}
 .maryland-live .rate-key-swatch{display:inline-flex;align-items:center;gap:.22rem;font-size:.7rem}
 .maryland-live .rate-key-swatch .rate-gradient{width:2rem}
+
+.maryland-live #live-fouls{margin:.6rem 0;padding:.45rem .65rem;border:1px solid var(--line);border-radius:8px;background:white;font-size:.85rem}
+.maryland-live #live-fouls h2{font-size:1rem;margin:0}
+.maryland-live #live-fouls table{width:100%;table-layout:fixed;white-space:normal;margin-top:.3rem}
+.maryland-live #live-fouls th,.maryland-live #live-fouls td{padding:.22rem .15rem;font-size:.76rem;position:static}
+.maryland-live #live-fouls th:first-child{width:44%}
+.maryland-live #ref-stats .ref-mix{padding:.1rem .15rem .5rem}
+.maryland-live .ref-type-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.25rem .65rem;margin:.25rem 0 0}
+.maryland-live .ref-type-rates div{display:flex;justify-content:space-between;gap:.25rem}
+.maryland-live .ref-type-rates dd{margin:0;font-weight:650}

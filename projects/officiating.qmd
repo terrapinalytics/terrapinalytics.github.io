@@ -12,14 +12,14 @@ toc: false
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/fouls/dashboard.html?v=shared-controls" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/fouls/dashboard.html?v=rate-unit" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/fouls/dashboard.html?v=shared-controls" title="College basketball officiating dashboard" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/fouls/dashboard.html?v=rate-unit" title="College basketball officiating dashboard" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 
 ## How foul rates are counted
 
-Team and referee all-foul rates use box-score totals per 100 estimated possessions. Type-specific rates and foul mixes use games where the type counts reconcile to both team totals. Technicals count when the box-score totals include them. Referee rates describe three-person crews.
+Team and referee all-foul rates use box-score totals. Switch between rates per 100 estimated possessions and per 40 minutes. Older games without recorded durations use 40 minutes. Type-specific rates and foul mixes use games where the type counts reconcile to both team totals. Technicals count when the box-score totals include them. Referee rates describe three-person crews.
 
 Player rates use recorded events per 100 tracked on-court possessions. Historical coverage varies by season. Player rates require tracked lineups and referee rates require named crews.

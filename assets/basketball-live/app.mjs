@@ -1,5 +1,6 @@
+import {foulNames,playFoulType} from '../fouls/foul-types.mjs';
 import {rateColorSignal,scaleColor} from './benchmark-colors.mjs';
-import {crewTendencies,refPercentile} from './officials.mjs?v=3';
+import {crewTendencies,refPercentile} from './officials.mjs?v=4';
 import {descriptors,shootingStats,threePointRateColumn,seasonCounts} from './benchmarks.mjs?v=5';
 import {rate,fmt,unpack} from './metrics.mjs?v=5';
 import {halfBoxes} from './half-box.mjs?v=6';
@@ -230,13 +231,12 @@ function setOfficials(officials,event,year) {
   if (key === crewKey) return;
   crewKey = key;
   crewData = {names,event,year};
-  $('ref-crew').hidden = !names.length;
-  $('ref-stats').textContent = names.join(' · ');
+  $('ref-stats').textContent = names.join(' · ') || 'Crew assignments pending.';
   renderOfficials();
 }
 
 async function renderOfficials() {
-  if (!$('team-profiles').open || !crewData?.names.length) return;
+  if (!$('ref-center').open || !crewData?.names.length) return;
   const {names,event,year} = crewData;
   const key = crewKey;
   const out = $('ref-stats');
@@ -271,15 +271,47 @@ async function renderOfficials() {
     const row = (name,r,summary=false,shade=true)=>'<tr'+(summary?' class="ref-summary"':'')+'><th scope="row">'+escape(name)+
       '</th><td>'+r.games+'</td><td>'+refCell(r.fouls,'fouls',r.games,shade)+'</td><td>'+
       refCell(r.homeMargin,'homeMargin',r.homeGames,shade)+'</td></tr>';
+    const typeRow = ref => '<tr><td class="ref-mix" colspan="4">'+(ref.typeGames ?
+      '<small>Foul types / 100 possessions · '+ref.typeGames+' games</small><dl class="ref-type-rates">'+
+      foulNames.map((label,i)=>'<div><dt>'+label+'</dt><dd>'+fmt(ref.typeRates[i])+'</dd></div>').join('')+'</dl>' :
+      '<small>No reconciled foul-type history.</small>')+'</td></tr>';
     out.innerHTML = '<table><thead><tr><th scope="col">Official</th><th scope="col">Games</th><th scope="col">Fouls / 100</th>'+
       '<th scope="col" title="Visitor fouls minus home fouls per 100 possessions, excluding neutral sites">Home margin / 100</th></tr></thead><tbody>'+
-      officials.map(ref=>row(ref.name,ref)).join('')+
+      officials.map(ref=>row(ref.name,ref)+typeRow(ref)).join('')+
       (crew ? row('Crew estimate',crew,true) : '')+row('D-I baseline',average,false,false)+'</tbody></table>';
   } catch {
     if (crewKey !== key) return;
     out.renderedCrew = null;
     out.textContent = names.join(' · ')+' — Tendencies unavailable.';
   }
+}
+
+function renderLiveFouls(plays,elapsed,state) {
+  const out = $('live-foul-rates');
+  if (state === 'pre' || !elapsed || !plays.length || matchupTeams.length !== 2) {
+    out.textContent = state === 'pre' ? 'Foul rates are available after tipoff.' : 'Play-by-play foul rates are pending.';
+    return;
+  }
+  const counts = new Map(matchupTeams.map(team=>[team.id,foulNames.map(()=>0)]));
+  const seen = new Set();
+  for (const play of plays) {
+    const type = playFoulType(play);
+    if (type < 0 || (play.id != null && seen.has(play.id))) continue;
+    const team = counts.get(String(play.team?.id));
+    if (!team) continue;
+    if (play.id != null) seen.add(play.id);
+    team[type]++;
+  }
+  const row = (label,values) => '<tr><th scope="row">'+label+'</th>'+
+    values.map(count=>'<td>'+fmt(2400*count/elapsed)+' <small>('+count+')</small></td>').join('')+'</tr>';
+  const teamCounts = [...counts.values()];
+  const totals = teamCounts.map(values=>values.reduce((sum,count)=>sum+count,0));
+  const markup = '<p class="sub">'+fmt(elapsed/60)+' minutes played · Rates per 40 minutes (recorded calls)</p>'+
+    '<table><thead><tr><th scope="col">Foul type</th>'+matchupTeams.map(team=>
+      '<th scope="col">'+escape(team.abbreviation)+'</th>').join('')+'</tr></thead><tbody>'+
+    foulNames.map((label,i)=>row(label,teamCounts.map(values=>values[i]))).join('')+
+    row('Total',totals)+'</tbody></table><p class="sub">Unresolved calls have no specific type in the live feed. Play-by-play totals may differ from the box score.</p>';
+  if (out.innerHTML !== markup) out.innerHTML = markup;
 }
 
 function renderFactors(teams,samples) {
@@ -297,13 +329,25 @@ function renderFactors(teams,samples) {
         '" aria-label="'+label+'">'+percent(value)+'</span>'+
         '<span class="factor-bar" style="--team-bar:'+teamColor(team)+'" aria-hidden="true"></span></div>';
     }).join('');
+    const seconds = selectedHalf === 1 ? Math.min(box.elapsed,1200) :
+      selectedHalf === 2 ? Math.min(Math.max(box.elapsed-1200,0),1200) : box.elapsed;
     const details = teams.map(({data})=>raw(data));
+    if (i===3) details.forEach((values,j)=>{
+      const pair = [teams[j].data.opponent.pf,seconds/24];
+      values[2] = {text:fmt(rate(pair)),pair};
+    });
     const headings = teams.map(({team},j)=>'<th scope="col"'+(j===0?' class="md"':'')+'>'+escape(team.abbreviation)+'</th>').join('');
-    const rows = labels.map((label,row)=>'<tr><th scope="row"'+(label==='FD/100'?' class="fd-label" title="Fouls drawn per 100 possessions" aria-label="Fouls drawn per 100 possessions"':'')+'>'+label+'</th>'+details.map((values,j) => {
+    const rows = labels.map((label,row)=>'<tr><th scope="row"'+(label==='FD/100'?' class="fd-label" title="Fouls drawn per 40 minutes" aria-label="Fouls drawn per 40 minutes"':'')+'>'+(label==='FD/100'?'FD/40 min':label)+'</th>'+details.map((values,j) => {
       const {text:value,pair} = values[row];
       const foulRate = label === 'FD/100';
-      const {style,note} = rateComparison(pair,samples.get(teams[j].team.id)?.details[i][row],i===1,
-        foulRate || label==='3P Rate',foulRate ? n=>fmt(n)+' / 100' : percent);
+      const sample = samples.get(teams[j].team.id);
+      const reference = sample?.details[i][row];
+      const [minutes,minuteGames] = sample?.teamSeason?.counts?.[0] ?? [];
+      // The shared feed includes pooled opponent fouls and pooled game minutes.
+      const baseline = foulRate && reference && minuteGames === sample.count ? [reference[0],minutes/0.4] :
+        foulRate ? undefined : reference;
+      const {style,note} = rateComparison(pair,baseline,i===1,
+        foulRate || label==='3P Rate',foulRate ? n=>fmt(n)+' / 40 min' : percent);
       const markup = Array.isArray(value)
         ? '<span class="factor-pair"><span>'+value[0]+'</span><span>'+value[1]+'</span></span>'
         : escape(value);
@@ -439,10 +483,8 @@ async function renderProfiles() {
     out.textContent = 'Profiles unavailable. Reopen to retry.';
   }
 }
-$('team-profiles').ontoggle = () => {
-  renderProfiles();
-  renderOfficials();
-};
+$('team-profiles').ontoggle = renderProfiles;
+$('ref-center').ontoggle = renderOfficials;
 $('profile-body').addEventListener('click',event=>{
   const button = event.target.closest('.profile-factor-toggle');
   if (!button) return;
@@ -457,7 +499,7 @@ function placeProfiles(competition, pregame) {
   const profile = $('team-profiles');
   const slot = $(pregame ? 'pregame-profile' : 'game-profile');
   if (profile.parentElement !== slot) {
-    slot.append(profile);
+    slot.append(profile,$('ref-center'));
     profile.open = pregame;
   }
   renderProfiles();
@@ -670,6 +712,7 @@ async function refresh(pushedGame) {
       selectedTeam = md;
       selectedHalf = 0;
       $('analysis').hidden = true;
+      $('live-foul-rates').textContent = 'Foul rates are available after tipoff.';
       setOfficials(event.competitions[0].officials,event,schedule.season.year);
       renderScore(event,event.competitions[0]);
     }
@@ -697,12 +740,18 @@ async function refresh(pushedGame) {
       const revision = game.feed?.revision;
       if (revision == null || revision !== renderedRevision) {
         renderScore(event,competition,game.plays ?? [],event.competitions[0]);
-        placeProfiles(competition,status?.state === 'pre');
+        const teams = competition.competitors.map(({team})=>({team,data:unpack(game,String(team.id))}));
+        const hasBox = teams.length === 2 && teams.every(t=>t.data);
+        placeProfiles(competition,status?.state === 'pre' || (!box && !hasBox));
         setOfficials(game.officials?.length ? game.officials : competition.officials ?? event.competitions[0].officials,event,schedule.season.year);
-        const teams = matchupTeams.map(team=>({team,data:unpack(game,team.id)}));
-        if (teams.length === 2 && teams.every(t=>t.data)) {
+        const clock = {...event.competitions[0].status,...competition.status,type:status};
+        const elapsed = gameElapsed({...competition,status:clock},game.plays ?? []);
+        renderLiveFouls(game.plays ?? [],elapsed,status?.state);
+        if (hasBox) {
           const samples = box?.samples ?? new Map();
-          box = {teams,samples,halves:halfBoxes(game,competition),elapsed:gameElapsed({...competition,status},game.plays)};
+          const byId = new Map(teams.map(({team,data})=>[String(team.id),data]));
+          box = {teams:matchupTeams.map(team=>({team,data:byId.get(team.id)})),
+            samples,halves:halfBoxes(game,{...competition,status:clock}),elapsed};
           if (!box.halves.has(selectedHalf)) selectedHalf = 0;
           renderSplit();
           $('analysis').hidden = false;
