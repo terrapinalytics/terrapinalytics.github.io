@@ -1,3 +1,4 @@
+import {trackGameView} from '../analytics.mjs?v=1';
 import {teamFoulBenchmarks} from './team-fouls.mjs?v=2';
 import {peerBar} from '../fouls/peer-bar.mjs';
 import {foulNames,playFoulType,reconcileGameTypes} from '../fouls/foul-types.mjs';
@@ -903,6 +904,7 @@ async function refresh(pushedGame) {
     if (type(event)?.state === 'pre' && event !== starting) {
       renderScore(event,event.competitions[0]);
       placeProfiles(event.competitions[0],true);
+      trackGameView(event.id,'pre');
       // Warm the shared cache while the matchup is in its pregame view.
       for (const team of matchupTeams) loadSeason(team.id,event).catch(()=>{});
     } else {
@@ -927,6 +929,7 @@ async function refresh(pushedGame) {
         const teams = competition.competitors.map(({team})=>({team,data:unpack(game,String(team.id))}));
         const hasBox = teams.length === 2 && teams.every(t=>t.data);
         placeProfiles(competition,status?.state === 'pre' || (!box && !hasBox));
+        if (!/suspend|postponed|cancel/i.test(status?.name ?? '')) trackGameView(event.id,status?.state);
         setOfficials(game.officials?.length ? game.officials : competition.officials ?? event.competitions[0].officials,event,schedule.season.year);
         const clock = {...event.competitions[0].status,...competition.status,type:status};
         const elapsed = gameElapsed({...competition,status:clock},game.plays ?? []);

@@ -129,9 +129,24 @@ def stamp_notes(site):
             path.write_text(updated, encoding="utf-8")
 
 
+def include_analytics(site):
+    tag = '<script type="module" src="/assets/analytics.mjs?v=1"></script>'
+    pages = list(site.glob("*.html"))
+    for directory in ("assets", "projects", "articles"):
+        pages.extend((site / directory).rglob("*.html"))
+    for page in pages:
+        original = page.read_text(encoding="utf-8")
+        if tag in original:
+            continue
+        updated = re.sub(r"</head>", lambda m: tag + "\n" + m[0], original, count=1, flags=re.IGNORECASE)
+        if updated != original:
+            page.write_text(updated, encoding="utf-8")
+
+
 if __name__ == "__main__":
     from importlib import import_module
 
     site = Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", "_site"))
     stamp_notes(site)
     import_module("build-spending-coverage").build(site)
+    include_analytics(site)
