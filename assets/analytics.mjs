@@ -1,4 +1,5 @@
-const measurementId = '';
+// GA4 destination configured in Tag Manager container GTM-WQR24479.
+const measurementId = 'G-SM6D7QFFD7';
 let tag;
 
 if (measurementId && window.self === window.top &&
@@ -8,7 +9,10 @@ if (measurementId && window.self === window.top &&
     window.dataLayer.push(arguments);
   };
   tag('js', new Date());
-  tag('config', measurementId);
+  tag('config', measurementId, {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
 
   const script = document.createElement('script');
   script.async = true;
