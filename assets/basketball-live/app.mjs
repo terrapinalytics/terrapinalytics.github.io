@@ -1,4 +1,4 @@
-import {trackGameView} from '../analytics.mjs?v=1';
+import {trackGameView} from '../analytics.mjs?v=2';
 import {teamFoulBenchmarks} from './team-fouls.mjs?v=2';
 import {peerBar} from '../fouls/peer-bar.mjs';
 import {foulNames,playFoulType,reconcileGameTypes} from '../fouls/foul-types.mjs';

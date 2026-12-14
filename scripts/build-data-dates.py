@@ -130,7 +130,7 @@ def stamp_notes(site):
 
 
 def include_analytics(site):
-    tag = '<script type="module" src="/assets/analytics.mjs?v=1"></script>'
+    tag = '<script type="module" src="/assets/analytics.mjs?v=2"></script>'
     pages = list(site.glob("*.html"))
     for directory in ("assets", "projects", "articles"):
         pages.extend((site / directory).rglob("*.html"))
