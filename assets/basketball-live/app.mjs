@@ -594,11 +594,18 @@ async function renderProfiles() {
     const data = await profileData;
     if (profileKey !== key) return;
     const count = Object.keys(data.teams).length;
-    const cell = (value,unit,span=1,divider=false,foulLabel='',direction=0) => {
+    const cbbd = teams.every(t => data.cbbd?.adjusted?.[t.id]) ? data.cbbd : null;
+    const adjusted = cbbd?.adjusted ?? data.adjusted;
+    const ratingCount = cbbd?.ratingsCount ?? data.ratingsCount ?? count;
+    const provider = cbbd ? 'CollegeBasketballData.com' : 'Bart Torvik';
+    const ratingDate = cbbd ? cbbd.retrievedAt.slice(0,10) + ' (retrieved UTC)' :
+      data.ratingsDate ? data.ratingsDate + ' (saved snapshot)' : '';
+    const ratingLink = cbbd ? 'https://collegebasketballdata.com/' : 'https://barttorvik.com/';
+    const cell = (value,unit,span=1,divider=false,foulLabel='',direction=0,denominator=count) => {
       const td = '<td'+(span === 2 ? ' colspan="2"' : '')+(divider ? ' class="matchup-divider"' : '')+'>';
       if (!value) return td+'—</td>';
       const [n,rank] = value;
-      const fraction = (rank-1)/Math.max(1,count-1);
+      const fraction = (rank-1)/Math.max(1,denominator-1);
       const background = scaleColor((1-2*fraction)*(direction || 1),Boolean(direction));
       return td+'<span class="profile-value" style="background:'+background+
         '">'+(foulLabel ? (n/100).toFixed(2) : n.toFixed(1))+unit+' <small>#'+rank+'</small></span>'+(foulLabel ? '<small>'+foulLabel+'</small>' : '')+'</td>';
@@ -612,20 +619,20 @@ async function renderProfiles() {
     }).join('');
     const comparison = '<table class="team-metrics"><thead><tr><th scope="col">Team comparison</th>'+
       teams.map(t=>'<th scope="col">'+escape(t.abbreviation)+'</th>').join('')+'</tr></thead><tbody>'+
-      '<tr class="profile-headline"><th scope="row" title="Opponent-adjusted efficiency margin · Bart Torvik">AdjEM</th>'+
-      teams.map(t=>cell(data.adjusted?.[t.id]?.[2],'')).join('')+'</tr>'+
-      '<tr><th scope="row">T-Rank</th>'+teams.map(t=>'<td>'+(data.adjusted?.[t.id]?.[3] ? '#'+data.adjusted[t.id][3] : '—')+'</td>').join('')+'</tr>'+
+      '<tr class="profile-headline"><th scope="row" title="Opponent-adjusted efficiency margin · '+provider+'">AdjEM</th>'+
+      teams.map(t=>cell(adjusted?.[t.id]?.[2],'',1,false,'',0,ratingCount)).join('')+'</tr>'+
+      '<tr><th scope="row">'+(cbbd ? 'CBBD rank' : 'T-Rank')+'</th>'+teams.map(t=>'<td>'+(adjusted?.[t.id]?.[3] ? '#'+adjusted[t.id][3] : '—')+'</td>').join('')+'</tr>'+
       ['Tempo','Effective height','Roster experience'].map((label,i)=>
         '<tr><th scope="row">'+label+'</th>'+teams.map(t=>cell(data.comparison?.[t.id]?.[i],['','″',' yr'][i],1,false,'',1)).join('')+'</tr>'
       ).join('')+'</tbody></table>';
-    out.innerHTML = comparison+'<p>D-I games through '+escape(data.through)+' · '+count+' teams · Adjusted ratings: <a href="https://barttorvik.com/">T-Rank</a> '+escape(data.ratingsDate ?? '')+'</p>'+
+    out.innerHTML = comparison+'<p>D-I games through '+escape(data.through)+' · '+count+' teams · Adjusted ratings <a href="'+ratingLink+'">'+provider+'</a> '+escape(ratingDate)+'</p>'+
       '<table><colgroup><col class="profile-metric"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>'+
       '<thead><tr><th rowspan="2" scope="col">Metric</th>'+teams.map((t,i)=>
         '<th colspan="2" scope="colgroup" class="matchup-heading group-'+i+'">'+
         escape(t.location || t.displayName)+'<small>Has the ball</small></th>').join('')+'</tr><tr>'+
       teams.map((off,j)=>'<th scope="col"'+(j===1?' class="matchup-divider"':'')+'>'+escape(off.abbreviation)+'<small>Offense</small></th><th scope="col">'+escape(teams[1-j].abbreviation)+'<small>Defense</small></th>').join('')+
-      '</tr></thead><tbody><tr class="profile-headline"><th scope="row" title="Bart Torvik · points per 100 possessions">Adj. efficiency</th>'+
-      teams.map((off,j)=>cell(data.adjusted?.[off.id]?.[0],'',1,j===1)+cell(data.adjusted?.[teams[1-j].id]?.[1],'')).join('')+ '</tr></tbody>'+
+      '</tr></thead><tbody><tr class="profile-headline"><th scope="row" title="'+provider+' · points per 100 possessions">Adj. efficiency</th>'+
+      teams.map((off,j)=>cell(adjusted?.[off.id]?.[0],'',1,j===1,'',0,ratingCount)+cell(adjusted?.[teams[1-j].id]?.[1],'',1,false,'',0,ratingCount)).join('')+ '</tr></tbody>'+
       profileGroups.map(([metric,...components])=> {
         const groupId = 'profile-factor-'+metric;
         return '<tbody><tr class="factor-row"><th scope="row"><button type="button" class="profile-factor-toggle" aria-expanded="false" aria-controls="'+groupId+'">'+

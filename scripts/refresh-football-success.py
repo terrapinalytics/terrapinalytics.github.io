@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import csv
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -21,9 +22,11 @@ SITE = ROOT / 'assets/football-success'
 
 
 def schedule_for(team, year, *, postseason=False):
-    doc = json_from(f'{ESPN}/football/college-football/teams/{team}/schedule?season={year}' + ('&seasontype=3' if postseason else ''))
+    season_type = 3 if postseason else 2
+    url = f'{ESPN}/football/college-football/teams/{team}/schedule?season={year}&seasontype={season_type}'
+    doc = json_from(url)
     if str(doc['team']['id']) != str(team) or (not postseason and not doc['events']):
-        raise ValueError(f'Missing schedule for team {team}')
+        raise ValueError(f'Missing ESPN schedule for team {team}, season {year}, type {season_type}')
     eastern = ZoneInfo('America/New_York')
     rows = []
     for event in doc['events']:
@@ -119,6 +122,17 @@ def main():
         subprocess.run(command, check=True)
 
         after = json.loads((output / 'coverage.json').read_text())
+        for season in after['bySeason']:
+            if season['season'] not in changed_years:
+                continue
+            rows = [row for row in finals if row['season'] == season['season']]
+            canonical = json.dumps(sorted(rows, key=lambda row: (row['id'], row['team'])), sort_keys=True).encode()
+            season['scheduleValidation'] = {
+                'source': (f'{ESPN}/football/college-football/teams/{{team}}/schedule'
+                           if season['season'] >= 2014 else f'{RELEASE}/espn_cfb_schedules/cfb_schedule_{season["season"]}.csv'),
+                'seasonTypes': [2, 3], 'completedTeamGames': len(rows),
+                'sha256': hashlib.sha256(canonical).hexdigest(),
+            }
         if after['asOf'] < before['asOf']:
             raise ValueError('Football coverage date regressed')
         for year in changed_years:
@@ -135,10 +149,13 @@ def main():
                       (SITE / path.relative_to(output)).read_bytes() != path.read_bytes()
                       for path in output.rglob('*') if path.is_file() and path.suffix != '.zip'
                       and path.name != 'coverage.json')
-        coverage_only = lambda index: {**index, 'bySeason': [
-            {k: v for k, v in row.items() if k != 'sources'} for row in index.get('bySeason', [])]}
-        changed = changed or coverage_only(before) != coverage_only(after)
+        def without_timestamp(index):
+            return {key: value for key, value in index.items() if key != 'retrievedAt'}
+
+        changed = changed or without_timestamp(before) != without_timestamp(after)
         if changed:
+            after['retrievedAt'] = datetime.now(ZoneInfo('UTC')).isoformat(timespec='seconds')
+            (output / 'coverage.json').write_text(json.dumps(after, separators=(',', ':')) + '\n')
             shutil.copytree(output, SITE, dirs_exist_ok=True)
             if not previous:
                 shutil.rmtree(SITE / 'teams', ignore_errors=True)

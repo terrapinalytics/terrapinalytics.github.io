@@ -532,3 +532,15 @@ Season,Sport,School,Gender,Type,Shared,Membership,Primary source,Audit status,We
 2025-26,Wrestling,Penn State,Men,Regular season,No,Full member,https://bigten.org/sports/2026/7/15/2025-26_Championship.aspx,Verified against official Big Ten season summary,1.8
 2016-17,Women’s Tennis,Michigan,Women,Regular season,Yes,Full member,https://bigten.org/api/media/file/2026_WTEN_Record_Book.pdf,Independently verified: official Big Ten record book (v9),0.3
 2020-21,Women’s Tennis,Ohio State,Women,Regular season,Yes,Full member,https://bigten.org/api/media/file/2026_WTEN_Record_Book.pdf,Independently verified: official Big Ten record book (v9),0.3
+2026-27,Men’s Cross Country,Oregon,Men,Championship event,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,1.0
+2026-27,Women’s Cross Country,Oregon,Women,Championship event,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,1.0
+2026-27,Field Hockey,Maryland,Women,Regular season,Yes,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,0.6
+2026-27,Field Hockey,Northwestern,Women,Regular season,Yes,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,0.6
+2026-27,Field Hockey,Northwestern,Women,Tournament,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,0.8
+2026-27,Women’s Soccer,Ohio State,Women,Regular season,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,1.2
+2026-27,Women’s Soccer,Purdue,Women,Tournament,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,0.8
+2026-27,Men’s Soccer,Indiana,Men,Regular season,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,1.2
+2026-27,Men’s Soccer,Indiana,Men,Tournament,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,0.8
+2026-27,Women’s Volleyball,Nebraska,Women,Regular season,No,Full member,https://bigten.org/sports/2026/8/7/2026-27_Championships.aspx,Verified against official Big Ten results,1.8
+2026-27,Women’s Volleyball,Nebraska,Women,Tournament,No,Full member,https://bigten.org/news/2026/11/26/nebraska-wins-2026-allstate-big-ten-volleyball-tournament-championship.aspx,Verified against official Big Ten results,1.2
+2026-27,Football,Indiana,Men,Championship event,No,Full member,https://bigten.org/news/2026/12/6/football-hoosiers-repeat-as-big-ten-champions.aspx,Verified against official Big Ten results,5.0

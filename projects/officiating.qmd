@@ -6,6 +6,7 @@ toc: false
 
 ```{=html}
 <p class="data-coverage" id="coverage-officiating"></p>
+<p><a href="/assets/dashboard-publication.json">Coverage counts and published data</a></p>
 ```
 
 {{< include _dashboard-feedback.qmd >}}

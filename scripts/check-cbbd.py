@@ -40,7 +40,7 @@ def valid_number(value):
     return type(value) in (float, int) and isfinite(value)
 
 
-def summarize(rating_rows, stat_rows, season):
+def validate(rating_rows, stat_rows, season):
     ratings = index_season(rating_rows, season)
     stats = index_season(stat_rows, season)
     rating_values = {}
@@ -63,6 +63,11 @@ def summarize(rating_rows, stat_rows, season):
     if len(covered) < 0.95 * len(ratings) or maryland not in covered:
         raise ValueError("Insufficient overlap between CBBD ratings and team profiles")
 
+    return ratings, stats, rating_values, covered, maryland
+
+
+def summarize(rating_rows, stat_rows, season):
+    ratings, stats, rating_values, covered, maryland = validate(rating_rows, stat_rows, season)
     fingerprint = hashlib.sha256(json.dumps(rating_values, sort_keys=True).encode()).hexdigest()
     offense, defense, net, _, _, rank = rating_values[maryland]
     return (

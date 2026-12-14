@@ -10,6 +10,25 @@ toc: false
 
 {{< include _dashboard-feedback.qmd >}}
 
+## Verified coaching changes
+
+Power Four changes confirmed through December 13, 2026. The archived November 27 forecast and its original checkpoints are below.
+
+| Program | Outgoing coach | Incoming coach | Source |
+|---|---|---|---|
+| Baylor | Dave Aranda | Jeff Traylor | [CBS Sports](https://www.cbssports.com/college-football/news/college-football-coaching-carousel-tracker-grades-2026/) |
+| California | Tosh Lupoi | Ron Rivera | [CBS Sports](https://www.cbssports.com/college-football/news/college-football-coaching-carousel-tracker-grades-2026/) |
+| Cincinnati | Scott Satterfield | Jay Hill | [CBS Sports](https://www.cbssports.com/college-football/news/college-football-coaching-carousel-tracker-grades-2026/) |
+| Florida State | Mike Norvell | Glenn Schumann | [CBS Sports](https://www.cbssports.com/college-football/news/college-football-coaching-carousel-tracker-grades-2026/) |
+| Maryland | Mike Locksley | Lance Taylor | [Maryland Athletics](https://umterps.com/news/2026/12/2/maryland-names-lance-taylor-head-football-coach) |
+| Michigan | Kyle Whittingham | Jake Dickert | [Michigan Athletics](https://mgoblue.com/news/2026/12/11/a-new-chapter-in-michigan-football-jake-dickert-named-j-ira-and-nicki-harris-family-head-football-coach) |
+| NC State | Dave Doeren | Philip Rivers | [CBS Sports](https://www.cbssports.com/college-football/news/college-football-coaching-carousel-tracker-grades-2026/) |
+| TCU | Sonny Dykes | Jason Eck | [TCU](https://www.tcu.edu/news/2026/horned-frogs-welcome-jason-eck-as-new-head-football-coach.php) |
+| Wake Forest | Jake Dickert | Search underway | [Wake Forest Athletics](https://godeacs.com/news/2026/12/10/wake-forest-football-update) |
+
+## Archived forecast
+
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/coaching/odds.html?v=shared-controls-rollout" target="_blank" rel="noopener">Open full screen</a>

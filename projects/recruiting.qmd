@@ -10,6 +10,8 @@ page-layout: full
 
 {{< include _dashboard-feedback.qmd >}}
 
+[View the 2027 Composite rankings](https://247sports.com/season/2027-football/compositerecruitrankings/). The geography dashboard still uses classes through 2026 while the 2027 player and location records await validation.
+
 ```{=html}
 <div class="tool-intro">
 <a href="../assets/recruiting/dashboard.html?v=shared-controls-rollout" target="_blank" rel="noopener">Open full screen</a>

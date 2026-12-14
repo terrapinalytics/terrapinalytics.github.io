@@ -95,8 +95,8 @@ def build_notes():
 
     return {
         "athletics-spending-index": f"Headline spending index covers {span(headline_years, lambda year: f'FY{year}')}. Coverage varies by series.",
-        "championships": f"Recorded championships span {span(title_years, season_label)}.",
-        "coaching": f"Coaching odds as of {datestr(read_json(ASSETS / 'coaching/odds.json')['as_of'])}.",
+        "championships": f"Recorded championships span {span(title_years, season_label)}. The latest season is in progress.",
+        "coaching": f"Archived coaching odds as of {datestr(read_json(ASSETS / 'coaching/odds.json')['as_of'])}.",
         "finance": f"NCAA/Knight-Newhouse reporting covers {finance_periods['NCAA']}. EADA reporting covers {finance_periods['EADA']}.",
         "football-officiating": penalties,
         "football-success": f"Play-by-play covers the {span(football_seasons)} seasons, with games through {football_latest}.",

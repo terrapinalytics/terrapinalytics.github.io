@@ -28,3 +28,5 @@ toc: false
 - [Athletics Financials](finance.qmd) [Compare school budgets with conference and Power Four benchmarks across fiscal years.]{.tool-description}
 - [College Athletics Spending Index](athletics-spending-index.qmd) [See how spending on sports, salaries, and facilities has changed over time.]{.tool-description}
 :::
+
+[Published dashboard data and coverage](/assets/dashboard-publication.json)
