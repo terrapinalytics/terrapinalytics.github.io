@@ -1,16 +1,22 @@
 """Build season-to-date D-I profiles from paired hoopR team box scores."""
 import csv
+import hashlib
+from importlib import import_module
 import json
+import os
+import sys
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.error import URLError
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
 
 today = datetime.now(ZoneInfo("America/New_York")).date()
 season = today.year + (today.month >= 10)
-release = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_team_boxscores"
-teams_url = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams?groups=50&limit=1000"
+release = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
+espn = "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball"
+teams_url = f"{espn}/teams?groups=50&limit=1000"
 fields = "field_goals_made field_goals_attempted three_point_field_goals_made three_point_field_goals_attempted total_turnovers offensive_rebounds defensive_rebounds steals free_throws_made free_throws_attempted assists blocks fouls".split()
 
 
@@ -106,19 +112,75 @@ def build(teams, rows, players, bios):
     return {"through":max(dates), "teams":profiles, "comparison":comparison}
 
 
-def season_rows(tag, file):
-    url = f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_{tag}/{file}_{season}.csv"
-    with urlopen(url, timeout=90) as response:
-        return csv.DictReader(response.read().decode().splitlines())
+def read_source(url, manifest, timeout=90):
+    with urlopen(url, timeout=timeout) as response:
+        raw = response.read()
+    manifest.append({'url': url, 'sha256': hashlib.sha256(raw).hexdigest()})
+    return raw
+
+
+def season_rows(tag, file, manifest):
+    url = f"{release}/espn_mens_college_basketball_{tag}/{file}_{season}.csv"
+    return csv.DictReader(read_source(url, manifest).decode().splitlines())
+
+
+def cbbd_matchups(key, profile_ids):
+    cbbd = import_module('check-cbbd')
+    ratings = cbbd.get_rows('/ratings/adjusted', season, key)
+    stats = cbbd.get_rows('/stats/team/season', season, key)
+    teams = cbbd.get_rows('/teams', season, key)
+    _, _, values, covered, maryland = cbbd.validate(ratings, stats, season)
+    crosswalk = {row['id']: row['sourceId'] for row in teams
+                 if row['id'] in values and row['sourceId'] in profile_ids}
+    if (crosswalk.get(maryland) != '120' or len(set(crosswalk.values())) != len(crosswalk)
+            or len(crosswalk) < .95 * len(profile_ids)):
+        raise ValueError('CBBD crosswalk did not reconcile to ESPN Division I teams')
+
+    sources = [{
+        'url': f'{cbbd.BASE_URL}{endpoint}?season={season}',
+        'sha256': hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest(),
+        'hashBasis': 'canonical JSON',
+    } for endpoint, rows in (('/ratings/adjusted', ratings), ('/stats/team/season', stats), ('/teams', teams))]
+    schedule = json.loads(read_source(f'{espn}/teams/120/schedule?season={season}&seasontype=2', sources, 40))
+    ids = {side['team']['id'] for event in schedule['events']
+           for side in event['competitions'][0]['competitors']} & profile_ids
+    if '120' not in ids or len(ids) < 10:
+        raise ValueError('Insufficient Maryland schedule coverage for CBBD ratings')
+    adjusted = {}
+    for team_id, espn_id in crosswalk.items():
+        if espn_id not in ids or team_id not in covered:
+            continue
+        offense, defense, net, offense_rank, defense_rank, net_rank = values[team_id]
+        adjusted[espn_id] = [[round(offense, 1), offense_rank], [round(defense, 1), defense_rank],
+                             [round(net, 1), net_rank], net_rank]
+    if '120' not in adjusted or len(adjusted) < .95 * len(ids):
+        raise ValueError('Insufficient CBBD rating coverage for Maryland and its opponents')
+    return {'adjusted': adjusted, 'ratingsCount': len(values), 'retrievedAt': utc_now(),
+            'expectedMatchupTeams': len(ids), 'sources': sources}
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat(timespec='seconds')
 
 
 if __name__ == "__main__":
-    with urlopen(teams_url, timeout=40) as response:
-        teams = json.load(response)
-    data = build(teams, season_rows("team_boxscores","team_box"),
-                 season_rows("player_boxscores","player_box"), season_rows("player_core","player_core"))
+    sources = []
+    teams = json.loads(read_source(teams_url, sources, 40))
+    data = build(teams, season_rows("team_boxscores", "team_box", sources),
+                 season_rows("player_boxscores", "player_box", sources),
+                 season_rows("player_core", "player_core", sources))
+    data['provenance'] = {'retrievedAt': utc_now(), 'expectedTeams': len(teams['sports'][0]['leagues'][0]['teams']),
+                          'sources': sources}
     ratings = json.loads(Path(__file__).with_name("torvik-ratings.json").read_text())
     if ratings["season"] == season:
         data.update({key: ratings[key] for key in ("ratingsDate", "ratingsCount", "adjusted")})
         data["ratingsDateBasis"] = "retrieved"
+    if key := os.environ.get('CBBD_API_KEY'):
+        try:
+            data['cbbd'] = cbbd_matchups(key, set(data['teams']))
+        except (SystemExit, URLError, TimeoutError, ValueError, KeyError, TypeError) as error:
+            print(f'CBBD matchup ratings unavailable. Using the saved Torvik snapshot. {error}', file=sys.stderr)
+            if summary := os.environ.get('GITHUB_STEP_SUMMARY'):
+                with Path(summary).open('a') as stream:
+                    stream.write('CBBD matchup ratings unavailable. Pages used the saved Torvik snapshot.\n')
     Path("assets/basketball-live/profiles.json").write_text(json.dumps(data, separators=(",",":")))

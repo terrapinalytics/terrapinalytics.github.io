@@ -78,7 +78,7 @@ jobs:
           FOOTBALL: ${{ steps.football.outcome }}
         run: |
           if [[ "$OFFICIATING" == success ]]; then
-            git add assets/fouls/games-2027.json.gz assets/fouls/players-2027.json.gz assets/fouls/meta.json projects/officiating.qmd
+            git add assets/fouls/games-2027.json.gz assets/fouls/players-2027.json.gz assets/fouls/meta.json assets/fouls/coverage-2027.json projects/officiating.qmd
           fi
           if [[ "$FOOTBALL" == success ]]; then
             git add -A assets/football-success
