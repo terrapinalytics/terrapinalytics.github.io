@@ -119,8 +119,9 @@
       "year": 2027,
       "label": "2026–27",
       "games": 1850,
-      "clean": 1628,
-      "crew": 1807
+      "clean": 1690,
+      "crew": 1812,
+      "playerGames": 1783
     }
   ],
   "types": [
