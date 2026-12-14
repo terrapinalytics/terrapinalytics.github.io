@@ -10,6 +10,7 @@ project:
     - "!articles/recruiting-distance.qmd"
   resources:
     - styles.css
+    - assets/analytics.mjs
     - assets/peer-context.js
     - assets/view-tools.js
     - assets/dashboard-options.js
