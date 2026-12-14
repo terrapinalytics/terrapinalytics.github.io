@@ -1,22 +1,19 @@
-// GA4 destination configured in Tag Manager container GTM-WQR24479.
+const containerId = 'GTM-WQR24479';
+// Route game events to the GA4 destination already published in this container.
 const measurementId = 'G-SM6D7QFFD7';
 let tag;
 
-if (measurementId && window.self === window.top &&
+if (window.self === window.top &&
     window.location.hostname === 'terrapinalytics.github.io') {
   window.dataLayer ??= [];
   tag = function () {
     window.dataLayer.push(arguments);
   };
-  tag('js', new Date());
-  tag('config', measurementId, {
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-  });
+  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
 
   const script = document.createElement('script');
   script.async = true;
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
+  script.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(containerId);
   document.head.append(script);
 }
 
@@ -30,5 +27,5 @@ export function trackGameView(eventId, state) {
   if (gameViews.has(key)) return;
 
   gameViews.add(key);
-  tag('event', 'game_view', {game_id: gameId, game_status: gameStatus});
+  tag('event', 'game_view', {send_to: measurementId, game_id: gameId, game_status: gameStatus});
 }
