@@ -1,5 +1,5 @@
 {
-  "through": "2026-12-13",
+  "through": "2026-12-14",
   "seasons": [
     {
       "year": 2011,
@@ -118,10 +118,10 @@
     {
       "year": 2027,
       "label": "2026–27",
-      "games": 1850,
-      "clean": 1690,
-      "crew": 1812,
-      "playerGames": 1783
+      "games": 1861,
+      "clean": 1736,
+      "crew": 1823,
+      "playerGames": 1831
     }
   ],
   "types": [
@@ -133,7 +133,7 @@
     "technical",
     "unknown"
   ],
-  "typesThrough": "2026-12-12",
-  "crewThrough": "2026-12-13",
-  "playersThrough": "2026-12-12"
+  "typesThrough": "2026-12-13",
+  "crewThrough": "2026-12-14",
+  "playersThrough": "2026-12-13"
 }
