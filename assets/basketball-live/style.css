@@ -203,10 +203,10 @@
 .maryland-live #pregame-profile:not(:empty){margin-bottom:.35rem}
 
 .maryland-live #profile-body .profile-metric{width:27%}
-.maryland-live #profile-body .matchup-heading{background:#86142a;color:#fff;font-weight:750;line-height:1.16;padding:.45rem .2rem}
-.maryland-live #profile-body .matchup-heading.group-1{background:#293747;border-left:2px solid #fff}
+.maryland-live #profile-body .matchup-heading,.maryland-live #team-foul-comparison .matchup-heading{background:#86142a;color:#fff;font-weight:750;line-height:1.16;padding:.45rem .2rem}
+.maryland-live #profile-body .matchup-heading.group-1,.maryland-live #team-foul-comparison .matchup-heading.group-1{background:#293747;border-left:2px solid #fff}
 .maryland-live #profile-body thead small{display:block;font-size:.68rem;font-weight:500}
-.maryland-live #profile-body .matchup-divider{border-left:2px solid #d4c8c1}
+.maryland-live #profile-body .matchup-divider,.maryland-live #team-foul-comparison .matchup-divider{border-left:2px solid #d4c8c1}
 .maryland-live #profile-body .profile-headline>*{background:#332429;color:#fff;font-weight:750;padding-block:.38rem}
 .maryland-live #profile-body .profile-headline .profile-value{min-width:70%;font-weight:750}
 .maryland-live #profile-body .factor-row>*{border-top:1px solid #d4c8c1;padding-block:.29rem}
@@ -216,9 +216,9 @@
 
 .maryland-live #profile-body .team-metrics th:first-child{width:27%;white-space:normal}
 .maryland-live #profile-body .team-metrics thead th{border-top:0}
-.maryland-live #profile-body .profile-factor-toggle{width:100%;border:0;background:transparent;font:inherit;text-align:left;padding:.2rem 0}
-.maryland-live #profile-body .profile-factor-toggle::before{content:"▸";margin-right:.18em}
-.maryland-live #profile-body .profile-factor-toggle[aria-expanded=true]::before{content:"▾"}
+.maryland-live #team-profiles .profile-factor-toggle{width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:.2rem 0}
+.maryland-live #team-profiles .profile-factor-toggle::before{content:"▸";margin-right:.18em}
+.maryland-live #team-profiles .profile-factor-toggle[aria-expanded=true]::before{content:"▾"}
 
 .maryland-live #ref-crew{margin:.6rem 0;padding:.45rem .65rem;border:1px solid var(--line);border-radius:8px;background:white;font-size:.85rem}
 .maryland-live #ref-crew h2{font-size:1rem;margin:0}
@@ -271,11 +271,13 @@
 .maryland-live .ref-rate-negative .peer-bar-fill{background:#bd777b}
 
 .maryland-live #team-fouls{margin:.6rem 0;padding:.45rem .65rem}
-.maryland-live #team-fouls label{display:block;margin:.55rem 0;font-size:.85rem}
 .maryland-live #team-foul-comparison table{width:100%;table-layout:fixed;white-space:normal}
 .maryland-live #team-foul-comparison td,.maryland-live #team-foul-comparison th{padding:.35rem .25rem;font-size:.76rem;position:static}
-.maryland-live #team-foul-comparison th:first-child{width:34%;text-align:left}
-.maryland-live #team-foul-comparison thead th:not(:first-child){background:#293747;color:#fff}
+.maryland-live #team-foul-comparison .profile-metric{width:27%}
+.maryland-live #team-foul-comparison tbody th,.maryland-live #team-foul-comparison th[rowspan]{text-align:left;white-space:normal}
+.maryland-live #team-foul-comparison td,.maryland-live #team-foul-comparison thead th{text-align:center}
+.maryland-live #team-foul-comparison thead th[rowspan]{text-align:left}
+.maryland-live #team-foul-comparison thead th{white-space:normal}
 .maryland-live #team-foul-comparison th small,.maryland-live #team-foul-comparison td>small{display:block;font-size:.68rem}
 .maryland-live #team-foul-comparison th small{text-transform:capitalize}
 .maryland-live #team-foul-comparison .profile-headline>*{background:#332429;color:#fff}
@@ -293,6 +295,7 @@
 .maryland-live .ref-pivot th,.maryland-live .ref-pivot td{position:static;text-align:left;vertical-align:top;padding:.4rem .45rem;min-width:5.75rem;font-size:.76rem}
 .maryland-live .ref-pivot tr>:first-child{position:sticky;left:0;z-index:1;min-width:6.25rem;background:#fff;box-shadow:1px 0 var(--line)}
 .maryland-live .ref-pivot .ref-crew-estimate>*{background:#f6efec}
+.maryland-live .ref-pivot .ref-foul-type th{padding-left:1.2rem;color:var(--muted);font-weight:500}
 .maryland-live .ref-pivot th small{display:block;font-weight:400}
 .maryland-live .ref-pivot-value{display:flex;gap:.3rem;flex-wrap:wrap;align-items:baseline;margin-bottom:.3rem}
 .maryland-live .ref-pivot-value small{color:var(--muted)}

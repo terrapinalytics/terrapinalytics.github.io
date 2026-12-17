@@ -7,7 +7,7 @@ import {crewTendencies,refPercentile} from './officials.mjs?v=6';
 import {descriptors,shootingStats,threePointRateColumn,seasonCounts} from './benchmarks.mjs?v=5';
 import {rate,fmt,unpack} from './metrics.mjs?v=5';
 import {halfBoxes} from './half-box.mjs?v=6';
-import {scoreTrend,periodLabel,trendSnapshot,clockSeconds,gameElapsed} from './score-trend.mjs?v=9';
+import {scoreTrend,periodLabel,trendSnapshot,clockSeconds,gameElapsed} from './score-trend.mjs?v=10';
 
 import {feedOrigin as api, gameOnDay, nextEasternMidnight, easternDay} from './game-day.mjs';
 const md = '120';
@@ -165,7 +165,7 @@ function renderTrend(trend,sides) {
     y(scoreMargin(run.scores))+'%">'+(i+1)+'</span>').join('');
   const runLabels = runs.map((run,i)=>'<li><b>'+(i+1)+'</b> '+escape(sides[run.team].team.abbreviation)+
     ' <strong>'+run.points+'–'+run.allowed+'</strong>'+
-    (run.allowed ? ' <span>incl. '+run.killshots.map(points=>points+'–0').join(', ')+'</span>' : '')+
+    (run.allowed ? ' <span>incl. '+run.killshots.map(points=>points+'–0').join(' and ')+'</span>' : '')+
     ' <span>'+escape(periodLabel(run.period)+' '+run.clock)+'</span></li>').join('');
   const breaks = [1200,2400].filter(t=>t<end);
   for (let time=2700;time<end;time+=300) breaks.push(time);
@@ -319,19 +319,22 @@ async function renderOfficials() {
         peerBar(Math.abs(value),Number.isFinite(benchmark) ? Math.abs(benchmark) : benchmark,
           scale,'Peer benchmark '+format(benchmark)+' per 40 minutes')+'</td>';
     };
-    const table = (headers,renderCells) => '<div class="ref-pivot-scroll" role="region" aria-label="Referee crew comparison" tabindex="0">'+
-      '<table class="ref-pivot"><caption>Per 40 minutes</caption><thead><tr><th scope="col">Official</th>'+headers+
-      '</tr></thead><tbody>'+profiles.map((ref,i)=>
-        '<tr'+(crew && i===0?' class="ref-crew-estimate"':'')+'><th scope="row">'+escape(ref.name)+
-        '<small>'+ref.games+' '+(ref.games===1?'game':'games')+'</small></th>'+renderCells(ref)+'</tr>'
-      ).join('')+'</tbody></table></div>';
-    const summary = table(
-      '<th scope="col">Combined fouls</th><th scope="col" title="Visitor fouls minus home fouls at non-neutral sites">Home margin</th>',
-      ref=>cell(ref.fouls,ref.benchmark.fouls,totalScale,peers.fouls,ref.games)+
-        cell(ref.homeMargin,ref.benchmark.homeMargin,marginScale,peers.homeMargin,ref.homeGames,true));
-    const breakdown = table(foulLabels.map(label=>'<th scope="col">'+label+'</th>').join(''),
-      ref=>ref.typeRates.map((value,i)=>cell(value,ref.benchmark.typeRates[i],typeScale,peers.types[i],ref.typeGames)).join(''));
-    out.innerHTML = summary+'<details class="dashboard-disclosure"><summary>Fouls by type</summary>'+breakdown+'</details>';
+    const rows = profiles.map((ref,i)=>{
+      const groupId = 'ref-foul-types-'+i;
+      const classes = crew && i===0 ? ' class="ref-crew-estimate"' : '';
+      return '<tbody><tr'+classes+'><th scope="row"><button type="button" class="profile-factor-toggle" aria-expanded="false" aria-controls="'+groupId+'">'+
+        escape(ref.name)+'</button><small>'+ref.games+' '+(ref.games===1?'game':'games')+'</small></th>'+
+        cell(ref.fouls,ref.benchmark.fouls,totalScale,peers.fouls,ref.games)+
+        cell(ref.homeMargin,ref.benchmark.homeMargin,marginScale,peers.homeMargin,ref.homeGames,true)+'</tr></tbody>'+
+        '<tbody id="'+groupId+'" hidden>'+foulLabels.map((label,j)=>
+          '<tr class="ref-foul-type"><th scope="row">'+label+'</th>'+
+          cell(ref.typeRates[j],ref.benchmark.typeRates[j],typeScale,peers.types[j],ref.typeGames)+
+          '<td>—</td></tr>').join('')+'</tbody>';
+    }).join('');
+    out.innerHTML = '<div class="ref-pivot-scroll" role="region" aria-label="Referee crew comparison" tabindex="0">'+
+      '<table class="ref-pivot"><caption>Per 40 minutes</caption><thead><tr><th scope="col">Official</th>'+
+      '<th scope="col">Combined fouls</th><th scope="col" title="Visitor fouls minus home fouls at non-neutral sites">Home margin</th>'+
+      '</tr></thead>'+rows+'</table></div>';
   } catch {
     if (crewKey !== key) return;
     out.renderedCrew = null;
@@ -366,25 +369,19 @@ let teamFoulRequest;
 async function renderTeamFouls() {
   if (!$('team-profiles').open || !$('team-fouls').open || matchupTeams.length!==2 || crewData?.event.id!==active) return;
   const {event,year} = crewData;
-  const view = $('team-foul-direction');
   const out = $('team-foul-comparison');
-  const direction = Number(view.value);
-  const [offense,defense] = direction ? [1,0] : [0,1];
-  const [off,def] = [matchupTeams[offense],matchupTeams[defense]];
-  const names = matchupTeams.map(team=>team.abbreviation);
-  view.options[0].textContent = names[0]+' drawn / '+names[1]+' committed';
-  view.options[1].textContent = names[1]+' drawn / '+names[0]+' committed';
+  const matchup = matchupTeams;
   const request = teamFoulRequest = {};
   out.textContent = 'Loading season foul rates…';
   try {
     const games = await loadOfficialGames(year);
     if (teamFoulRequest!==request || active!==event.id) return;
     const {teams,peer,peers} = matchupFoulBenchmarks(games,event);
-    const matchups = [[off,teams[offense],'drawn'],[def,teams[defense],'committed']];
-    if (!matchups.some(([,sample])=>sample.games)) {
+    if (!teams.some(sample=>sample.games)) {
       out.textContent = 'No prior games with a complete foul breakdown.';
       return;
     }
+    const matchups = matchup.flatMap((team,i)=>[[team,teams[i],'drawn'],[matchup[1-i],teams[1-i],'committed']]);
     const profiles = matchups.map(([team,sample,role])=>({
       label:team.abbreviation, role,
       values:groupFoulRates(sample[role].slice(0,-1),sample[role].at(-1)),
@@ -393,16 +390,20 @@ async function renderTeamFouls() {
         peers.map(profile=>groupFoulRates(profile[role].slice(0,-1),profile[role].at(-1))) : []
     }));
     out.innerHTML = '<p class="sub">Season fouls per 40 minutes before tipoff. Percentiles compare teams with at least three qualifying games.</p>'+
-      '<table class="team-metrics"><thead><tr><th scope="col">Foul type</th>'+
-      profiles.map(profile=>'<th scope="col">'+escape(profile.label)+'<small>'+profile.role+'</small></th>').join('')+
+      '<table class="team-metrics"><colgroup><col class="profile-metric"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>'+
+      '<thead><tr><th rowspan="2" scope="col">Foul type</th>'+matchup.map((team,i)=>
+        '<th colspan="2" scope="colgroup" class="matchup-heading group-'+i+'">When '+escape(team.abbreviation)+' has the ball</th>').join('')+
+      '</tr><tr>'+profiles.map((profile,i)=>'<th scope="col"'+(i===2?' class="matchup-divider"':'')+'>'+
+        escape(profile.label)+'<small>'+profile.role+'</small></th>').join('')+
       '</tr></thead><tbody>'+foulRows.map((label,i)=>
-        '<tr'+(i===0?' class="profile-headline"':'')+'><th scope="row">'+label+'</th>'+profiles.map(profile=>{
+        '<tr'+(i===0?' class="profile-headline"':'')+'><th scope="row">'+label+'</th>'+profiles.map((profile,j)=>{
+          const td = j===2 ? '<td class="matchup-divider">' : '<td>';
           const value = profile.values[i];
-          if (value==null) return '<td>—</td>';
+          if (value==null) return td+'—</td>';
           const percentile = refPercentile(value,profile.distribution.map(rates=>rates[i]));
           const background = percentile==null ? '#f3eeea' : scaleColor(2*percentile-1,true);
           const average = profile.averages[i];
-          return '<td><span class="profile-value" style="background:'+background+'">'+fmt(value)+
+          return td+'<span class="profile-value" style="background:'+background+'">'+fmt(value)+
             (percentile==null ? '' : ' <small>'+Math.round(100*percentile)+'%ile</small>')+'</span>'+
             (average==null ? '' : '<small>D-I '+fmt(average)+'</small>')+'</td>';
         }).join('')+'</tr>').join('')+'</tbody></table>';
@@ -527,7 +528,7 @@ function renderFactors(teams,samples) {
       values[2] = {text:fmt(rate(pair)),pair};
     });
     const headings = teams.map(({team},j)=>'<th scope="col"'+(j===0?' class="md"':'')+'>'+escape(team.abbreviation)+'</th>').join('');
-    const rows = labels.map((label,row)=>'<tr><th scope="row"'+(label==='FD/100'?' class="fd-label" title="Fouls drawn per 40 minutes" aria-label="Fouls drawn per 40 minutes"':'')+'>'+(label==='FD/100'?'FD/40 min':label)+'</th>'+details.map((values,j) => {
+    const rows = labels.map((label,row)=>'<tr><th scope="row"'+(label==='FD/100'?' class="fd-label" title="Fouls drawn per 40 minutes" aria-label="Fouls drawn per 40 minutes"':'')+'>'+(label==='FD/100'?'FD/40':label)+'</th>'+details.map((values,j) => {
       const {text:value,pair} = values[row];
       const foulRate = label === 'FD/100';
       const sample = samples.get(teams[j].team.id);
@@ -690,7 +691,6 @@ function openGameFoulLink() {
 openGameFoulLink();
 window.addEventListener('hashchange',openGameFoulLink);
 $('team-fouls').ontoggle = renderTeamFouls;
-$('team-foul-direction').onchange = renderTeamFouls;
 $('team-profiles').ontoggle = () => {
   renderProfiles();
   renderTeamFouls();
@@ -698,7 +698,7 @@ $('team-profiles').ontoggle = () => {
   renderFinalFouls();
   if ($('team-profiles').open) drawLiveFoulSnapshot();
 };
-$('profile-body').addEventListener('click',event=>{
+$('team-profiles').addEventListener('click',event=>{
   const button = event.target.closest('.profile-factor-toggle');
   if (!button) return;
   const rows = $(button.getAttribute('aria-controls'));

@@ -28,7 +28,6 @@
 </section>
 <details id="team-fouls" class="dashboard-disclosure">
 <summary>Team foul tendencies</summary>
-<label>Matchup direction <select id="team-foul-direction" class="dashboard-field"><option value="0">Maryland drawn / opponent committed</option><option value="1">Opponent drawn / Maryland committed</option></select></label>
 <div id="team-foul-comparison"></div>
 </details>
 <details id="live-fouls" class="dashboard-disclosure" hidden>
@@ -54,6 +53,7 @@
 <details class="dashboard-disclosure"><summary>Sources and methodology</summary>
 <p>Team eFG% = (FGM + 0.5 × 3PM) / FGA. TO% = TO / estimated possessions, where possessions = FGA − ORB + TO + 0.475 × FTA. OR% = ORB / (ORB + opponent DRB). DR% = DRB / (DRB + opponent ORB). FT rate = FTA / FGA. 3P rate = 3PA / FGA. Team rebound totals follow the ESPN box score. The turnover breakdown uses opponent steals and the remaining turnovers. Each percentage uses estimated offensive possessions as its denominator.</p>
 <p>Player eFG% uses their own attempts. Player TO% uses TO / (FGA + 0.475 × FTA + TO), and player FT rate uses their own FTA / FGA. Player OR% and DR% divide the player’s rebounds by estimated opportunities while on the floor. Opportunities use player-credited rebounds on each end (own ORB + opponent DRB, or own DRB + opponent ORB), multiplied by five times the player’s minutes divided by total reported team player minutes. Blank rates indicate unavailable data or a zero denominator. Individual ORtg requires at least two estimated possessions and a valid estimate of points produced.</p>
+<p>Scoring runs start with at least 10 unanswered points. Overlapping runs by the same team merge, as do consecutive runs in the same period separated by at most 90 seconds and four opponent points.</p>
 <p>Half splits use recorded plays and substitutions. Half minutes and player rebound rates may be blank when lineup coverage is incomplete. Total uses the official box score and includes overtime.</p>
 <p>Colors compare with season rates pooled from available completed games before the displayed matchup. Red–green indicates performance. Lower turnover rates receive green shading. For descriptive metrics, blue means lower and orange means higher. Rates with no season comparison are neutral. In the player box, OR% is above DR%.</p>
 </details>
