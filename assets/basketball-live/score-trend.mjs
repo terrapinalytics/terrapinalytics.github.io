@@ -2,6 +2,8 @@ const HALF = 20 * 60;
 const OVERTIME = 5 * 60;
 const KILLSHOT_POINTS = 10;
 const RUN_WINDOW = 4 * 60;
+const RUN_GAP_SECONDS = 90;
+const RUN_GAP_POINTS = 4;
 const periodLength = period => period <= 2 ? HALF : OVERTIME;
 const periodStart = period => period <= 2 ? (period-1)*HALF : 2*HALF+(period-3)*OVERTIME;
 export const periodLabel = period => period <= 2 ? period+'H' : period === 3 ? 'OT' : (period-2)+'OT';
@@ -40,16 +42,36 @@ const playScore = (play,side) => {
   return score != null && /^\d+$/.test(String(score)) ? Number(score) : null;
 };
 
-function extendRun(points,scoringTeams,team,first,last) {
-  const opponent = 1-team;
-  const period = points[first].period;
-  const duration = (start,end) => points[end].time-points[start].time;
-  const runAt = (start,end) => ({
+function runAt(points,team,start,end) {
+  return {
     start,end,team,
     points:points[end].scores[team]-points[start-1].scores[team],
-    allowed:points[end].scores[opponent]-points[start-1].scores[opponent]
-  });
-  let best = runAt(first,last);
+    allowed:points[end].scores[1-team]-points[start-1].scores[1-team]
+  };
+}
+
+function orderSimultaneousScores(points) {
+  const follows = (a,b) => b.scores.every((score,i)=>score>=a.scores[i]);
+  for (let first=1; first<points.length;) {
+    let end = first+1;
+    while (points[end]?.time===points[first].time && points[end].period===points[first].period) end++;
+    if (end-first>1) {
+      // ESPN can deliver an and-one free throw before its basket at the same clock reading.
+      const ordered = points.slice(first,end).sort((a,b)=>(a.scores[0]+a.scores[1])-(b.scores[0]+b.scores[1]));
+      if (points[end] && follows(points[first-1],ordered[0]) && follows(ordered.at(-1),points[end]) &&
+          ordered.every((point,i)=>!i || follows(ordered[i-1],point))) {
+        points.splice(first,ordered.length,...ordered);
+      }
+    }
+    first = end;
+  }
+  return points.filter((point,i)=>!i || point.scores.some((score,side)=>score!==points[i-1].scores[side]));
+}
+
+function extendRun(points,scoringTeams,team,first,last) {
+  const period = points[first].period;
+  const duration = (start,end) => points[end].time-points[start].time;
+  let best = runAt(points,team,first,last);
   const swing = run => run.points-run.allowed;
   const inPeriod = i => points[i]?.period === period && scoringTeams[i] >= 0;
   if (points[last].period !== period || duration(first,last) > RUN_WINDOW) return best;
@@ -58,7 +80,7 @@ function extendRun(points,scoringTeams,team,first,last) {
     if (scoringTeams[start] !== team) continue;
     for (let end = last; inPeriod(end) && duration(start,end) <= RUN_WINDOW; end++) {
       if (scoringTeams[end] !== team) continue;
-      const candidate = runAt(start,end);
+      const candidate = runAt(points,team,start,end);
       if (swing(candidate) > swing(best) || (swing(candidate) === swing(best) &&
           duration(start,end) < duration(best.start,best.end))) best = candidate;
     }
@@ -72,7 +94,7 @@ function scoringRuns(points) {
     const [a,b] = scores.map((score,k)=>score-points[i-1].scores[k]);
     return a > 0 && b === 0 ? 0 : b > 0 && a === 0 ? 1 : -1;
   });
-  const runs = new Map();
+  const runs = [];
   let first = 1;
   for (let last = 1; last < points.length; last++) {
     const team = scoringTeams[last];
@@ -81,14 +103,23 @@ function scoringRuns(points) {
       const unanswered = points[last].scores[team]-points[first-1].scores[team];
       if (unanswered >= KILLSHOT_POINTS) {
         const run = extendRun(points,scoringTeams,team,first,last);
-        const key = run.start+':'+run.end;
-        if (!runs.has(key)) runs.set(key,{...run,killshots:[]});
-        runs.get(key).killshots.push(unanswered);
+        const previous = runs.at(-1);
+        // Keep the individual killshots, but count every point in the combined span only once.
+        if (previous?.team===team && points[previous.end].period===points[run.start].period &&
+            points[run.start].time-points[previous.end].time<=RUN_GAP_SECONDS &&
+            points[run.start-1].scores[1-team]-points[previous.end].scores[1-team]<=RUN_GAP_POINTS) {
+          runs[runs.length-1] = {
+            ...runAt(points,team,Math.min(previous.start,run.start),Math.max(previous.end,run.end)),
+            killshots:[...previous.killshots,unanswered]
+          };
+        } else {
+          runs.push({...run,killshots:[unanswered]});
+        }
       }
     }
     first = last+1;
   }
-  return [...runs.values()].sort((a,b)=>a.end-b.end).map(({end,...run}) => {
+  return runs.sort((a,b)=>a.end-b.end).map(({end,...run}) => {
     const {time,scores,period,clock} = points[end];
     return {...run,end:time,scores,period,clock};
   });
@@ -101,7 +132,7 @@ export function scoreTrend(plays,sides,status) {
   const counters = sides.map(()=>({fouls:0,timeoutsRemaining:4}));
   const timeouts = sides.map(()=>[]);
   const byTeam = new Map(sides.map(({team},i)=>[String(team.id),i]));
-  const points = [{time:0,scores:[0,0]}];
+  let points = [{time:0,scores:[0,0]}];
   let latest = 0;
 
   for (const play of plays) {
@@ -125,6 +156,7 @@ export function scoreTrend(plays,sides,status) {
     if (scores.every((score,i)=>score===previous[i])) continue;
     points.push({time:latest,scores,period:playPeriod,clock:play.clock.displayValue});
   }
+  points = orderSimultaneousScores(points);
   const runs = scoringRuns(points);
 
   // Three 30s and one 60s. At most two 30s survive halftime; each OT adds one timeout.
