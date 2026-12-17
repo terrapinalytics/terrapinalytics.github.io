@@ -20,22 +20,20 @@
 </div>
 <p class="sub rate-key factors-key"><span>Vs. team season</span><span class="rate-key-swatch"><span class="rate-gradient" aria-hidden="true"></span>Performance</span><span class="rate-key-swatch"><span class="rate-gradient descriptive-gradient" aria-hidden="true"></span>Lower → higher</span></p>
 <div class="factors" id="factors"></div>
-<div id="game-profile"><details id="team-profiles" class="dashboard-disclosure"><summary>Matchup analysis</summary><div id="profile-body"></div></details>
-<details id="ref-center" class="dashboard-disclosure">
-<summary>Ref Center</summary>
+<div id="game-profile"><details id="team-profiles" class="dashboard-disclosure"><summary>Matchup analysis</summary><div id="profile-body"></div>
 <section id="ref-crew" aria-labelledby="ref-title">
 <h2 id="ref-title">Referee crew</h2>
 <div id="ref-stats">Crew assignments pending.</div>
 <a href="officiating.html">Explore officiating rates</a>
 </section>
 <details id="team-fouls" class="dashboard-disclosure">
-<summary>Team Analysis</summary>
+<summary>Team foul tendencies</summary>
 <label>Matchup direction <select id="team-foul-direction" class="dashboard-field"><option value="0">Maryland drawn / opponent committed</option><option value="1">Opponent drawn / Maryland committed</option></select></label>
 <div id="team-foul-comparison"></div>
 </details>
-<details id="live-fouls" class="dashboard-disclosure">
+<details id="live-fouls" class="dashboard-disclosure" hidden>
 <summary id="live-fouls-title">Game foul rates</summary>
-<div id="live-foul-rates">Foul rates are available after tipoff.</div>
+<div id="live-foul-rates"></div>
 </details>
 </details></div>
 </section>

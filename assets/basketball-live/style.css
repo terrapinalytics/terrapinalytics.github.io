@@ -173,7 +173,7 @@
 .maryland-live .game-splits button+button{margin-left:0}
 .maryland-live .game-splits button:disabled{opacity:.42;cursor:default}
 .maryland-live #players .team-total>*{background:#f3e9ea;font-weight:750;border-bottom:2px solid #d9bdc3}
-.maryland-live #team-profiles,.maryland-live #ref-center{margin-top:.45rem;padding:.4rem .65rem}
+.maryland-live #team-profiles{margin-top:.45rem;padding:.4rem .65rem}
 .maryland-live #profile-body table{table-layout:fixed;width:100%}
 .maryland-live #profile-body th,.maryland-live #profile-body td{padding:.18rem .12rem;text-align:center;font-size:.8rem}
 .maryland-live #profile-body tbody th,.maryland-live #profile-body thead th[rowspan]{text-align:left;width:30%;white-space:normal}
@@ -274,10 +274,13 @@
 .maryland-live #team-fouls label{display:block;margin:.55rem 0;font-size:.85rem}
 .maryland-live #team-foul-comparison table{width:100%;table-layout:fixed;white-space:normal}
 .maryland-live #team-foul-comparison td,.maryland-live #team-foul-comparison th{padding:.35rem .25rem;font-size:.76rem;position:static}
-.maryland-live #team-foul-comparison th:first-child{width:34%}
-.maryland-live #team-foul-comparison .peer-bar{margin:.3rem .15rem .15rem 0}
+.maryland-live #team-foul-comparison th:first-child{width:34%;text-align:left}
+.maryland-live #team-foul-comparison thead th:not(:first-child){background:#293747;color:#fff}
+.maryland-live #team-foul-comparison th small,.maryland-live #team-foul-comparison td>small{display:block;font-size:.68rem}
+.maryland-live #team-foul-comparison th small{text-transform:capitalize}
+.maryland-live #team-foul-comparison .profile-headline>*{background:#332429;color:#fff}
 
-.maryland-live #live-fouls .foul-team-table th:first-child,.maryland-live #team-foul-comparison .foul-team-table th:first-child{width:30%}
+.maryland-live #live-fouls .foul-team-table th:first-child{width:30%}
 .maryland-live .foul-team-table td,.maryland-live .foul-team-table th{text-align:left;vertical-align:top}
 .maryland-live .foul-team-bar{margin:.3rem 0 .65rem}
 .maryland-live .foul-team-bar-values{display:flex;gap:.25rem .55rem;flex-wrap:wrap;align-items:baseline;margin-bottom:.3rem}
