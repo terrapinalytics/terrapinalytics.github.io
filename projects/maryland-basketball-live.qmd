@@ -9,8 +9,8 @@ toc: false
 {{< include _maryland-live-dashboard.qmd >}}
 
 ```{=html}
-<link rel="stylesheet" href="../assets/basketball-live/style.css?v=extended-runs">
+<link rel="stylesheet" href="../assets/basketball-live/style.css?v=box-score-disclosure">
 <link rel="stylesheet" href="../assets/fouls/peer-bar.css">
 <link rel="stylesheet" href="../assets/dashboard-controls.css?v=rollout">
-<script type="module" src="../assets/basketball-live/app.mjs?v=extended-runs"></script>
+<script type="module" src="../assets/basketball-live/app.mjs?v=box-score-disclosure"></script>
 ```

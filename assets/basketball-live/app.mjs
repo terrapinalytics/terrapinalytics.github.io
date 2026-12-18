@@ -19,6 +19,7 @@ const gameDate = d => time(d,{weekday:'short',month:'short',day:'numeric',hour:'
 const type = e => e.competitions?.[0]?.status?.type;
 const seasons = new Map();
 const expandedSeasonRows = new Set();
+const expandedLowMinuteRows = new Set();
 let selectedTeam = md, selectedHalf = 0, active, box, loading = false;
 
 async function get(path) {
@@ -385,10 +386,17 @@ async function renderTeamFouls() {
     const profiles = matchups.map(([team,sample,role])=>({
       label:team.abbreviation, role,
       values:groupFoulRates(sample[role].slice(0,-1),sample[role].at(-1)),
-      averages:groupFoulRates(peer[role].slice(0,-1),peer[role].at(-1)),
       distribution:sample.games>=3 && peers.length>=5 ?
         peers.map(profile=>groupFoulRates(profile[role].slice(0,-1),profile[role].at(-1))) : []
     }));
+    const [drawn,committed] = ['drawn','committed'].map(role=>
+      groupFoulRates(peer[role].slice(0,-1),peer[role].at(-1)));
+    const benchmark = i => {
+      if (drawn[i]==null || committed[i]==null) return '';
+      const draw = fmt(drawn[i]), commit = fmt(committed[i]);
+      return '<small class="foul-type-average">'+(draw===commit ? 'D-I avg '+draw :
+        'D-I drawn '+draw+'<br>D-I committed '+commit)+'</small>';
+    };
     out.innerHTML = '<p class="sub">Season fouls per 40 minutes before tipoff. Percentiles compare teams with at least three qualifying games.</p>'+
       '<table class="team-metrics"><colgroup><col class="profile-metric"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>'+
       '<thead><tr><th rowspan="2" scope="col">Foul type</th>'+matchup.map((team,i)=>
@@ -396,16 +404,14 @@ async function renderTeamFouls() {
       '</tr><tr>'+profiles.map((profile,i)=>'<th scope="col"'+(i===2?' class="matchup-divider"':'')+'>'+
         escape(profile.label)+'<small>'+profile.role+'</small></th>').join('')+
       '</tr></thead><tbody>'+foulRows.map((label,i)=>
-        '<tr'+(i===0?' class="profile-headline"':'')+'><th scope="row">'+label+'</th>'+profiles.map((profile,j)=>{
+        '<tr'+(i===0?' class="profile-headline"':'')+'><th scope="row">'+label+benchmark(i)+'</th>'+profiles.map((profile,j)=>{
           const td = j===2 ? '<td class="matchup-divider">' : '<td>';
           const value = profile.values[i];
           if (value==null) return td+'—</td>';
           const percentile = refPercentile(value,profile.distribution.map(rates=>rates[i]));
           const background = percentile==null ? '#f3eeea' : scaleColor(2*percentile-1,true);
-          const average = profile.averages[i];
           return td+'<span class="profile-value" style="background:'+background+'">'+fmt(value)+
-            (percentile==null ? '' : ' <small>'+Math.round(100*percentile)+'%ile</small>')+'</span>'+
-            (average==null ? '' : '<small>D-I '+fmt(average)+'</small>')+'</td>';
+            (percentile==null ? '' : ' <small>'+Math.round(100*percentile)+'%ile</small>')+'</span></td>';
         }).join('')+'</tr>').join('')+'</tbody></table>';
   } catch {
     if (teamFoulRequest===request && active===event.id) out.textContent = 'Season foul rates are unavailable.';
@@ -742,16 +748,21 @@ for (const button of $('game-splits').children) {
 }
 
 $('players').addEventListener('click', event => {
-  const button = event.target.closest('[data-season-row]');
+  const button = event.target.closest('[data-season-row],[data-low-minute-row]');
   if (!button) return;
-  const id = button.dataset.seasonRow;
-  const expanded = !expandedSeasonRows.has(id);
-  if (expanded) expandedSeasonRows.add(id);
-  else expandedSeasonRows.delete(id);
+  const id = button.getAttribute('aria-controls');
+  const isLowMinuteToggle = button.hasAttribute('data-low-minute-row');
+  const expandedRows = isLowMinuteToggle ? expandedLowMinuteRows : expandedSeasonRows;
+  const expanded = !expandedRows.has(id);
+  if (expanded) expandedRows.add(id);
+  else expandedRows.delete(id);
   button.setAttribute('aria-expanded',String(expanded));
+  if (isLowMinuteToggle) button.textContent = lowMinuteLabel(expanded,button.dataset.lowMinuteRow);
   $(id).hidden = !expanded;
   $('players').renderedMarkup = null;
 });
+
+const lowMinuteLabel = (expanded,count) => (expanded ? 'Show less' : 'Show more ('+count+')');
 
 function renderPlayers() {
   if (!box) return;
@@ -793,7 +804,7 @@ function renderPlayers() {
   const defensive = descriptors[2][2](data)[1].pair;
   const [efg,to,or,ftr] = data.pairs;
   const reference = sample ? {rates:[...sample.factors.slice(0,3),sample.details[2][1],sample.factors[3]]} : undefined;
-  const focused = document.activeElement?.dataset.seasonRow;
+  const focused = $('players').contains(document.activeElement) && document.activeElement.getAttribute('aria-controls');
   const withSeason = (id,name,label,stats,pairs,baseline,average,rowAttrs='') => {
     if (!average) return row(label,stats,pairs,baseline,rowAttrs);
     const target = 'season-'+team.id+'-'+id;
@@ -809,14 +820,24 @@ function renderPlayers() {
   const teamStats = {...data.stats,min:elapsed == null ? null : Math.floor(elapsed/60)};
   const teamTotal = withSeason('team','Team','Team total',teamStats,[efg,to,or,defensive,ftr,[],[data.stats.pts,to[1]]],
     reference,sample?.count ? sample.teamSeason : undefined,' class="team-total"');
-  const rows = data.players.map(player => {
+  const visibleRows = [], lowMinuteRows = [];
+  for (const player of data.players) {
     const average = sample?.players.get(player.id);
-    return withSeason(escape(player.id),player.name ?? 'Player',playerLabel(player),player.stats,player.pairs,average,average);
-  });
+    const seconds = clockSeconds(player.stats.min);
+    const rows = elapsed>0 && seconds!=null && seconds*10<elapsed ? lowMinuteRows : visibleRows;
+    rows.push(withSeason(escape(player.id),player.name ?? 'Player',playerLabel(player),player.stats,player.pairs,average,average));
+  }
+  const lowMinuteId = 'low-minutes-'+team.id+'-'+selectedHalf;
+  const expanded = expandedLowMinuteRows.has(lowMinuteId);
+  const more = lowMinuteRows.length ?
+    '<tr class="low-minute-toggle"><td><button type="button" data-low-minute-row="'+lowMinuteRows.length+
+    '" aria-controls="'+lowMinuteId+'" aria-expanded="'+expanded+'">'+lowMinuteLabel(expanded,lowMinuteRows.length)+
+    '</button></td></tr></tbody><tbody id="'+lowMinuteId+'"'+(expanded?'':' hidden')+'>'+lowMinuteRows.join('') : '';
   const markup = '<thead><tr>'+columns.map(([label,,short],i) =>
     '<th scope="col"'+columnAttr(i)+(short?' aria-label="'+label+'"':'')+'>'+
     (short?'<span class="box-long">'+label+'</span><span class="box-short">'+short+'</span>':label)+'</th>').join('')+
-    '</tr></thead><tbody>'+teamTotal+(rows.join('') || '<tr><td colspan="'+columns.length+'">Player stats are pending.</td></tr>')+'</tbody>';
+    '</tr></thead><tbody>'+teamTotal+visibleRows.join('')+more+
+    (data.players.length ? '' : '<tr><td colspan="'+columns.length+'">Player stats are pending.</td></tr>')+'</tbody>';
   if ($('players').renderedMarkup === markup) return;
   $('players').innerHTML = markup;
   $('players').renderedMarkup = markup;
@@ -927,6 +948,7 @@ async function refresh(pushedGame) {
       box = null;
       renderedRevision = undefined;
       expandedSeasonRows.clear();
+      expandedLowMinuteRows.clear();
       selectedTeam = md;
       selectedHalf = 0;
       $('analysis').hidden = true;
