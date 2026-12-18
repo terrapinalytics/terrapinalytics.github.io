@@ -821,10 +821,11 @@ function renderPlayers() {
   const teamTotal = withSeason('team','Team','Team total',teamStats,[efg,to,or,defensive,ftr,[],[data.stats.pts,to[1]]],
     reference,sample?.count ? sample.teamSeason : undefined,' class="team-total"');
   const visibleRows = [], lowMinuteRows = [];
+  const collapseLowMinutes = box.elapsed > 20 * 60;
   for (const player of data.players) {
     const average = sample?.players.get(player.id);
     const playedMinutes = minutes(player.stats.min);
-    const rows = elapsed>0 && playedMinutes!=null && playedMinutes<elapsed/300 ? lowMinuteRows : visibleRows;
+    const rows = collapseLowMinutes && elapsed>0 && playedMinutes!=null && playedMinutes<elapsed/300 ? lowMinuteRows : visibleRows;
     rows.push(withSeason(escape(player.id),player.name ?? 'Player',playerLabel(player),player.stats,player.pairs,average,average));
   }
   const lowMinuteId = 'low-minutes-'+team.id+'-'+selectedHalf;
