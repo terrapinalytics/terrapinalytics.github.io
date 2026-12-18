@@ -5,7 +5,7 @@ import {foulKinds,playFoulType,reconcileGameTypes,sumCounts} from '../fouls/foul
 import {rateColorSignal,scaleColor} from './benchmark-colors.mjs';
 import {crewTendencies,refPercentile} from './officials.mjs?v=6';
 import {descriptors,shootingStats,threePointRateColumn,seasonCounts} from './benchmarks.mjs?v=5';
-import {rate,fmt,unpack} from './metrics.mjs?v=5';
+import {rate,fmt,unpack,minutes} from './metrics.mjs?v=6';
 import {halfBoxes} from './half-box.mjs?v=6';
 import {scoreTrend,periodLabel,trendSnapshot,clockSeconds,gameElapsed} from './score-trend.mjs?v=10';
 
@@ -823,8 +823,8 @@ function renderPlayers() {
   const visibleRows = [], lowMinuteRows = [];
   for (const player of data.players) {
     const average = sample?.players.get(player.id);
-    const seconds = clockSeconds(player.stats.min);
-    const rows = elapsed>0 && seconds!=null && seconds*10<elapsed ? lowMinuteRows : visibleRows;
+    const playedMinutes = minutes(player.stats.min);
+    const rows = elapsed>0 && playedMinutes!=null && playedMinutes<elapsed/600 ? lowMinuteRows : visibleRows;
     rows.push(withSeason(escape(player.id),player.name ?? 'Player',playerLabel(player),player.stats,player.pairs,average,average));
   }
   const lowMinuteId = 'low-minutes-'+team.id+'-'+selectedHalf;
