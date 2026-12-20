@@ -1,5 +1,5 @@
 {
-  "through": "2026-12-19",
+  "through": "2026-12-20",
   "seasons": [
     {
       "year": 2011,
@@ -118,9 +118,9 @@
     {
       "year": 2027,
       "label": "2026–27",
-      "games": 2069,
+      "games": 2085,
       "clean": 1930,
-      "crew": 2029,
+      "crew": 2045,
       "playerGames": 2037
     }
   ],
@@ -134,6 +134,6 @@
     "unknown"
   ],
   "typesThrough": "2026-12-19",
-  "crewThrough": "2026-12-19",
+  "crewThrough": "2026-12-20",
   "playersThrough": "2026-12-19"
 }
