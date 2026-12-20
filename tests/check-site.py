@@ -121,6 +121,10 @@ def main(site):
             for asset in ("app.mjs", "metrics.mjs", "score-trend.mjs", "half-box.mjs", "style.css"):
                 assert (site / "assets" / "basketball-live" / asset).is_file(), f"Missing dashboard asset {asset}"
             continue  # Listed in Explore on the homepage, outside the preview carousel.
+        if name == "cbb-program-rankings.html":
+            for asset in ("index.html", "data.packed.txt", "model.js", "dashboard.js", "style.css"):
+                assert (site / "assets" / "cbb-rankings" / asset).is_file(), f"Missing basketball ranking asset {asset}"
+            continue  # Linked under Basketball in the Explore menu, not in the preview carousel.
         if name == "football-officiating.html":
             football = site / "assets" / "football-success"
             for asset in ("penalties.html", "penalties.js", "season-range.js", "coverage.json"):

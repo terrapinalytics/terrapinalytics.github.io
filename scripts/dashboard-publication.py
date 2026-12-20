@@ -16,6 +16,7 @@ from urllib.request import urlopen
 MANIFEST = 'assets/dashboard-publication.json'
 
 DATASETS = {
+    'cbb-program-rankings': ['cbb-rankings/data.packed.txt', 'cbb-rankings/model.js', 'cbb-rankings/dashboard.js'],
     'athletics-spending-index': ['finance/escalation/explorer.html', 'finance/escalation/explorer_series.csv'],
     'championships': ['championships/data.packed.txt', 'championships/credits.csv'],
     'coaching': ['coaching/odds.json', 'coaching/departure_odds.csv'],
