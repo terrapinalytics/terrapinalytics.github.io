@@ -106,12 +106,17 @@ const axisAmountFormat = new Intl.NumberFormat(undefined, {
   style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1
 });
 let DATA = [];
+let sportCatalogs = {};
+const sportMeta = key => sportCatalogs[$('source').value]?.[key];
+const countMetric = key => sportMeta(key)?.unit === 'count';
+const sportSource = () => Boolean(sportCatalogs[$('source').value]);
+const countFormat = new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
 let spendingIndex = {};
 let comparisonSchools = [];
 
-function money(value) {
+function money(value, key = $('metric').value) {
   if (value == null) return '—';
-  return amountFormat.format(value);
+  return countMetric(key) ? countFormat.format(value) : amountFormat.format(value);
 }
 
 function fiscalPeriod(year, window) {
@@ -137,13 +142,14 @@ const metricCategories = {
 
 function setSchoolOptions() {
   const selected = $('school').value;
-  const schools = new Map(DATA.map(row => [row.s, {school: row.s, conference: row.c}]));
+  const schools = new Map(DATA.filter(row => !sportSource() || row.a === $('source').value).map(row => [row.s, {school: row.s, conference: row.c}]));
   $('school').innerHTML = option('', 'Maryland (default)') + schoolOptions([...schools.values()]);
   $('school').value = schools.has(selected) ? selected : '';
 }
 
 function availableYears(source, basis, window) {
-  const years = [...new Set(DATA.filter(row => row.a === source).map(row => row.y))].sort((a,b) => a-b);
+  const reported = [...new Set(DATA.filter(row => row.a === source).map(row => row.y))].sort((a,b) => a-b);
+  const years = sportCatalogs[source] && reported.length ? Array.from({length:reported.at(-1)-reported[0]+1},(_,i)=>reported[0]+i) : reported;
   if (basis !== 'athletics') return years.slice(window - 1);
   return years.filter(year => Array.from({length: window}, (_, index) => year - index)
     .every(fiscalYear => fiscalYear >= years[0] && spendingIndex[fiscalYear] > 0));
@@ -152,8 +158,9 @@ function availableYears(source, basis, window) {
 function setYearOptions() {
   const selected = Number($('year').value);
   const window = Number($('window').value);
-  const basis = $('dollars').value;
-  const endingYears = availableYears($('source').value, basis, window).reverse();
+  const basis = countMetric($('metric').value) && view !== 'pivot' ? 'nominal' : $('dollars').value;
+  let endingYears = availableYears($('source').value, basis, window).reverse();
+  if (!endingYears.length && sportSource()) { $('window').value = '1'; endingYears = availableYears($('source').value,basis,1).reverse(); }
   const earliest = endingYears.at(-1);
   const fallback = basis === 'athletics' && selected > 0 && selected < earliest ? earliest : endingYears[0];
   $('year').innerHTML = endingYears.map(year => option(year, fiscalPeriod(year, window))).join('');
@@ -163,8 +170,9 @@ function setYearOptions() {
 function sourceChanged(shouldRender = true) {
   const metrics = METRICS[$('source').value];
   const selected = $('metric').value;
-  $('metric').innerHTML = DashboardOptions.markup(metrics.map(([key, label]) => [key, label, metricCategories[key]]));
-  $('metric').value = metrics.some(([key]) => selected === key) ? selected : 'rev';
+  $('metric').innerHTML = DashboardOptions.markup(metrics.map(([key, label]) => [key, label, sportMeta(key)?.group || metricCategories[key]]));
+  $('metric').value = metrics.some(([key]) => selected === key) ? selected : (metrics.find(([key])=>key==='revenue' || key==='nTOTAL_REVENUE')?.[0] || metrics[0][0]);
+  setSchoolOptions();
   setYearOptions();
   if (shouldRender) render();
 }
@@ -176,7 +184,7 @@ function isFlaggedFootballExpense(row, metric) {
 function metricValue(row, metric, basis) {
   if (!row || row[metric] == null) return null;
   if (isFlaggedFootballExpense(row, metric)) return null;
-  if (basis === 'nominal') return row[metric];
+  if (basis === 'nominal' || countMetric(metric)) return row[metric];
   if (basis === 'athletics') {
     const index = spendingIndex[row.y];
     return index ? row[metric] * (spendingIndex[DOLLAR_BASE] / index) : null;
@@ -237,7 +245,7 @@ function renderChart(series, years, window) {
   const baseline = `<line x1="${left}" y1="${y(0)}" x2="${width-right}" y2="${y(0)}" stroke="#bfc5cb"/>`;
   const grid = Array.from({length:5}, (_,i) => min + (max-min)*i/4).map(value => `
     <line x1="${left}" y1="${y(value)}" x2="${width-right}" y2="${y(value)}" stroke="#e9edf2"/>
-    <text x="${left-7}" y="${y(value)+4}" text-anchor="end">${axisAmountFormat.format(value)}</text>`).join('');
+    <text x="${left-7}" y="${y(value)+4}" text-anchor="end">${countMetric($('metric').value) ? countFormat.format(value) : axisAmountFormat.format(value)}</text>`).join('');
   const yearStep = Math.ceil(years.length / (compact ? 4 : 6));
   const ticks = years.map((year,i) => i % yearStep === 0 || i === years.length - 1
     ? `<text x="${x(i)}" y="${height-12}" text-anchor="middle">${year}</text>` : '').join('');
@@ -288,7 +296,7 @@ function renderDetail(schools, years, indices, metric, window) {
     const row = rows.at(-1);
     const flagged = rows.some(item => isFlaggedFootballExpense(item, metric));
     const coverage = window === 1
-      ? flagged ? 'Flagged reported zero · excluded from comparisons' : row?.status || 'No report'
+      ? flagged ? 'Flagged reported zero · excluded from comparisons' : value == null ? 'No reported value' : row?.metricStatus?.[metric] || row?.status || 'No report'
       : `${count}/${window} usable years${flagged ? ' · includes a flagged FY2012 report' : ''}`;
     const links = rows.filter(Boolean).map(item => {
       const url = item.metricSources?.[metric] || item.source;
@@ -359,10 +367,10 @@ function renderPivot(source, records, schools, year, window, basis, period, doll
         const average = peerLine('', '', '', peers, [year]);
         return {value:average.values[0], count:average.counts[0]};
       });
-      exportRows.push([group,label,period,source,dollars,...amounts.flatMap(({value,count}) =>
+      exportRows.push([group,label,period,source,countMetric(key) ? 'Count (unadjusted)' : dollars,...amounts.flatMap(({value,count}) =>
         count == null ? [value] : [value,count])]);
       return `<tr><th scope="row">${esc(label)}</th>${amounts.map(({value,count}) =>
-        `<td class="num">${money(value)}${count > 0 ? `<small>n=${count}</small>` : ''}</td>`).join('')}</tr>`;
+        `<td class="num">${money(value,key)}${count > 0 ? `<small>n=${count}</small>` : ''}</td>`).join('')}</tr>`;
     }).join('');
     return `<tbody><tr class="pivot-group"><th scope="rowgroup" colspan="${keys.length+1}">${esc(group)}</th></tr>${rows}</tbody>`;
   }).join('');
@@ -377,9 +385,11 @@ function render() {
   const endYear = Number($('year').value);
   const conference = view === 'compare' ? $('conference').value : '';
   const basis = $('dollars').value;
-  const dollars = DOLLAR_LABELS[basis];
+  const dollars = countMetric(metric) && view !== 'pivot' ? 'Count (unadjusted)' : DOLLAR_LABELS[basis];
+  $('sport-source-note').hidden = !sportSource();
+  $('sport-source-note').textContent = source.startsWith('NCAA secondary') ? 'Provisional College Sports Finance categories; no secondary revenue or expense totals shown. Confirm individual figures before use. Missing lines are not zero.' : source.startsWith('NCAA filing') ? 'Original NCAA report data, including archived extracted line items; coverage varies by sport and year. A reported zero is distinct from missing data.' : 'Official EADA team data. Game-day costs are included within attributed expenses; staff counts are not salaries.';
   const records = DATA.filter(row => row.a === source);
-  const years = availableYears(source, basis, window);
+  const years = availableYears(source, countMetric(metric) && view !== 'pivot' ? 'nominal' : basis, window);
   const index = years.indexOf(endYear);
   const period = fiscalPeriod(endYear, window);
   const schools = schoolSeries(records, years, metric, window, basis);
@@ -394,8 +404,8 @@ function render() {
     {label:'Power Four reporting sample', schools:peers},
     {label:primary.conference+' reporting sample', schools:conferencePeers}
   ];
-  if (!POWER_CONFERENCES.has(primary.conference)) {
-    groups.splice(1,0,{label:'Group of Six reporting sample', schools:schools.filter(school => !POWER_CONFERENCES.has(school.conference))});
+  if (!POWER_CONFERENCES.has(primary.conference) && primary.conference !== 'Big East') {
+    groups.splice(1,0,{label:'Group of Six reporting sample', schools:schools.filter(school => !POWER_CONFERENCES.has(school.conference) && school.conference !== 'Big East')});
   }
 
   const trending = view === 'trend';
@@ -472,6 +482,27 @@ loadData().then(async data => {
     const values = detail[row.a].values[row.s]?.[row.y];
     if (values) detailFields[row.a].forEach((field,i) => { row[field] = values[i]; });
   }
+  const sportLoads = await Promise.allSettled(['eada','ncaa','secondary'].map(name => loadData('sport-detail-'+name+'.packed.txt')));
+  const groups = {};
+  for (const result of sportLoads) {
+    if (result.status !== 'fulfilled') continue;
+    const {catalogs,records} = result.value;
+    Object.assign(sportCatalogs,catalogs);
+    DATA.push(...records);
+    for (const [source,catalog] of Object.entries(catalogs)) {
+      METRICS[source] = Object.entries(catalog).map(([key,item])=>[key,item.label]);
+      pivotKeys[source] = {};
+      for (const [key,item] of Object.entries(catalog)) (pivotKeys[source][item.group] ||= []).push(key);
+      const family = source.split(' · ')[0];
+      (groups[family] ||= []).push(source);
+    }
+  }
+  for (const [family,sources] of Object.entries(groups)) {
+    const optgroup=document.createElement('optgroup'); optgroup.label=family+' — sport detail';
+    for (const source of sources.sort((a,b)=>a.localeCompare(b))) optgroup.append(new Option(source,source));
+    $('source').append(optgroup);
+  }
+  if (sportLoads.some(r=>r.status==='rejected')) $('sport-data-warning').hidden=false;
   spendingIndex = data.spendingIndex;
   const params = new URLSearchParams(location.search);
   view = ['trend','pivot'].includes(params.get('view')) ? params.get('view') : 'compare';
@@ -496,6 +527,7 @@ loadData().then(async data => {
   for (const key of ['compare','trend','pivot']) $(key + '-view').onclick = () => {
     view = key;
     setSchoolOptions();
+    setYearOptions();
     render();
   };
   $('bars').onclick = event => {
@@ -525,7 +557,8 @@ loadData().then(async data => {
   };
   $('export').onclick = () => ViewTools.csv('athletics-financials.csv', exportRows);
   $('source').addEventListener('change', sourceChanged);
-  for (const id of ['metric','year','school']) $(id).addEventListener('change', render);
+  $('metric').addEventListener('change', () => {setYearOptions();render();});
+  for (const id of ['year','school']) $(id).addEventListener('change', render);
   for (const id of ['window','dollars']) $(id).addEventListener('change', () => {
     setYearOptions();
     render();
@@ -577,3 +610,4 @@ new ResizeObserver(() => {
 chartLayout.addEventListener('change', () => {
   if ($('trend').querySelector('svg')) render();
 });
+

@@ -12,9 +12,9 @@ toc: false
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/finance/dashboard.html?v=shared-controls-rollout" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/finance/dashboard.html?v=sport-financials-20261219" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/finance/dashboard.html?v=shared-controls-rollout" title="Power Four and Group of Six athletics financial reporting" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/finance/dashboard.html?v=sport-financials-20261219" title="College athletics and sport-specific financial reporting" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 
@@ -24,3 +24,7 @@ The NCAA download includes the original football spending amount, a comparison f
 [College Athletics Spending Index](athletics-spending-index.qmd)
 
 Athletics-index normalization uses the matched-school NCAA FBS benchmark. The four school-published FY2025 supplements for App State, Bowling Green, Miami (Ohio), and Western Kentucky add football coaching compensation, football ticket revenue and football contributions alongside the department figures. Football coaching compensation combines NCAA lines 22 and 23. The source panel includes a link per supplemented field.
+
+
+
+Choose a sport-detail reporting source in the dashboard for basketball, football and additional NCAA sport expenses. EADA team detail includes attributed revenues and expenses, game-day expenses, participation and coaching counts. NCAA original filings show detailed revenues and expenses where available; a separately identified provisional men’s basketball source offers selected supplemental categories, with totals withheld pending validation.
