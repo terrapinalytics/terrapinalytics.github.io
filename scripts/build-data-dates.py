@@ -93,6 +93,7 @@ def build_notes():
     fee_history = re.findall(r'<tr\b[^>]*\bdata-school="[^"]+"[^>]*>\s*<td>[^<]+</td>\s*<td>(\d{4})[–-]\d{2}</td>',
                              (fees / "history.html").read_text(encoding="utf-8"))
 
+    cbb_rankings = read_packed(ASSETS / "cbb-rankings/data.packed.txt")
     return {
         "athletics-spending-index": f"Headline spending index covers {span(headline_years, lambda year: f'FY{year}')}. Coverage varies by series.",
         "championships": f"Recorded championships span {span(title_years, season_label)}. The latest season is in progress.",
@@ -106,6 +107,7 @@ def build_notes():
             f"reconciled foul types through {datestr(fouls['typesThrough'])}, and "
             f"tracked player possessions through {datestr(fouls['playersThrough'])}."
         ),
+        "cbb-program-rankings": f"Ranking research as of {datestr(cbb_rankings['asOf'])}. Completed seasons through {season_label(cbb_rankings['seasonEnd'] - 1)}; metric coverage varies.",
         "program-rankings": f"Ranking benchmark as of {datestr(read_json(ASSETS / 'coaching/rankings.json')['as_of'])}. Underlying data spans multiple years.",
         "recruiting": f"Recruiting classes {span(classes)}. Data snapshot dated {datestr(recruiting['snapshot'])}.",
         "student-costs-current": f"Latest published fee schedules are for {season_label(max(current_years))}. Some schools use earlier prices or estimates.",

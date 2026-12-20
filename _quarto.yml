@@ -23,6 +23,7 @@ project:
     - assets/peer-context-methodology.md
     - assets/recruiting/**
     - assets/coaching/**
+    - assets/cbb-rankings/**
     - assets/championships/**
     - assets/finance/**
     - assets/articles/**
@@ -62,6 +63,7 @@ website:
           - href: projects/program-rankings.qmd
           - href: projects/recruiting.qmd
           - text: Basketball
+          - href: projects/cbb-program-rankings.qmd
           - href: projects/officiating.qmd
           - href: projects/maryland-basketball-live.qmd
           - text: College Athletics

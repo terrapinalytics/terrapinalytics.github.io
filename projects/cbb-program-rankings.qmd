@@ -1,0 +1,42 @@
+---
+title: "Men’s Basketball Program Rankings"
+page-layout: full
+toc: false
+---
+
+```{=html}
+<p class="data-coverage" id="coverage-cbb-program-rankings"></p>
+```
+
+{{< include _dashboard-feedback.qmd >}}
+
+```{=html}
+<div class="tool-intro">
+<a href="../assets/cbb-rankings/index.html?v=20261219" target="_blank" rel="noopener">Open full screen</a>
+</div>
+<iframe class="tool-frame" data-fit-content src="../assets/cbb-rankings/index.html?v=20261219" title="Men's basketball program rankings and school evidence" loading="eager"></iframe>
+<script src="../assets/tool-frame.js" defer></script>
+```
+
+## How to read the rankings
+
+This research index compares the 79 current ACC, Big Ten, Big 12, Big East and SEC men's basketball programs. It scores long-run program strength and coaching job desirability rather than predicting a coach's success. Historical comparisons use the fixed current cohort, including years before realignment.
+
+| Category | Proposed weight | Components |
+|---|---:|---|
+| Historical performance | 35% | 25-year adjusted efficiency (15), 10-year adjusted efficiency (8), deep tournament runs (7), bids (5) |
+| Financial resources | 35% | Basketball revenue (15), estimated roster budget (10), historical head coach compensation (10) |
+| Fan support | 15% | Historical attendance (12), nominal arena utilization (3) |
+| Talent acquisition | 15% | Top-100 high school recruiting (7), top-50 premium (3), geographic recruiting market (3), top-100 transfer recruiting (2) |
+
+The default model excludes coaching compensation uniformly, rescaling the other 90 points to 100. The optional compensation scenario includes all 100 proposed points, but reports rank and score intervals rather than assigning arbitrary salaries to schools with fewer than seven observations. Reported contractual pay and tax-reportable compensation are different measures. Conditional arena capacity estimates also contribute to these intervals. Within each category score, available active metric weights are normalized; unknown salary contributions are bounded rather than reallocated.
+
+### Evidence and source notes
+
+- Performance uses completed 2002–26 season ratings from [KenPom](https://kenpom.com/) summarized as school-level multi-year peer percentiles, not republished annual rating tables. NCAA tournament achievement excludes 2020. Deep runs award 1/2/4/6/10 points for final Sweet 16/Elite Eight/Final Four/runner-up/champion outcomes, combining 25- and 10-year percentiles 70/30.
+- [EADA](https://ope.ed.gov/athletics/) attributed basketball revenue is averaged in 2025 dollars across FY2019 and FY2022–25. Allocated revenue is not always earned revenue. [CBS Sports](https://www.cbssports.com/college-basketball/news/nil-roster-spending-value-tiers-ncaa-hoops-2026-27-season/) roster budget tiers are estimates for 2026–27; no exact budget is implied.
+- [NCAA](https://www.ncaa.org/sports/2013/11/27/men-s-basketball-attendance.aspx) reported attendance covers eight completed seasons ending 2017–26 (2021 and 2024 omitted). Modeled nominal capacity includes uncertainty for venue changes and seating configurations.
+- [CollegeBasketballData](https://collegebasketballdata.com/) provides underlying recruiting and transfer observations. Only independently calculated school-level aggregates are used; top-50 is nested within top-100 intentionally. Geographic access adjusts for overlapping markets within the current cohort. High school commitments are not verified enrollment, and portal destinations and ratings are incomplete, particularly in 2022.
+- Historical compensation covers 2017–26 where available, using annual peer percentiles from USA TODAY reported pay, official contracts and Form 990 filings. Six schools have fewer than seven usable observations. No unavailable source value is treated as zero.
+
+Sensitivity ranges in the default view are based on 10,000 fixed-data weight perturbations of ±25%, not statistical confidence intervals. Explore [Athletics Financials](finance.qmd) for additional public basketball revenue and spending detail, or compare the [FBS Program Rankings](program-rankings.qmd).
