@@ -17,6 +17,7 @@ conf=read('cbb_revised_model','revised_ranking_and_sensitivity.csv').set_index('
 arena=read('cbb_fan_portal','arena_school_model_sensitivity.csv').set_index('school')
 panel=read('cbb_model_inputs','school_season_model_panel.csv')
 recr=read('cbb_model_inputs','recruiting_transfer_school_class.csv')
+geo=read('cbbd_top200','school_class_geography.csv').query('rank_threshold==100').set_index(['school','class_year','radius_miles'])
 portal=read('cbb_fan_portal','portal_school_class_diagnostics.csv')
 salary=read('cbb_final_model_audit','updated_salary_panel.csv')
 capacity=read('cbb_fan_portal','arena_school_season_utilization.csv')
@@ -37,7 +38,7 @@ for s,m in metrics.iterrows():
  for _,h in recr[recr.school.eq(s)].sort_values('class_year').iterrows():
   y=int(h.class_year)
   q=portal[(portal.school==s)&(portal.class_year==y)]
-  entry={'year':y,**rowfields(h,{'top100':'top100_commits','top50':'top50_commits','market100':'competition_adjusted_supply_100mi','market250':'competition_adjusted_supply_250mi'})}
+  entry={'year':y,**rowfields(h,{'top100':'top100_commits','top50':'top50_commits'}),'market100':num(geo.loc[(s,y,100),'competition_adjusted_supply']),'market250':num(geo.loc[(s,y,250),'competition_adjusted_supply'])}
   if not q.empty:
    entry['portalTop100']=num(q.iloc[0].top100);entry['portalRated']=num(q.iloc[0].rating_coverage)
   classes.append(entry)

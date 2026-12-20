@@ -11,4 +11,5 @@ for(const a of f){assert.ok(a.low<=a.high);assert.ok(a.best<=a.worst);assert.equ
 assert.equal(d.schools.reduce((n,s)=>n+s.salaryYears,0),693);
 const only={...d.weights};Object.keys(only).forEach(k=>only[k]=0);only.revenue=100;const rr=M.rankAll(d.schools,only);assert.ok(rr.every(a=>Math.abs(a.point-a.metrics.revenue)<1e-7));assert.equal(rr.find(a=>a.school==='Maryland').groups.fans.point,null);
 assert.ok(d.schools.every(s=>s.history.length===26&&s.recruiting.length===17));
+for(const s of d.schools){const q=s.recruiting.filter(h=>h.year>=2012);for(const k of ['top100','top50','market100','market250'])assert.ok(Math.abs(q.reduce((n,h)=>n+h[k],0)/q.length-s.summary[k])<1e-6,s.school+' '+k);}
 console.log('79 baseline ranks and scores match audit; salary intervals, missing salary, custom weights, historical coverage PASS');
