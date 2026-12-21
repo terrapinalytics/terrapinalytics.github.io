@@ -78,24 +78,26 @@ def main():
         games=parse(raw)
         ratings=estimate(games)
         # Coverage gate, not a complete FBS census: pandemic has fewer games.
-        if len(games)<400 or len(ratings)<90:
+        minimum_teams = 70 if y == 2020 else 90
+        if len(games)<400 or len(ratings)<minimum_teams:
             raise ValueError(f'Insufficient schedule coverage in {y}: {len(games)}, {len(ratings)}')
         rows.extend(dict(season=y,**r) for r in ratings)
         meta.append(dict(season=y,source=url,sha256=hashlib.sha256(raw).hexdigest(),
-                         finals=len(games),eligible_teams=len(ratings),observed_teams=len({t for h,a,m in games for t in (h,a)})))
+                         finals=len(games),eligible_teams=len(ratings),observed_teams=len({t for h,a,m in games for t in (h,a)}),
+                         pandemic_coverage_exception=(y==2020)))
         print(y,len(games),len(ratings))
     # Common-observation walk-forward next-season rating backtest; no leakage.
     ix={(r['team_id'],r['season']):r['rating'] for r in rows}
     residual=[]
     for r in rows:
         t,y=r['team_id'],r['season']
-        if all((t,y-i) in ix for i in (1,2,3)):
+        if 2020 not in range(y-3,y+1) and all((t,y-i) in ix for i in (1,2,3)):
             one=ix[t,y-1]; three=sum(ix[t,y-i] for i in (1,2,3))/3
             residual.append((abs(r['rating']-one),abs(r['rating']-three)))
     a.out.mkdir(parents=True,exist_ok=True)
     with (a.out/'football-schedule-ratings.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=['season','team_id','games','rating','rank']);w.writeheader();w.writerows(rows)
-    summary=dict(model=MODEL,method='Final regular and postseason score margins; ridge penalty 1; no home-field adjustment; eligible teams have >=8 observed games; rank among eligible teams only; pandemic seasons may be incomplete. Not Sports Reference SRS and not a replacement for it.',
+    summary=dict(model=MODEL,method='Final regular and postseason score margins; ridge penalty 1; no home-field adjustment; eligible teams have >=8 observed games; rank among eligible teams only; 2020 has a reduced coverage gate due to pandemic schedule and is excluded from validation targets and predictors. Not Sports Reference SRS and not a replacement for it.',
                  sources=meta,rows=len(rows),validation=dict(n=len(residual),prior_season_mae=sum(x[0] for x in residual)/len(residual) if residual else None,prior_three_mae=sum(x[1] for x in residual)/len(residual) if residual else None))
     (a.out/'football-ratings-manifest.json').write_text(json.dumps(summary,indent=2)+'\n')
     print(json.dumps(summary['validation']))

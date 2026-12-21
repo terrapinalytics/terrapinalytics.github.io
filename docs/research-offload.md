@@ -20,7 +20,7 @@ regularized schedule-adjusted margin and validates simple next-season
 predictions on common observations. The output is **not Sports Reference SRS,
 not KenPom, and not coach-specific causal performance**. Eligibility is
 observed game count, not verified FBS membership; no home-field adjustment.
-2020 uneven schedules can reduce coverage. Preserve the original historical
+2020 uneven schedules require a separately labeled reduced team-count gate (70 rather than 90); that season is omitted from all next-season validation target and predictor windows. Preserve the original historical
 SRS series; never splice the new estimates into it. The archive and its
 manifest are retained for 14 days; no automatic dataset publication occurs.
 Review and promote authorized derived outputs into a versioned source
