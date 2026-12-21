@@ -13,4 +13,20 @@ class TestPipeline(unittest.TestCase):
         from datetime import date
         self.assertEqual(p.freshness('2026-12-01',date(2026,12,21),7)['status'],'review')
         with self.assertRaises(ValueError):p.freshness('2026-12-22',date(2026,12,21),7)
+    def test_d1_export_idempotent(self):
+        import sqlite3, tempfile
+        exp=importlib.util.spec_from_file_location('exporter',p.ROOT/'scripts/export_research_d1.py')
+        e=importlib.util.module_from_spec(exp);exp.loader.exec_module(e)
+        with tempfile.TemporaryDirectory() as temp:
+            root=pathlib.Path(temp); db=root/'source.sqlite'; out=root/'batches'
+            with sqlite3.connect(db) as src:
+                src.executescript(e.SCHEMA.read_text())
+                src.execute('INSERT INTO srs_rank VALUES (?,?,?)',("St. John's",2023,40))
+            e.export(db,out)
+            with sqlite3.connect(':memory:') as target:
+                for f in sorted(out.glob('*.sql')):target.executescript(f.read_text())
+                before=target.total_changes
+                for f in sorted(out.glob('*.sql')):target.executescript(f.read_text())
+                self.assertEqual(target.total_changes,before)
+                self.assertEqual(target.execute('SELECT * FROM srs_rank').fetchone(),("St. John's",2023,40))
 if __name__=='__main__':unittest.main()

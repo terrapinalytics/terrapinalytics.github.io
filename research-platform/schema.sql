@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS contract_evidence (
  school TEXT NOT NULL, sport TEXT NOT NULL, coach TEXT NOT NULL, announced TEXT NOT NULL,
  source_url TEXT NOT NULL, evidence_type TEXT NOT NULL, term TEXT,
  annual_pay_usd REAL, buyout_usd REAL, notes TEXT NOT NULL,
+ contract_total_usd REAL, term_years INTEGER,
  PRIMARY KEY(school,sport,coach,announced,source_url)
 );
 CREATE TABLE IF NOT EXISTS coaching_lead (

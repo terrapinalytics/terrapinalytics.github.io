@@ -105,7 +105,7 @@ def build(out,db,today):
         for r in contracts:
             dateval(r['announced'])
             if not r['source_url'].startswith('https://'): raise ValueError('contract evidence URL required')
-            con.execute('INSERT INTO contract_evidence VALUES (?,?,?,?,?,?,?,?,?,?)',(r['school'],r['sport'],r['coach'],r['announced'],r['source_url'],r['evidence_type'],r['term'] or None,num(r['annual_pay_usd']),num(r['buyout_usd']),r['notes']))
+            con.execute('INSERT INTO contract_evidence VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',(r['school'],r['sport'],r['coach'],r['announced'],r['source_url'],r['evidence_type'],r['term'] or None,num(r['annual_pay_usd']),num(r['buyout_usd']),r['notes'],num(r['contract_total_usd']),num(r['term_years'])))
         for r in csvrows(A/INPUTS['leads']):
             dateval(r['as_of'])
             for col in ('dec7_probability_pct','feb1_probability_pct'):
@@ -127,7 +127,7 @@ def build(out,db,today):
         if con.execute('PRAGMA integrity_check').fetchone()[0]!='ok': raise ValueError('SQLite integrity failure')
         write(out,'quality.json',report)
         write(out,'finance-coverage.json',[{'source':s,'fiscalYear':y,'status':st,'records':n} for (s,y,st),n in sorted(Counter(finance).items())])
-        write(out,'contracts.json',{'coverage':'Pilot; historical announcements are not current executed compensation terms. Null means unverified.', 'records':[dict(r,annual_pay_usd=num(r['annual_pay_usd']),buyout_usd=num(r['buyout_usd'])) for r in contracts], 'priorResearchLeads':[r for r in csvrows(A/INPUTS['sources']) if r['source_id'].startswith('CONTRACT_P4_')]})
+        write(out,'contracts.json',{'coverage':'Pilot; historical announcements are not current executed compensation terms. Null means unverified.', 'records':[dict(r,annual_pay_usd=num(r['annual_pay_usd']),buyout_usd=num(r['buyout_usd']),contract_total_usd=num(r['contract_total_usd']),term_years=num(r['term_years'])) for r in contracts], 'priorResearchLeads':[r for r in csvrows(A/INPUTS['sources']) if r['source_id'].startswith('CONTRACT_P4_')]})
         write(out,'backtest.json',{'football':backtest(srs),'basketball':cbb_backtest(cbb['schools'])})
         write(out,'catalog.json',{'schemaVersion':1,'datasets':{name:digest(out/name) for name in ('quality.json','finance-coverage.json','contracts.json','backtest.json')}})
         print(encode(report['tables']))
