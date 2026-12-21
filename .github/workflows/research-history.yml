@@ -1,0 +1,37 @@
+name: Historical research backfill
+on:
+  pull_request:
+    paths:
+      - 'scripts/backfill-football-ratings.py'
+      - 'scripts/research-audit.py'
+      - 'tests/test_research_offload.py'
+      - '.github/workflows/research-history.yml'
+  schedule:
+    - cron: '19 9 15 2 *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: research-history-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/test_research_offload.py
+      - run: python scripts/research-audit.py --out "$RUNNER_TEMP/research-triage.json"
+      - run: python scripts/backfill-football-ratings.py --out "$RUNNER_TEMP/football-history"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: football-history-research
+          path: |
+            ${{ runner.temp }}/football-history/
+            ${{ runner.temp }}/research-triage.json
+          retention-days: 14
