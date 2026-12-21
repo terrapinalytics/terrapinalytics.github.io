@@ -21,6 +21,8 @@ Independent analysis of college sports, with a Maryland and Big Ten focus. The s
 
 See [dashboard refresh jobs](docs/dashboard-refresh.md) for source validation, schedules, and manual runs.
 
+See [the shared research platform](docs/research-platform.md) for the dataset catalog, quality controls, warehouse, API, contract evidence and rolling-origin model evaluation.
+
 ## Preview and check changes
 
 Install [Quarto](https://quarto.org/docs/get-started/), [Node.js](https://nodejs.org/), and [Python 3](https://www.python.org/).

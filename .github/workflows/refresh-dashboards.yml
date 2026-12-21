@@ -92,6 +92,7 @@ jobs:
           node --test tests/*.cjs
           python scripts/build-spending-explorer.py --check
           python scripts/build-finance-dashboard.py --check
+          python scripts/research_pipeline.py --out "$RUNNER_TEMP/research-check" --db "$RUNNER_TEMP/research-check.sqlite"
       - name: Commit and request Pages deployment
         env:
           GH_TOKEN: ${{ github.token }}

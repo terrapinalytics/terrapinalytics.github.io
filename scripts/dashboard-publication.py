@@ -95,6 +95,13 @@ def build(site):
         paths = [f'assets/{name}' for name in names + extra_assets.get(slug, [])]
         result['datasets'][slug] = {'coverage': notes[slug], **details.get(slug, {}),
                                     'assets': {path: digest((site / path).read_bytes()) for path in paths}}
+    research = site / 'assets/research'
+    if research.is_dir():
+        files = ('catalog.json', 'quality.json', 'finance-coverage.json', 'contracts.json', 'backtest.json')
+        result['datasets']['research-platform'] = {
+            'coverage': 'Derived snapshots; source-specific coverage and limitations in quality.json.',
+            'assets': {f'assets/research/{name}': digest((research / name).read_bytes()) for name in files},
+        }
     data = (json.dumps(result, indent=2, ensure_ascii=False) + '\n').encode()
     (site / MANIFEST).write_bytes(data)
     if output := os.getenv('GITHUB_OUTPUT'):
