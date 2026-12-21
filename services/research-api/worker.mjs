@@ -13,7 +13,8 @@ export async function serve(request, cache, fetcher, defer) {
   let data = await cache.match(key);
   if (!data) {
     try {
-      const res = await fetcher(source,{signal:AbortSignal.timeout(5000),redirect:'error'});
+      // Follow the fixed public Pages origin's normal redirects; avoid runtime-specific abort helpers.
+      const res = await fetcher(source,{redirect:'follow'});
       if (!res.ok || !res.headers.get('content-type')?.includes('json')) return reply({error:'Snapshot unavailable'},503);
       data = new Response(res.body,{headers:{...headers,'Cache-Control':'public, max-age=300'}});
       defer(cache.put(key,data.clone()).catch(()=>{}));
