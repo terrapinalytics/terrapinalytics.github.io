@@ -45,6 +45,10 @@ jobs:
         run: python scripts/build-basketball-profiles.py
       - name: Render website
         run: quarto render
+      - name: Build and validate shared research snapshots
+        run: |
+          python tests/test_research_pipeline.py
+          python scripts/research_pipeline.py --out _site/assets/research --db "$RUNNER_TEMP/terrapinalytics-research.sqlite"
       - name: Record dashboard publication
         id: dashboard_manifest
         run: python scripts/dashboard-publication.py build _site
