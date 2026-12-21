@@ -8,6 +8,15 @@ on:
       - scripts/check-dashboard-sources.py
       - scripts/research-audit.py
       - tests/test_research_offload.py
+      - scripts/produce-research.py
+      - tests/test_research_production.py
+  pull_request:
+    paths:
+      - .github/workflows/check-dashboard-sources.yml
+      - scripts/research-audit.py
+      - scripts/produce-research.py
+      - tests/test_research_offload.py
+      - tests/test_research_production.py
   schedule:
     - cron: '23 10 * * 1'
       timezone: America/New_York
@@ -19,7 +28,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,7 +43,52 @@ jobs:
           name: research-triage
           path: ${{ runner.temp }}/research-triage.json
           retention-days: 10
+      - name: Test research production
+        run: python tests/test_research_production.py
+      - name: Restore research packet by exact input and code hashes
+        id: packet-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/research-packet
+          key: research-packet-v1-${{ hashFiles('scripts/produce-research.py', 'scripts/research-audit.py', 'assets/cbb-rankings/data.packed.txt', 'assets/finance/fbs_eada_finances_FY2001_FY2025.csv', 'assets/finance/fbs_ncaa_finances_FY2005_FY2025.csv', 'research-platform/contracts.csv', 'assets/fouls/meta.json', 'assets/football-success/coverage.json') }}
+          restore-keys: research-packet-v1-
+      - name: Generate or reuse research packet
+        env:
+          CACHE_HIT: ${{ steps.packet-cache.outputs.cache-hit }}
+        run: |
+          packet="$RUNNER_TEMP/research-packet"
+          if [[ "$CACHE_HIT" == true ]]; then
+            python - "$packet" <<'PY'
+          import hashlib,json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1]);m=json.loads((p/'manifest.json').read_text())
+          sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+          assert all(sha(Path(f))==h for f,h in m['inputs'].items())
+          assert sha(Path('scripts/produce-research.py'))==m['code_sha256']
+          assert all(sha(p/f)==h for f,h in m['outputs'].items())
+          PY
+            echo 'Research inputs unchanged: verified cached packet reused; model not refit.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            if [[ -f "$packet/manifest.json" && -f "$packet/bid-model.json" ]]; then
+              cp "$packet/manifest.json" "$RUNNER_TEMP/previous-research-manifest.json"
+              cp "$packet/bid-model.json" "$RUNNER_TEMP/previous-bid-model.json"
+            fi
+            rm -rf "$packet"
+            python scripts/produce-research.py --audit "$RUNNER_TEMP/research-triage.json" --previous "$RUNNER_TEMP/previous-research-manifest.json" --previous-model "$RUNNER_TEMP/previous-bid-model.json" --out "$packet"
+          fi
+      - name: Cache verified packet
+        if: steps.packet-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/research-packet
+          key: ${{ steps.packet-cache.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-production-packet
+          path: ${{ runner.temp }}/research-packet/
+          retention-days: 10
       - name: Check for releases and data requiring review
+        if: github.event_name != 'pull_request'
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
         run: python scripts/check-dashboard-sources.py
