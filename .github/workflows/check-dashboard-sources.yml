@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/check-dashboard-sources.yml
       - scripts/check-dashboard-sources.py
+      - scripts/research-audit.py
+      - tests/test_research_offload.py
   schedule:
     - cron: '23 10 * * 1'
       timezone: America/New_York
@@ -23,6 +25,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Compute research data quality and contract queue
+        run: |
+          python tests/test_research_offload.py
+          python scripts/research-audit.py --out "$RUNNER_TEMP/research-triage.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research-triage
+          path: ${{ runner.temp }}/research-triage.json
+          retention-days: 10
       - name: Check for releases and data requiring review
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
