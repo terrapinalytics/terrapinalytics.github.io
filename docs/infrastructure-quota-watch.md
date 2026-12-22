@@ -1,0 +1,10 @@
+# Infrastructure quota watch (staged)
+
+This independent daily GitHub Actions job is an initial replacement for the manual AI audit. It reads Firecrawl credit balance and previous complete UTC day Workers requests and D1 rows. It raises a failed check at 75% actual usage, or 80% projected Firecrawl use (simple linear estimate after 3 elapsed days). Missing access is a failure, never assumed zero. It never changes plans, runs scrapes or makes paid requests. Live account numbers and credentials are suppressed from public logs. Daily failures can repeat; use native GitHub failure-only Actions emails and inspect private dashboards. The public run status can reveal that a threshold or access issue occurred. Do not add raw/private usage to artifacts or issues.
+
+Prerequisites before merging/activation:
+- Add Actions secrets QUOTA_FIRECRAWL_API_KEY (from the correct Firecrawl team), QUOTA_CLOUDFLARE_ANALYTICS_TOKEN (account analytics read-only), and QUOTA_CLOUDFLARE_ACCOUNT_ID. Never paste into code or chat.
+- Confirm Workers Free allocation (100,000 requests/day; D1 5M read and 100k written/day). If plan differs revise thresholds before activation.
+- Enable Actions email and failure-only in GitHub notification settings, confirm the scheduling owner receives the mail; manually dispatch once after merging. Check both the real API result and delivery on a safe failure test, then decide whether to retire the existing GPT audit.
+- GitHub included-usage alerts are separately configurable in billing at 90%/100%; this job does not audit GitHub billing itself. Google Analytics, Windsor.ai, Todoist, D1 storage and other provider quotas remain uncovered until authorized API scopes are available. Preserve the GPT audit until these gaps are resolved or consciously accepted.
+- Source references: https://docs.firecrawl.dev/api-reference/endpoint/credit-usage ; https://developers.cloudflare.com/d1/observability/metrics-analytics/ ; https://developers.cloudflare.com/d1/platform/pricing/ ; https://developers.cloudflare.com/workers/platform/limits/ ; https://docs.github.com/en/subscriptions-and-notifications/how-tos/managing-github-actions-notifications
