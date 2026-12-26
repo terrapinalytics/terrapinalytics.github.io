@@ -16,6 +16,8 @@ def run(site):
             assert 'data-slug=' in html and 'application/ld+json' in html,path
             assert 'aria-label="Related dashboards"' in html,path
         assert 'name="description"' in html and 'rel="canonical"' in html,path
+        if path.name != "index.html":
+            assert 'rel="canonical" href="https://terrapinalytics.github.io/'+path.relative_to(site).as_posix()+'"' in html,path
         image=re.search(r'property="og:image" content="https://terrapinalytics.github.io/([^"]+)"',html)
         assert image and image[1] not in previews,path
         previews.add(image[1])
@@ -72,7 +74,10 @@ def run(site):
                 if(b)b.click();
                 if(finance){
                   const list=d.querySelector(".tp-dialog select");
-                  if(list?.options.length>1){list.selectedIndex=list.options.length-1;list.dispatchEvent(new Event("change"))}
+                  if(list?.options.length){
+                    const i=Array.from(list.options).findIndex(o=>o.textContent.includes("School trend"));
+                    if(i<0)bad.push("missing finance trend "+w);
+                    list.selectedIndex=Math.max(i,0);list.dispatchEvent(new f.contentWindow.Event("change"))}
                 }
               }
               setTimeout(()=>{

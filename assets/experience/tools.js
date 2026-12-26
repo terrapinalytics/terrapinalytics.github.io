@@ -67,6 +67,25 @@
   const value=e=>e.type==='checkbox'?+e.checked:e.value;
   const allowed=e=>!e.closest('.tp-tools,.tp-dialog,form') && !e.disabled;
   const fields=()=>all(stateFields,container).filter(allowed);
+  function compareOrder(state){
+    const slots=all('select[data-compare]',container);
+    const desired=slots.map(el=>state[key(el)]);
+    if(!slots.length||desired.some((v,i)=>![...slots[i].options].some(o=>o.value===v)))return;
+    const chosen=desired.filter(Boolean);
+    if(new Set(chosen).size!==chosen.length)return;
+    const set=(el,v)=>{el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}))};
+    for(const [i,el] of slots.entries()){
+      const wanted=desired[i];
+      if(el.value===wanted)continue;
+      const occupied=wanted&&slots.find(x=>x.value===wanted);
+      if(occupied){
+        const free=[...occupied.options].find(o=>o.value&&!desired.includes(o.value)&&!slots.some(x=>x.value===o.value));
+        if(!free)return;
+        set(occupied,free.value);
+      }
+      set(el,wanted);
+    }
+  }
   const flash=create('span','tp-message');flash.setAttribute('role','status');
   let timer;
   function say(msg){clearTimeout(timer);flash.textContent=msg;timer=setTimeout(()=>flash.textContent='',4500)}
@@ -114,11 +133,12 @@
       for(const e of all(switchers,container)){
         if(state.tabs.includes(e.id||e.dataset.view||(e.dataset.id?'team:'+e.dataset.id:'half:'+e.dataset.half))&&e.getAttribute('aria-pressed')==='false')e.click();
       }
+      if(slug==='cbb-program-rankings')compareOrder(state);
       const priority=['conference','season','through','salary','recent-game'];
       const keys=fields().map(key).sort((a,b)=>(priority.indexOf(a)+1||100)-(priority.indexOf(b)+1||100));
       for(const k of keys){
         const e=fields().find(x=>key(x)===k),v=state[k];
-        if(!e||!Object.hasOwn(state,k)||v===value(e))continue;
+        if(k.startsWith('compare:')||!e||!Object.hasOwn(state,k)||v===value(e))continue;
         if(e.type==='checkbox'){if(v!==0&&v!==1)continue;e.checked=!!v}
         else{
           if(typeof v!=='string'||v.length>150)continue;
@@ -199,7 +219,8 @@
       }
       const expanded=t.hasAttribute('data-tp-all');
       b.hidden=!phone.matches;
-      const label=expanded?'Show first 15 rows':'Show all '+n+' rows';
+      const selected=actual.findIndex(r=>r.classList.contains('tp-highlight'));
+      const label=expanded?'Show first 15 rows':'Show all '+n+' rows'+(selected>=15?' · '+name+' at row '+(selected+1):'');
       if(b.textContent!==label)b.textContent=label;
       b.setAttribute('aria-expanded',String(expanded));
       t.classList.toggle('tp-short',phone.matches&&!expanded);
@@ -235,6 +256,7 @@
   document.body.append(dialog);
   const clean=s=>(s||'').replace(/\s+/g,' ').trim();
   function label(el){
+    if(el.closest('#trend'))return 'School trend';
     const parent=el.closest('section,article,.panel,.card,details');
     return clean(el.getAttribute('aria-label')||one('caption',el)?.textContent||
       (parent&&one('h2,h3,summary',parent)?.textContent)||el.id?.replace(/[-_]/g,' ')||title).slice(0,85);

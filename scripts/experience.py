@@ -73,7 +73,7 @@ def build(site):
     cards(folder,records)
     for slug,(category,title,desc) in records.items():
         path={'home':'index.html','explore':'projects/index.html','about':'about.html'}.get(slug,'projects/'+slug+'.html')
-        url=HOST+'/'+path.removesuffix('index.html')
+        url=HOST+'/'+(path[:-10] if Path(path).name=='index.html' else path)
         page=site/path
         raw=page.read_text()
         frames=[(page.parent/unescape(x).split('?')[0]).resolve() for x in re.findall(r'<iframe\b[^>]*?src="([^"]+)"',raw) if x.startswith('../assets/')]
@@ -107,6 +107,6 @@ def build(site):
                     s=s.replace('</main>',nav+'</main>',1)
                 mode='tool' if standalone else 'host' if frames else 'live'
                 meta.extend(['<link rel="stylesheet" href="/assets/experience/tools.css?v=1">',
-                    f'<script defer src="/assets/experience/tools.js?v=2" data-slug="{slug}" data-mode="{mode}" data-title="{escape(title)}"></script>'])
+                    f'<script defer src="/assets/experience/tools.js?v=3" data-slug="{slug}" data-mode="{mode}" data-title="{escape(title)}"></script>'])
             dest.write_text(s.replace('</head>','\n'.join(meta)+'\n</head>',1))
     (site/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+HOST+'/sitemap.xml\n') if not (site/'robots.txt').exists() else None
