@@ -29,7 +29,7 @@
   document.addEventListener('click',event=>{
     const el=event.target.closest('a,button,summary');
     if(!el)return;
-    if(el.matches('a[download],a[href*=".csv"],#download,#export'))track('data_download');
+    if(el.matches('a[download],a[href*=".csv"],#download,#export,#export-view'))track('data_download');
     if(el.matches('summary') && !el.parentElement.open && /method|source|coverage|how |definitions/i.test(el.textContent))track('methodology_open');
     if(!el.closest('.tp-tools') && (el.matches('#share')||/copy view link/i.test(el.textContent)))track('share_link');
     if(el.matches('[data-school]'))track('school_select');
@@ -62,7 +62,7 @@
     bar.before(nav);
   }
   const stateFields='select[id],input[id][type=checkbox],input#search,select[data-compare],input[data-metric],input[data-weight]';
-  const switchers='button[data-view],button[data-half],button[id$="-view"]';
+  const switchers='button[data-view],button[data-half],#teams button[data-id],button[id$="-view"]';
   const key=e=>e.id||['compare','metric','weight'].map(k=>e.hasAttribute('data-'+k)?k+':'+e.dataset[k]:'').join('');
   const value=e=>e.type==='checkbox'?+e.checked:e.value;
   const allowed=e=>!e.closest('.tp-tools,.tp-dialog,form') && !e.disabled;
@@ -76,7 +76,7 @@
     if(nativeShare){nativeShare.click();return}
     const url=new URL(location.href);
     const state=Object.fromEntries(fields().map(e=>[key(e),value(e)]));
-    state.tabs=all(switchers,container).filter(e=>e.getAttribute('aria-pressed')==='true').map(e=>e.id||e.dataset.view||'half:'+e.dataset.half);
+    state.tabs=all(switchers,container).filter(e=>e.getAttribute('aria-pressed')==='true').map(e=>e.id||e.dataset.view||(e.dataset.id?'team:'+e.dataset.id:'half:'+e.dataset.half));
     url.hash='tp='+encodeURIComponent(JSON.stringify(state));
     track('share_link');
     try{await navigator.clipboard.writeText(url.href);say('View link copied')}
@@ -100,8 +100,19 @@
             mode==='live'?one('#recent-game')?.options.length:fields().some(e=>e.options?.length>1))break;
         await wait();
       }
+      if(mode==='live'){
+        const game=one('#recent-game');
+        for(let i=0;game?.disabled && i<70;i++)await wait();
+        if(game && game.value!==state['recent-game'] &&
+            [...game.options].some(o=>o.value===state['recent-game'])){
+          game.value=state['recent-game'];
+          game.dispatchEvent(new Event('change',{bubbles:true}));
+          await wait();
+          for(let i=0;game.disabled && i<70;i++)await wait();
+        }
+      }
       for(const e of all(switchers,container)){
-        if(state.tabs.includes(e.id||e.dataset.view||'half:'+e.dataset.half)&&e.getAttribute('aria-pressed')==='false')e.click();
+        if(state.tabs.includes(e.id||e.dataset.view||(e.dataset.id?'team:'+e.dataset.id:'half:'+e.dataset.half))&&e.getAttribute('aria-pressed')==='false')e.click();
       }
       const priority=['conference','season','through','salary','recent-game'];
       const keys=fields().map(key).sort((a,b)=>(priority.indexOf(a)+1||100)-(priority.indexOf(b)+1||100));
@@ -117,6 +128,9 @@
         }
         e.dispatchEvent(new Event(e.type==='search'?'input':'change',{bubbles:true}));
         if(priority.includes(k))await wait();
+        if(slug==='football-officiating' && priority.includes(k)){
+          for(let i=0;i<70 && one('#comparison')?.hidden;i++)await wait();
+        }
       }
       if(fields().some(e=>Object.hasOwn(state,key(e)) && state[key(e)]!==value(e)))say('Some saved filters are unavailable.');
     }finally{restoring=false}
@@ -130,6 +144,19 @@
     const u=new URL(location.href);u.hash='';u.search='';location.replace(u);if(u.href===location.href)location.reload();
   }));
   restore().catch(report);
+  // Expose existing hover explanations on touch screens.
+  container.addEventListener('click',e=>{
+    const hint=e.target.closest('abbr[title],th[title],.factor-stat-value[title],.rate-value[title]');
+    if(!hint||hint.closest('button,a')||!phone.matches)return;
+    const info=create('dialog','tp-dialog');
+    info.setAttribute('aria-label','Metric details');
+    info.append(create('p','',hint.title),action('Close',()=>info.close()));
+    info.onclose=()=>info.remove();document.body.append(info);info.showModal();
+    if(embedded&&window.frameElement){
+      info.style.margin='0 auto';
+      info.style.top=Math.max(0,Math.min(window.innerHeight-info.offsetHeight,parent.innerHeight/2-window.frameElement.getBoundingClientRect().top-info.offsetHeight/2))+'px';
+    }
+  });
   // Mobile controls leave the original table intact for sorting, search and downloads.
   const phone=matchMedia('(max-width:700px)');
   const tables=new Map(), panels=new Map();
@@ -225,7 +252,8 @@
         dest.style.display='none';continue;
       }
       const style=getComputedStyle(src);
-      for(const prop of style){
+      for(let j=0;j<style.length;j++){
+        const prop=style[j];
         const v=style.getPropertyValue(prop);
         if(!v.includes('url(')&&!prop.startsWith('-webkit'))dest.style.setProperty(prop,v);
       }
@@ -258,8 +286,8 @@
     ctx.fillStyle='#141c25';ctx.fillRect(0,0,w,134);
     ctx.fillStyle='#d71942';ctx.fillRect(0,0,13,134);
     ctx.fillStyle='#ffd366';ctx.font='bold 22px system-ui';ctx.fillText(title,42,39,w-80);
-    ctx.fillStyle='white';ctx.font='bold 35px system-ui';ctx.fillText(label(el),42,83,w-80);
-    const settings=fields().filter(e=>e.selectedOptions?.length && !e.closest('[hidden]')).map(e=>e.selectedOptions[0].textContent.trim()).filter(Boolean);
+    ctx.fillStyle='white';ctx.font='bold 35px system-ui';ctx.fillText((el.closest('#trend')?one('#school')?.value+' · ':'')+label(el),42,83,w-80);
+    const settings=fields().filter(e=>e.selectedOptions?.length && !e.closest('[hidden]') && (visible(e)||e.closest('.tp-fold'))).map(e=>e.selectedOptions[0].textContent.trim()).filter(Boolean);
     ctx.font='20px system-ui';ctx.fillText([...new Set(settings)].slice(0,6).join('  ·  '),42,117,w-82);
     try{
       const img=await bitmap(el);if(turn!==token)return;
@@ -267,6 +295,17 @@
       const scale=Math.min((w-72)/iw,Math.max((h-216)/ih,el.matches('table,#bars,.bars,.chart-bars')?1:0));
       const shown=Math.min(ih,(h-216)/scale);
       ctx.drawImage(img,0,0,iw,shown,(w-iw*scale)/2,154+(h-216-shown*scale)/2,iw*scale,shown*scale);
+      if(el.closest('#trend') && one('#legend')){
+        let left=37;
+        ctx.font='bold 16px system-ui';
+        for(const entry of all('#legend span')){
+          const icon=one('i',entry);
+          ctx.fillStyle=icon?getComputedStyle(icon).borderTopColor:'#141c25';
+          ctx.fillRect(left,h-59,17,4);ctx.fillStyle='#141c25';
+          ctx.fillText(entry.textContent,left+23,h-51,190);
+          left+=Math.min(ctx.measureText(entry.textContent).width,190)+48;
+        }
+      }
       const partial=shown<ih-1||el.scrollHeight>1800||el.classList.contains('tp-short');
       ctx.fillStyle='#141c25';ctx.font='bold 22px system-ui';ctx.fillText('Terrapinalytics',36,h-23);
       ctx.font='18px system-ui';ctx.textAlign='right';ctx.fillText((partial?'Excerpt   ·   ':'')+location.host+overview,w-36,h-23,w-280);

@@ -37,6 +37,16 @@ def run(site):
                 except ValueError:continue
                 if (date.today()-day).days>14 and date.today().month in ([11,12,1,2,3] if name=='officiating' else [9,10,11,12]):
                     print('::warning::Check in-season data coverage',name,value)
+    # Check every operating control including catch-all rows. Blanks remain review items.
+    import runpy
+    api=runpy.run_path('scripts/audit-mfrs.py')
+    base=site/'assets/finance/maryland-mfrs.csv'
+    rows=list(api['read'](base))+list(api['read'](base.with_name('maryland-mfrs-other-controls.csv')))
+    issues=api['audit'](rows,range(2004,2026),api['reference'](base))
+    errors=[r for r in issues if r[1]=='error']
+    assert not errors,errors[:5]
+    assert len(issues)<=37,issues[:5]
+    print('Balanced Maryland MFRS controls',len(rows),'values',len(issues),'known blank totals')
     # Browser fixtures stay outside the published site.
     with tempfile.TemporaryDirectory() as tmp,contextlib.ExitStack() as stack:
         folder=Path(tmp)
@@ -44,28 +54,32 @@ def run(site):
         (folder/'check.html').write_text('''<!doctype html><body>
         <script>
         const log=[],bad=[];
-        for (const w of [390,1280]){
+        for (const w of [390,1280])for(const finance of [true,false]){
           const f=document.createElement("iframe");
           f.width=w;f.height=800;
-          f.src="/assets/cbb-rankings/index.html#tp="+encodeURIComponent(JSON.stringify({tabs:["compare"]}));
+          f.src=finance?"/assets/finance/dashboard.html?view=trend&school=Maryland":"/assets/cbb-rankings/index.html#tp="+encodeURIComponent(JSON.stringify({tabs:["compare"]}));
           f.onload=()=>{const d=f.contentDocument;
             f.contentWindow.addEventListener("error",e=>bad.push(e.message));
             let attempts=0;
             const poll=setInterval(()=>{
-              if(!d.querySelector("#compare:not([hidden])")&&attempts++<35)return;
+              if(!d.querySelector(finance?"#trend svg":"#compare:not([hidden])")&&attempts++<35)return;
               clearInterval(poll);
               const tool=d.querySelector(".tp-tools");
-              if(!tool||d.querySelector("#app").hidden||d.querySelector("#compare").hidden)bad.push("ranking state "+w);
+              if(!tool||(finance?!d.querySelector("#trend svg"):d.querySelector("#app").hidden||d.querySelector("#compare").hidden))bad.push("dashboard state "+w);
               if(d.documentElement.scrollWidth>w+6)bad.push("overflow "+w);
               if(tool){
                 const b=Array.from(tool.querySelectorAll("button")).find(b=>b.textContent==="Export graphic");
                 if(b)b.click();
+                if(finance){
+                  const list=d.querySelector(".tp-dialog select");
+                  if(list?.options.length>1){list.selectedIndex=list.options.length-1;list.dispatchEvent(new Event("change"))}
+                }
               }
               setTimeout(()=>{
                 const dialog=d.querySelector(".tp-dialog[open]");
-                log.push([w,!!dialog,dialog?.querySelector("p")?.textContent,d.documentElement.scrollWidth]);
+                log.push([finance?"finance":"cbb",w,!!dialog,dialog?.querySelector("p")?.textContent,d.documentElement.scrollWidth]);
                 if(!dialog||dialog.querySelector("button").disabled)bad.push("preview "+w);
-                if(log.length===2)document.body.textContent=JSON.stringify({log,bad});
+                if(log.length===4)document.body.textContent=JSON.stringify({log,bad});
               },1200);
             },160);
           };
