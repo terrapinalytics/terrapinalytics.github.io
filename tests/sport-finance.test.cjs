@@ -35,3 +35,10 @@ els.source.value='NCAA secondary (provisional) · Men’s basketball';run('rende
 els.source.value='EADA · Men’s basketball';els.metric.value='revenue';els.window.value='3';els.school.value='Maryland';run('view="trend";render()');assert(els['trend-headline'].innerHTML.includes('FY2023–FY2025'));
 for(const pack of packs){const keys=new Set();for(const row of pack.records){const key=[row.a,row.s,row.y].join('|');assert(!keys.has(key),key);keys.add(key);for(const k of Object.keys(pack.catalogs[row.a]))if(row[k]!=null)assert(Number.isFinite(row[k]));}}
 console.log('Passed legacy source, sport-specific values, count formatting, multi-year trends, Maryland NCAA totals and missing fields, provisional source separation, and all record keys.');
+
+assert.equal(md('Men’s baseball',2004).n28,116305);
+assert.equal(md('Women’s lacrosse',2006).n22,196348.10);
+assert.equal(md('Men’s track and field, x-country',2008).nTOTAL_REVENUE,1000);
+assert.equal(md('Men’s tennis',2008).nTOTAL_REVENUE,undefined);
+assert.equal(md('Men’s soccer',2011).n21,1000);
+assert.equal(md('Men’s baseball',2014).n40,-9752);

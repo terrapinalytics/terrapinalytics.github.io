@@ -12,15 +12,15 @@ toc: false
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/finance/dashboard.html?v=maryland-20261225" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/finance/dashboard.html?v=maryland-20261225b" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/finance/dashboard.html?v=maryland-20261225" title="College athletics and sport-specific financial reporting" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/finance/dashboard.html?v=maryland-20261225b" title="College athletics and sport-specific financial reporting" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 
 **Maryland NCAA filings** · [Men’s basketball](../assets/finance/dashboard.html?source=NCAA%20filing%20%C2%B7%20Men%E2%80%99s%20basketball&view=trend&metric=nTOTAL_EXPENSE) · [Football](../assets/finance/dashboard.html?source=NCAA%20filing%20%C2%B7%20Football&view=trend&metric=nTOTAL_EXPENSE) · [Download audited figures and report page references](../assets/finance/maryland-mfrs.csv)
 
-Maryland’s FY2004–25 operating statements cover the department, football, both basketball programs, other sports combined and unallocated activity. Additional team totals cover FY2005 and FY2013–25 where reported. Individual team line items begin in FY2017. Use the NCAA filing sources to compare like categories. Missing entries remain blank. Updated December 25, 2026.
+Maryland’s FY2004–25 operating statements cover the department, football, both basketball programs, other sports combined and unallocated activity. Individual team totals and line items span FY2004–25 where reported. The [additional reconciliation rows](../assets/finance/maryland-mfrs-other-controls.csv) cover amounts labeled “Others” that cannot be attributed to a named sport. Scanned schedules prioritize nonzero amounts. An absent category does not establish zero. Use the NCAA filing sources to compare like categories. Missing entries remain blank. Updated December 25, 2026.
 
 [NCAA/Knight-Newhouse source panel](../assets/finance/fbs_ncaa_finances_FY2005_FY2025.csv) · [EADA source panel](../assets/finance/fbs_eada_finances_FY2001_FY2025.csv)
 

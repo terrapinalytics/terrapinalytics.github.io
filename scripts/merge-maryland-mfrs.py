@@ -34,14 +34,14 @@ with (root / 'maryland-mfrs.csv').open(encoding='utf-8') as f:
 for (year, source), r in rows.items():
     for measure in ('REVENUE','EXPENSE'):
         total = 'nTOTAL_' + measure
-        if total not in r or (year < 2017 and len(r) <= 10):
+        if total not in r:
             continue
         group = 'Revenue' if measure == 'REVENUE' else 'Expenses'
         parts = sum(r[k] for k, meta in catalogs[source].items() if k in r and
                     meta['group']==group and k not in (total,'n12A','n12B','n12C'))
         if abs(parts - r[total]) > 0.005:
             raise ValueError((source, year, total, parts, r[total]))
-if len(rows) != 350 or sum(len(r['metricStatus']) for r in rows.values()) != 7834:
+if len(rows) != 502 or sum(len(r['metricStatus']) for r in rows.values()) != 10886:
     raise ValueError('Unexpected coverage. Review the audit before changing this snapshot.')
 data['records'].extend(rows.values())
 if '--check' in sys.argv:

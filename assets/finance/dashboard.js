@@ -491,7 +491,7 @@ loadData().then(async data => {
     const values = detail[row.a].values[row.s]?.[row.y];
     if (values) detailFields[row.a].forEach((field,i) => { row[field] = values[i]; });
   }
-  const sportLoads = await Promise.allSettled(['eada','ncaa','secondary'].map(name => loadData('sport-detail-'+name+'.packed.txt'+(name==='ncaa'?'?v=md20261225':''))));
+  const sportLoads = await Promise.allSettled(['eada','ncaa','secondary'].map(name => loadData('sport-detail-'+name+'.packed.txt'+(name==='ncaa'?'?v=md20261225b':''))));
   const groups = {};
   for (const result of sportLoads) {
     if (result.status !== 'fulfilled') continue;
