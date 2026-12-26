@@ -13,8 +13,21 @@ els.source.value='EADA';els.metric.value='fbrev';els.year.value='2024';els.windo
 els.source.value='EADA · Men’s basketball';els.metric.value='participants';els.year.value='2025';els.dollars.value='real';run('view="compare";render()');assert(els.bars.innerHTML.match(/data-school="Maryland">Maryland<\/button>[\s\S]*?<b>15<\/b>/));assert.equal(run('metricValue(DATA.find(x=>x.a===$("source").value&&x.s==="Maryland"&&x.y===2025),"participants","athletics")'),15);
 assert(els['comparison-period'].textContent.includes('Count'));
 els.metric.value='game_expense';els.dollars.value='nominal';run('render()');assert(els.bars.innerHTML.includes('2,794,615'));
-els.source.value='NCAA filing · Men’s basketball';els.metric.value='n27';run('render()');assert(els.bars.innerHTML.includes('Tennessee'));assert(!els.bars.innerHTML.includes('data-school="Maryland"'));
+els.source.value='NCAA filing · Men’s basketball';els.metric.value='n27';run('render()');assert(els.bars.innerHTML.includes('Tennessee'));assert(els.bars.innerHTML.match(/data-school="Maryland">Maryland<\/button>[\s\S]*?<b>\$452,374<\/b>/));
+const md = (scope,year) => packs[1].records.find(r=>r.s==='Maryland' && r.a==='NCAA filing · '+scope && r.y===year);
+for(let year=2004;year<=2025;year++) {
+  const programs=['Football','Men’s basketball','Women’s basketball','Other sports (combined)','Non-program specific (Maryland only)'];
+  for (const key of ['nTOTAL_EXPENSE','nTOTAL_REVENUE']) {
+    const sum=programs.reduce((v,scope)=>v+md(scope,year)[key],0);
+    assert(Math.abs(sum-md('Department total (Maryland only)',year)[key])<0.005);
+  }
+}
+assert.equal(md('Men’s basketball',2025).n42A,131316);
+assert.equal(md('Women’s golf',2025).n42A,1059);
+assert.equal(md('Men’s wrestling',2021).nTOTAL_REVENUE,undefined);
+assert.equal(md('Football',2004).n22,3011143);
+assert.equal(md('Men’s baseball',2025).nTOTAL_EXPENSE,2521679);
 els.source.value='NCAA secondary (provisional) · Men’s basketball';run('render()');assert(els.bars.innerHTML.includes('452,374'));assert(els['sport-source-note'].textContent.includes('Provisional'));assert.equal(run('METRICS[$("source").value].some(([k])=>k==="nTOTAL_REVENUE")'),false);
 els.source.value='EADA · Men’s basketball';els.metric.value='revenue';els.window.value='3';els.school.value='Maryland';run('view="trend";render()');assert(els['trend-headline'].innerHTML.includes('FY2023–FY2025'));
 for(const pack of packs){const keys=new Set();for(const row of pack.records){const key=[row.a,row.s,row.y].join('|');assert(!keys.has(key),key);keys.add(key);for(const k of Object.keys(pack.catalogs[row.a]))if(row[k]!=null)assert(Number.isFinite(row[k]));}}
-console.log('Passed legacy source, sport-specific values, count formatting, multi-year trends, missing NCAA sources, provisional source separation, and all record keys.');
+console.log('Passed legacy source, sport-specific values, count formatting, multi-year trends, Maryland NCAA totals and missing fields, provisional source separation, and all record keys.');
