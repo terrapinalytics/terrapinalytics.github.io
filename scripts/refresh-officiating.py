@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 from dashboard_sources import ESPN, RELEASE, fetch, json_from
 from officiating.pack_games import IncompleteBoxScore, audited, boxscore_summary
+from officiating.reconcile import reconcile
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'assets/fouls'
@@ -202,6 +203,7 @@ def refresh(work, today):
                 or sum(row['ct']) != row['c'] or sum(row['dt']) != row['d']):
             raise ValueError(f'Invalid player denominator or foul count in {row["g"]}')
     player_rows = list(players.values())
+    reconcile(games.values(), player_rows)
     player_games = {row['g'] for row in player_rows}
     observed = sorted(games.keys())
     deferred = {

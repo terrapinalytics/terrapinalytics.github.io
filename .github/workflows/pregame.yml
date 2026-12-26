@@ -1,0 +1,43 @@
+name: Capture Maryland pregame data
+on:
+  schedule:
+    - cron: '17 13,18,22 * 1-4,10-12 *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check Maryland schedule
+        run: |
+          python - <<'PY'
+          import runpy, os
+          from datetime import timedelta, datetime
+          api = runpy.run_path('scripts/capture-pregame.py')
+          now = api['now']()
+          events = api['get']('/teams/120/schedule')['events']
+          if any(now < datetime.fromisoformat(e['date'].replace('Z','+00:00')) <= now+timedelta(hours=12) for e in events):
+              with open(os.environ['GITHUB_ENV'],'a') as f:
+                  print('GAME_DAY=yes',file=f)
+          PY
+      - if: env.GAME_DAY == 'yes'
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY || secrets.CFBD_API_KEY }}
+        run: |
+          python scripts/build-basketball-profiles.py
+          python scripts/capture-pregame.py
+      - if: env.GAME_DAY == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pregame-${{ github.run_id }}
+          path: pregame/*.json
+          if-no-files-found: error
+          retention-days: 90

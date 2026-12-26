@@ -25,6 +25,20 @@ jobs:
       manifest_sha256: ${{ steps.dashboard_manifest.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify dashboard records and filing consistency
+        run: |
+          python scripts/merge-maryland-mfrs.py --check
+          python scripts/audit-mfrs.py assets/finance/maryland-mfrs.csv --controls assets/finance/maryland-mfrs-other-controls.csv --first 2004 --last 2025 --out "$RUNNER_TEMP/filing.csv" || test "$?" = 2
+          if git cat-file -e HEAD^:scripts/validate-dashboards.py 2>/dev/null; then
+            mkdir "$RUNNER_TEMP/previous"
+            git archive HEAD^ assets | tar -x -C "$RUNNER_TEMP/previous"
+            python scripts/validate-dashboards.py "$RUNNER_TEMP/previous/assets"
+          else
+            python scripts/validate-dashboards.py
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -83,3 +97,4 @@ jobs:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
           MANIFEST_SHA256: ${{ needs.check.outputs.manifest_sha256 }}
         run: python scripts/dashboard-publication.py verify "$SITE_URL" "$MANIFEST_SHA256"
+
