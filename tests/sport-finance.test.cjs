@@ -5,6 +5,10 @@ const context={console,PeerContext:require(root+'peer-context.js'),TeamLogos:{la
 vm.createContext(context);vm.runInContext(fs.readFileSync(root+'dashboard-options.js','utf8'),context);
 vm.runInContext(fs.readFileSync(root+'finance/dashboard.js','utf8').split('loadData().then')[0],context);
 const original=decode('data.packed.txt');
+const mdPanel=original.records.filter(r=>r.s==='Maryland' && r.a==='NCAA');
+assert.equal(mdPanel.length,21);
+for(const r of mdPanel) for(const key of ['fbcoaches','fbtickets','fbdonors','tickets','donors','fees','support','media','aid','coaches']) assert(Number.isFinite(r[key]));
+assert.equal(mdPanel.find(r=>r.y===2025).fbcoaches,12576623);
 const packs=['eada','ncaa','secondary'].map(x=>decode('sport-detail-'+x+'.packed.txt'));
 context.packs=packs;context.original=original;
 vm.runInContext(`DATA=original.records;spendingIndex=original.spendingIndex;for(const {catalogs,records} of packs){Object.assign(sportCatalogs,catalogs);DATA.push(...records);for(const [source,catalog] of Object.entries(catalogs)){METRICS[source]=Object.entries(catalog).map(([key,item])=>[key,item.label]);pivotKeys[source]={};for(const [key,item] of Object.entries(catalog))(pivotKeys[source][item.group] ||= []).push(key)}}`,context);
