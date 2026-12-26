@@ -167,3 +167,6 @@ def main(site):
 
 if __name__ == "__main__":
     main(Path(sys.argv[1]))
+    from experience import run
+    run(Path(sys.argv[1]))
+

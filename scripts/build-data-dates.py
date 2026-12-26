@@ -152,3 +152,5 @@ if __name__ == "__main__":
     stamp_notes(site)
     import_module("build-spending-coverage").build(site)
     include_analytics(site)
+    import_module("experience").build(site)
+
