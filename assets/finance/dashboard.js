@@ -171,7 +171,10 @@ function sourceChanged(shouldRender = true) {
   const metrics = METRICS[$('source').value];
   const selected = $('metric').value;
   $('metric').innerHTML = DashboardOptions.markup(metrics.map(([key, label]) => [key, label, sportMeta(key)?.group || metricCategories[key]]));
-  $('metric').value = metrics.some(([key]) => selected === key) ? selected : (metrics.find(([key])=>key==='revenue' || key==='nTOTAL_REVENUE')?.[0] || metrics[0][0]);
+  const preferred = metrics[0][0] === 'nTOTAL_EXPENSE' && !/Football|basketball|Other sports/.test($('source').value)
+    ? 'nTOTAL_EXPENSE' : 'nTOTAL_REVENUE';
+  $('metric').value = metrics.some(([key]) => selected === key) ? selected
+    : (metrics.find(([key]) => key === 'revenue' || key === preferred)?.[0] || metrics[0][0]);
   setSchoolOptions();
   setYearOptions();
   if (shouldRender) render();
@@ -299,6 +302,9 @@ function renderDetail(schools, years, indices, metric, window) {
       ? flagged ? 'Flagged reported zero · excluded from comparisons' : value == null ? 'No reported value' : row?.metricStatus?.[metric] || row?.status || 'No report'
       : `${count}/${window} usable years${flagged ? ' · includes a flagged FY2012 report' : ''}`;
     const links = rows.filter(Boolean).map(item => {
+      if (item.s === 'Maryland' && item.a.startsWith('NCAA filing') && item[metric] != null) {
+        return `<a href="maryland-mfrs.csv" title="${esc(item.metricStatus[metric])}">FY${item.y} data</a>`;
+      }
       const url = item.metricSources?.[metric] || item.source;
       return url?.startsWith('https://') ? `<a href="${esc(url)}" target="_blank" rel="noopener">${window === 1 ? 'Source' : 'FY'+item.y}</a>` : '';
     }).filter(Boolean).join(' · ');
@@ -330,6 +336,7 @@ function renderPivot(source, records, schools, year, window, basis, period, doll
   const conferences = [...new Set(schools.map(school => school.conference))].sort();
   const benchmarks = new Map([['average:p4', 'Power Four average'],
     ...conferences.map(name => ['average:'+name, name+' average'])]);
+  if (source.endsWith('(Maryland only)')) benchmarks.clear();
   const choices = option('', 'Choose a school or benchmark') +
     DashboardOptions.markup([...benchmarks].map(([key, label]) => [key, label, 'Benchmarks'])) +
     schoolOptions(schools);
@@ -383,7 +390,8 @@ function render() {
   const metric = $('metric').value;
   const window = Number($('window').value);
   const endYear = Number($('year').value);
-  const conference = view === 'compare' ? $('conference').value : '';
+  const single = source.endsWith('(Maryland only)');
+  const conference = !single && view === 'compare' ? $('conference').value : '';
   const basis = $('dollars').value;
   const dollars = countMetric(metric) && view !== 'pivot' ? 'Count (unadjusted)' : DOLLAR_LABELS[basis];
   $('sport-source-note').hidden = !sportSource();
@@ -414,7 +422,8 @@ function render() {
   for (const id of ['stats','comparison-panel','conference-field']) $(id).hidden = view !== 'compare';
   $('pivot-panel').hidden = !pivoting;
   $('metric-field').hidden = $('reporting-detail').hidden = pivoting;
-  $('benchmark-controls').hidden = !trending;
+  $('benchmark-controls').hidden = !trending || single;
+  if (single) $('conference-field').hidden = true;
   for (const id of ['trend-panel','school-field']) $(id).hidden = !trending;
   $('year-label').textContent = trending ? 'Summary fiscal year' : 'Ending fiscal year';
   if (pivoting) {
@@ -442,8 +451,8 @@ function render() {
   });
   const series = [
     schoolLines[0],
-    ...($('p4-benchmark').checked !== false ? [peerLine('Power Four average', '#1c4f88', '7 4', peers, years)] : []),
-    ...($('conference-benchmark').checked !== false ? [peerLine(primary.conference+' average', '#596474', '2 4', conferencePeers, years)] : []),
+    ...(!single && $('p4-benchmark').checked !== false ? [peerLine('Power Four average', '#1c4f88', '7 4', peers, years)] : []),
+    ...(!single && $('conference-benchmark').checked !== false ? [peerLine(primary.conference+' average', '#596474', '2 4', conferencePeers, years)] : []),
     ...schoolLines.slice(1)
   ];
   const metricLabel = METRICS[source].find(([key]) => key === metric)[1];
@@ -465,7 +474,7 @@ function render() {
       includesSelected:group.schools.includes(primary)
     }))
   };
-  const ranks = PeerContext.badges(snapshot);
+  const ranks = single ? '' : PeerContext.badges(snapshot);
   $('trend-headline').innerHTML = `<small>${esc(primary.school)} · ${period}</small><strong>${money(snapshot.value)}</strong>`+
     (ranks || '<small>Peer rank unavailable for this source and period.</small>')+
     '<button class="btn" type="button" id="reporting-link">Open reporting years and sources</button>';
@@ -482,7 +491,7 @@ loadData().then(async data => {
     const values = detail[row.a].values[row.s]?.[row.y];
     if (values) detailFields[row.a].forEach((field,i) => { row[field] = values[i]; });
   }
-  const sportLoads = await Promise.allSettled(['eada','ncaa','secondary'].map(name => loadData('sport-detail-'+name+'.packed.txt')));
+  const sportLoads = await Promise.allSettled(['eada','ncaa','secondary'].map(name => loadData('sport-detail-'+name+'.packed.txt'+(name==='ncaa'?'?v=md20261225':''))));
   const groups = {};
   for (const result of sportLoads) {
     if (result.status !== 'fulfilled') continue;
