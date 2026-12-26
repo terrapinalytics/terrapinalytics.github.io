@@ -1,0 +1,49 @@
+name: Public source acquisition
+on:
+  schedule:
+    - cron: '23 14 20 * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/public_sources.py'
+      - 'scripts/test_public_sources.py'
+      - '.github/workflows/public-source-acquisition.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-source-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test validation
+        run: python -m unittest discover -s scripts -p test_public_sources.py
+      - uses: actions/cache@v4
+        with:
+          path: .source-cache
+          key: public-sources-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            public-sources-v1-
+      - name: Acquire and validate official sources
+        shell: bash
+        run: |
+          args=()
+          if [[ "$(date -u +%m)" == "01" || "${{ github.event_name }}" != "schedule" ]]; then
+            command -v pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+            args+=(--attendance)
+          fi
+          python scripts/public_sources.py --cache .source-cache --report .source-report "${args[@]}"
+      - name: Preserve metadata and validated summary for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-source-snapshot
+          path: .source-report/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
