@@ -1,109 +1,33 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Men’s Basketball Recruiting Geography</title>
-<style>
-[hidden]{display:none!important}*{box-sizing:border-box}body{margin:auto;max-width:1380px;padding:20px;font:15px/1.48 system-ui;color:#192434;border-top:5px solid #bb1634}header,nav,.line,form,.stats{display:flex;flex-wrap:wrap;gap:12px;align-items:center}header,.line{justify-content:space-between}header{font-size:12px;letter-spacing:1.5px;font-weight:850;text-transform:uppercase;color:#ae1230}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.045em;margin:12px 0}h2{font-size:19px;margin:.65em 0}label,small,.note{font-size:13px;color:#526072}label{font-weight:650;flex:auto}select,button,input{font:inherit;padding:8px;border:1px solid #ced6df;border-radius:5px;background:white;color:#152638;min-height:40px}select{display:block;width:100%;margin-top:4px}button,select{cursor:pointer}button:hover,a{color:#ae1230}form{background:#f3f5f7;padding:12px;gap:8px}.stats{gap:1px;background:#dae1e6;border:1px solid #dae1e6;margin:15px 0}.stats div{flex:1;background:white;padding:10px 14px;align-self:stretch}.stats b{display:block;font-size:24px;letter-spacing:-.04em}.layout{display:grid;grid-template-columns:1.95fr 1fr;gap:20px}svg{width:100%;display:block;background:#f2f6f9;max-height:490px}svg [data-city]{cursor:pointer}summary{cursor:pointer;font-weight:bold}details{margin:12px 0}nav{margin-top:18px;border-bottom:2px solid #243448;gap:2px}button[aria-pressed=true]{background:#192839;color:white;border-color:#192839}.roster-grid{overflow:auto;max-height:480px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e2e6eb;padding:8px}th{background:#f2f5f8;position:sticky;top:0;z-index:1}th:first-child,td:first-child{text-align:left}td button,th button{border:0;min-height:30px;padding:2px;background:none;font-weight:650}td button{color:#aa1632}tr:hover,.active{background:#fff4d8}.note{margin:6px 0 12px}#local{max-height:310px;overflow:auto}.bar{background:linear-gradient(90deg,#e0edf6 var(--w),transparent 0)}#detail{min-height:44px;padding:8px;background:#f3f5f7}#search{max-width:100%}#legend b{font-size:18px}.red{color:#c11536}.blue{color:#25679f}.gray{color:#788390}
-@media(max-width:820px){body{padding:12px}.layout{display:block}.stats div{flex:1 1 45%}label{width:45%}nav button{font-size:13px}input{width:100%}.stats b{font-size:20px}h2{font-size:17px}.roster-grid td:first-child,.roster-grid th:first-child{position:sticky;left:0;background:#fafafa}.roster-grid th:first-child{z-index:2}}
-</style>
-<link rel="stylesheet" href="../dashboard-controls.css">
-</head><body>
-<header>Terrapinalytics <span>Men’s basketball · 2010–2026</span></header>
-<h1>Basketball Recruiting Geography</h1>
-<form id=filters onsubmit="return false">
-<label>Campus<select id=school></select></label><label>First class<select id=start></select></label><label>Last class<select id=end></select></label><label>National rank<select id=rank><option value=50>Top 50</option><option value=100 selected>Top 100</option></select></label>
-<label>Radius (mi)<select id=radius><option>50</option><option selected>100</option><option>250</option></select></label>
-<label>Destination<select id=dest><option value=11>Profile destination</option><option value=13>First roster</option></select></label>
-<label>2015 · Rivals<select id=mix><option value=no>Exclude</option><option value=yes>Include top 50</option></select></label></form>
-<div id=coverage class=note></div><div id=stats class=stats></div>
-<div class=layout><section><div class=line><h2 id=title></h2><button id=zoom>National map</button></div>
-<svg id=map role=group aria-label="Prospect locations and selected campus"></svg>
-<div id=legend class=note><b class=red>●</b> Selected program &nbsp; <b class=blue>●</b> Other destination &nbsp; <b class=gray>●</b> Unknown &nbsp; ◆ Campus · Circle area reflects count</div><div id=detail>Choose a location for its prospects. The player table lists individual records.</div></section>
-<section><h2>Local destinations</h2><div class=note id=caption></div><div id=local></div><p id=reach></p><details><summary>Overlapping recruiting markets</summary><p class=note>Other campuses with the most prospects in common inside the selected radius. Select a name to switch campuses.</p><div id=overlap></div></details></section></div>
-<nav><button id=compare>79 campuses</button><button id=players>Prospects</button><button id=states>States</button></nav>
-<div class=line style="margin:12px 0"><input type=search id=search placeholder="Find a campus" aria-label="Filter table"><select style="width:auto" id=scope aria-label="Prospect scope" hidden><option value=local>Inside radius</option><option value=team>At selected program</option><option value=all>All prospects</option></select><button id=csv>Download table</button></div>
-<div id=hint class=note></div><div class=roster-grid id=grid></div>
-<details><summary>Definitions, sources and limitations</summary><p>National high school rankings from 247Sports Composite. The optional 2015 sample is Rivals Industry top 50 only. Missing ranks and cities are excluded from geographic measures. Locations use GeoNames centroids for listed cities, which may reflect prep schools. Campus coordinates come from NCES. The national view covers the contiguous US. Hawaii is included in calculations and tables.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Basketball Recruiting Geography | Terrapinalytics</title><link rel="stylesheet" href="../recruiting/dashboard.css?v=pivot-capture"><link rel="stylesheet" href="../peer-context.css"><link rel="stylesheet" href="../team-logos/style.css"><link rel="stylesheet" href="../table-sort.css?v=chevrons"><link rel="stylesheet" href="../dashboard-mobile.css"><script defer src="../dashboard-mobile.js"></script><script src="../dashboard-options.js"></script><link rel="stylesheet" href="../dashboard-controls.css?v=rollout"><style>
+#comparison{margin:16px 0;background:white;padding:14px;border:1px solid #d7dee5;border-radius:6px;min-width:0}
+#comparison summary{cursor:pointer;font-weight:700}
+#comparison .line{display:flex;gap:8px;flex-wrap:wrap}
+#comparison .line>*{max-width:100%}
+#comparison nav{margin-top:16px;flex-wrap:wrap}
+#comparison .note,#sample{font-size:.85rem;color:#526072}
+#comparison .active{background:#fff2c8}
+#comparison #local,#comparison #overlap{max-height:220px;overflow:auto}
+#comparison .bar{background:linear-gradient(90deg,#e0edf6 var(--w),transparent 0)}
+#comparison .tablewrap{max-height:420px}
+#comparison input{padding:8px}
+#comparison [hidden]{display:none!important}
+</style></head><body data-dashboard="recruiting">
+<header><a href="../../" target="_top" class="brand">TERRAPINALYTICS</a><h1>Basketball recruiting geography</h1><span>2010–2026</span></header>
+<main><button type="button" class="mobile-map-filters" aria-controls="map-filter-panel" aria-expanded="false" hidden>Show map filters</button><aside id="map-filter-panel"><div class="section"><label for="threshold">Recruiting threshold</label><select id="threshold" class="dashboard-field"><option value="100">Top 100</option><option value="50">Top 50</option></select><div class="two"><label>Start class year<select id="first" class="dashboard-field"></select></label><label>End class year<select id="last" class="dashboard-field"></select></label></div></div>
+<div class="section"><label>Destination<select class="dashboard-field" id=dest><option value=11>Profile destination</option><option value=13>First roster</option></select></label>
+<label>2015 · Rivals<select class="dashboard-field" id=mix><option value=no>Exclude</option><option value=yes>Include top 50</option></select></label>
+<label for="region">Go to region</label><select id="region" class="dashboard-field"><option value="us">United States</option><option value="dmv" selected>DC / Maryland / Virginia</option><option value="nc">North Carolina</option><option value="texas">Texas</option><option value="southeast">Southeast</option><option value="california">California</option><option value="hawaii">Hawaii</option><option value="alaska">Alaska</option></select></div>
+<div class="section"><label class="check"><input type="checkbox" id="circles" checked> Show distance circles</label><label for="school">Focus on school</label><select id="school" class="dashboard-field"><option value="">All 79 programs</option></select><div id="school-distance"><label for="radius">Circle radius</label><select id="radius" class="dashboard-field"><option value="0">Campus markers only</option><option value="50">50 miles</option><option value="100" selected>100 miles</option><option value="150">150 miles</option><option value="250">250 miles</option><option value="500">500 miles</option></select><label class="check" id="inside-field" hidden><input type="checkbox" id="inside"> Filter recruits to selected school’s circle</label></div></div>
+<details class="section dashboard-disclosure"><summary>Map settings</summary><label for="schoolMode">High-major campuses</label><select id="schoolMode" class="dashboard-field"><option value="auto">Auto · below 500-mile scale</option><option value="on">Always show</option><option value="off">Hide</option></select><div id="heat-settings"><label for="scale">Heat scale</label><select id="scale" class="dashboard-field"><option value="auto">Hottest visible area</option><option value="lock">Lock current color scale</option></select><label for="bandwidth">Smoothing radius</label><select id="bandwidth" class="dashboard-field"><option value="15" selected>15 miles</option><option value="25">25 miles</option><option value="50">50 miles</option></select></div><label class="check" id="points-setting"><input type="checkbox" id="points" checked> Show recruit locations when zoomed in</label></details><div class="section"><button id="download" class="dashboard-action">Download filtered data</button><button id="reset-filters" type="button" class="dashboard-action">Reset filters</button><button id="share" class="dashboard-action">Copy view link</button><output id="message" aria-live="polite"></output></div>
+<details class="dashboard-disclosure"><summary>Data & method</summary><p>National high school rankings from 247Sports Composite. The optional 2015 sample is Rivals Industry top 50 only. Missing ranks and cities are excluded from geographic measures. Locations use GeoNames centroids for listed cities, which may reflect prep schools. Campus coordinates come from NCES. </p>
 <p>Supply counts prospects within the selected great-circle radius in miles. Shared supply divides each prospect equally among the 79 current high-major campuses within that radius. This measures geographic competition only. Local share is the selected program’s local recruits divided by local prospects with known destinations. Median distance uses all located recruits going to a program. Small samples and uneven profile checks can distort comparisons.</p>
-<p>Profiles identify a single committed, signed or enrolled destination. First roster uses the following season’s matched ESPN game rosters via SportsDataverse or freshman statistics. These can differ. The 2026 class is still in progress. No missing destination counts as a loss. Select a prospect name for source evidence.</p></details>
-<script src="snapshot.js"></script>
-<script>
-const S=D.schools, P=D.players, $=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'), rad=Math.PI/180
-const dist=(x,y,u,v)=>7917.6*Math.asin(Math.sqrt(Math.sin((x-u)*rad/2)**2+Math.cos(x*rad)*Math.cos(u*rad)*Math.sin((y-v)*rad/2)**2))
-const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—'
-function project(x,y){let t=(y+96)*rad*.63,r=3958.8*Math.sqrt(1.32-1.26*Math.sin(x*rad))/.63;return [r*Math.sin(t),r*Math.cos(t)]}
-const land=D.states.features.filter(f=>!['Alaska','Hawaii','Puerto Rico'].includes(f.properties.name)).map(f=>(f.geometry.type=='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates).map(poly=>'M'+poly[0].map(([y,x])=>project(x,y).map(z=>z.toFixed(2)).join(',')).join('L')+'Z').join('')).join('')
-for(let s of S)$('school').add(new Option(s.name,s.name))
-$('school').value='Maryland'
-for(let i=2010;i<=2026;i++)for(let k of ['start','end'])$(k).add(new Option(i,i))
-$('end').value=2026
-for(let p of P)p.ds=p[9]==null?[]:S.map(s=>dist(p[9],p[10],s.lat,s.lon))
-let national=false,tab='compare',order=2,dir=-1,rows,head,pool,geo,idx,miles,dest,team,metrics,cities
-function update(){
-idx=S.findIndex(s=>s.name==$('school').value);team=S[idx];miles=+$('radius').value;dest=+$('dest').value
-let cutoff=+$('rank').value,mix=$('mix').value=='yes',years=Array.from({length:17},(_,i)=>2010+i).filter(y=>y>=+$('start').value&&y<=+$('end').value&&(mix||y!=2015))
-pool=P.filter(p=>years.includes(p[0])&&p[2]<=cutoff);geo=pool.filter(p=>p.ds.length)
-for(let p of geo)p.n=p.ds.filter(d=>d<=miles).length
-metrics=S.map((s,i)=>{
-let local=geo.filter(p=>p.ds[i]<=miles),known=local.filter(p=>p[dest]),got=known.filter(p=>p[dest]==s.name),away=geo.filter(p=>p[dest]==s.name).map(p=>p.ds[i]).sort((a,b)=>a-b),n=away.length
-return [s.name,s.conference,local.length,+local.reduce((v,p)=>v+1/p.n,0).toFixed(2),known.length,got.length,known.length?+(100*got.length/known.length).toFixed(1):null,n,n?Math.round((away[Math.floor(n/2)]+away[Math.floor((n-1)/2)])/2):null]})
-let [, ,supply,adj,known,got,share,total,med]=metrics[idx]
-$('coverage').textContent=pool.length+' of '+years.reduce((a,y)=>a+(y==2015?50:cutoff),0)+' ranks recovered · '+geo.length+' located · '+pool.filter(p=>p[dest]).length+' destinations known · '+(years.includes(2015)?'2015 uses a different provider and only 50 ranks.':'2015 excluded.')+(!years.length?' Include Rivals or change years.':'')
-$('stats').innerHTML=[[supply,'Within '+miles+' mi'],[adj,'Shared supply'],[got+' / '+known,'Local wins / known'],[pct(got,known),'Local share']].map(([a,b])=>'<div><b>'+a+'</b><small>'+b+'</small></div>').join('')
-$('title').textContent=team.name+' · '+miles+' miles'
-$('caption').textContent=known+' known destinations · '+(supply-known)+' unknown'
-let counts=new Map()
-for(let p of geo)if(p.ds[idx]<=miles&&p[dest])counts.set(p[dest],(counts.get(p[dest])||0)+1)
-$('local').innerHTML='<table>'+[...counts].sort((a,b)=>b[1]-a[1]).map(([s,n])=>'<tr><td class=bar style="--w:'+100*n/known+'%">'+esc(s)+'</td><td>'+n+'</td><td>'+pct(n,known)+'</td></tr>').join('')+'</table>'
-$('reach').textContent=team.name+' · '+total+' located recruits nationwide. Median distance to campus '+(med==null?'unavailable':med+' mi')+'.'
-let common=S.map((s,i)=>[s.name,geo.filter(p=>p.ds[idx]<=miles&&p.ds[i]<=miles).length]).filter(([n,v])=>n!=team.name&&v).sort((a,b)=>b[1]-a[1])
-$('overlap').innerHTML=common.length?'<table>'+common.map(([n,v])=>'<tr><td><button data-campus="'+esc(n)+'">'+esc(n)+'</button></td><td>'+v+'</td><td>'+pct(v,supply)+'</td></tr>').join('')+'</table>':'No overlap in this sample.'
-$('overlap').onclick=e=>{if(e.target.dataset.campus){$('school').value=e.target.dataset.campus;update()}}
-draw();table()
-}
-function draw(){
-let [x,y]=project(team.lat,team.lon),w=national?3100:miles*3.7,h=national?2350:miles*2.7,X=national?-1570:x-w/2,Y=national?3300:y-h/2,k=w/860
-$('map').setAttribute('viewBox',[X,Y,w,h].join(' '))
-$('zoom').textContent=national?'Campus map':'National map'
-let path=Array.from({length:120},(_,i)=>{let t=i*Math.PI/60,a=team.lat*rad,b=miles/3958.8,c=Math.asin(Math.sin(a)*Math.cos(b)+Math.cos(a)*Math.sin(b)*Math.cos(t));return project(c/rad,team.lon+Math.atan2(Math.sin(t)*Math.sin(b)*Math.cos(a),Math.cos(b)-Math.sin(a)*Math.sin(c))/rad).join(',')}).join('L')
-let bins=new Map()
-for(let p of geo){
-let [u,v]=project(p[9],p[10]);if(u<X||u>X+w||v<Y||v>Y+h)continue
-let key=p[7]+', '+p[8];if(!bins.has(key))bins.set(key,{key,u,v,ps:[]});bins.get(key).ps.push(p)
-}
-cities=[...bins.values()].sort((a,b)=>b.ps.length-a.ps.length)
-let html='<path d="'+land+'" fill="white" stroke="#abb9c4" stroke-width="'+k+'"/><path d="M'+path+'Z" fill="#c3143010" stroke="#b21435" stroke-width="'+1.7*k+'"/>'
-cities.forEach(({key,u,v,ps},i)=>{
-let groups=[ps.length,ps.filter(p=>p[dest]).length,ps.filter(p=>p[dest]==team.name).length]
-html+='<g data-city="'+i+'"><title>'+esc(key)+' · '+ps.length+'</title>'+groups.map((n,j)=>n?'<circle cx="'+u+'" cy="'+v+'" r="'+Math.sqrt(n)*k*(national?3:6)+'" fill="'+['#89939d','#25679f','#c11536'][j]+'" stroke="white" stroke-width="'+k*.55+'"/>':'').join('')+'</g>'})
-for(let s of S){let [u,v]=project(s.lat,s.lon);if(national&&s!=team)continue
-html+='<g pointer-events="none" transform="translate('+u+' '+v+') scale('+k+')"><path d="M0 -8L8 0L0 8L-8 0Z" fill="'+(s==team?'#ffbd24':'#263442')+'" stroke="#172536"/>'+(s==team?'<text y="-14" font-size="19" font-weight="bold" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">'+esc(team.name)+'</text>':'')+'</g>'}
-$('map').innerHTML=html
-$('detail').textContent='Select a city for prospects. Gray, blue and red areas show the destination mix.'
-}
-$('map').onclick=e=>{let g=e.target.closest('[data-city]');if(!g)return;let c=cities[g.dataset.city];$('detail').textContent=c.key+' · '+c.ps.map(p=>p[1]+' ('+p[0]+') → '+(p[dest]||'Unknown')).join(' · ')}
-function table(){
-let query=$('search').value.trim().toLowerCase(),scope=$('scope').value
-for(let k of ['players','states','compare'])$(k).setAttribute('aria-pressed',tab==k)
-$('scope').hidden=tab!='players'
-$('search').placeholder=tab=='players'?'Player, city or destination':tab=='states'?'State abbreviation':'Campus or conference'
-if(tab=='compare'){
-head=['Campus','Conference','Nearby','Shared','Known','Local wins','Share %','Located recruits','Median mi']
-rows=metrics.slice()
-$('hint').textContent='Select a campus to move the map. Shared supply divides each recruit among campuses in range. Select any column to sort.'
-}else if(tab=='players'){
-head=['Prospect','Class','Rank','Listed city','State','Miles','Profile','First roster','Provider','Source']
-rows=pool.filter(p=>scope=='all'||(scope=='team'?p[dest]==team.name:p.ds[idx]<=miles)).map(p=>[p[1],p[0],p[2],p[7],p[8],p.ds.length?Math.round(p.ds[idx]):null,p[11],p[13],p[0]==2015?'Rivals':'247Sports',p[12]||p[14]])
-$('hint').textContent='Distance from '+team.name+' · A blank destination is unverified. All prospects includes missing locations.'
-}else{
-head=['State','Ranked','Located','Known','To '+team.name]
-let a=new Map();for(let p of pool){let s=p[8]||'Unknown';if(!a.has(s))a.set(s,[s,0,0,0,0]);let r=a.get(s);r[1]++;r[2]+=+!!p.ds.length;r[3]+=+!!p[dest];r[4]+=+(p[dest]==team.name)}
-rows=[...a.values()];$('hint').textContent='Listed origin, including prospects without coordinates. No radius restriction.'}
-rows=rows.filter(r=>r.slice(0,tab=='players'?9:r.length).join(' ').toLowerCase().includes(query)).sort((a,b)=>{let x=a[order],y=b[order];return x==null||y==null?(x==null)-(y==null):dir*(typeof x=='string'?x.localeCompare(y):x-y)})
-$('grid').innerHTML='<table><thead><tr>'+head.map((s,i)=>tab=='players'&&i==9?'':'<th><button data-sort="'+i+'">'+esc(s)+(i==order?(dir>0?' ↑':' ↓'):'')+'</button></th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr class="'+(r[0]==team.name?'active':'')+'">'+r.map((a,j)=>j==9?'':'<td>'+(j==0&&tab=='compare'?'<button data-team="'+i+'">'+esc(a)+'</button>':j==0&&tab=='players'&&/^https:/.test(r[9])?'<a target="_blank" rel="noopener" href="'+esc(r[9])+'">'+esc(a)+'</a>':esc(a??'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(!rows.length?'No matching records.':'')
-}
-$('grid').onclick=e=>{let {sort,team}=e.target.dataset;if(sort!=null){dir=order==+sort?-dir:+sort? -1:1;order=+sort;table()}if(team!=null){$('school').value=rows[team][0];update();$('title').roster-gridIntoView()}}
-$('filters').onchange=e=>{if(+$('start').value>+$('end').value)$(e.target.id=='start'?'end':'start').value=e.target.value;update()}
-$('zoom').onclick=()=>{national=!national;draw()}
-$('scope').onchange=$('search').oninput=table
-for(let t of ['compare','players','states'])$(t).onclick=()=>{tab=t;order=t=='states'?1:2;dir=t=='players'?1:-1;$('search').value='';table()}
-$('csv').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[head,...rows].map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='basketball-'+tab+'-'+team.name+'-'+$('start').value+'-'+$('end').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-update()
-</script></body></html>
+<p>Profiles identify a single committed, signed or enrolled destination. First roster uses the following season’s matched ESPN game rosters via SportsDataverse or freshman statistics. These can differ. The 2026 class is still in progress. No missing destination counts as a loss. </p><p>Heat shows smoothed annual recruits per 10,000 square miles. The scale follows the visible region unless locked. Campus populations are fixed to the 2025–26 high-major conferences.</p></details>
+</aside>
+<section class="workspace"><div class="map-view">
+<div class="map-mode dashboard-view-switch" role="group" aria-label="Map view"><button type="button" id="locations-view" aria-pressed="true">Recruit locations</button><button type="button" id="commitments-view" aria-pressed="false">Commitments</button></div>
+<div id="commitment-school-field" hidden><label for="commitment-school">Commitment school</label><select id="commitment-school" class="dashboard-field"></select></div>
+</div><p class="peer-note" id="sample"></p><div class="metrics" aria-live="polite"><div><strong id="pool">—</strong><span id="pool-label">mapped / filtered recruits</span></div><div><strong id="annual">—</strong><span>in view per year</span></div><div><strong id="coverage">—</strong><span>geocoded coverage</span></div></div><div id="mapbox"><canvas id="map" tabindex="0" role="application" aria-label="Interactive recruiting heat map. Drag to pan, scroll or use plus and minus to zoom. Arrow keys pan."></canvas><div class="mapbuttons"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset map view">US</button></div><div id="legend"><div class="ramp"></div><div class="ends"><span>0</span><strong id="peak">—</strong></div><span>recruits / year / 10,000 sq mi</span><small id="scaleNote">Scale follows visible region</small></div><div id="zoomNote">Zoom in to see campuses and distance circles</div><div id="tooltip" hidden></div></div><section id="commitment-breakdown" aria-labelledby="commitment-title" hidden><h2 id="commitment-title"></h2><p id="commitment-method"></p><div id="commitment-bands"></div></section><div class="below" id="map-details"><div id="school-access"><h2 id="detailTitle">School access</h2><p id="detailHint">Select a school to compare it with peers.</p><div class="tablewrap"><table><thead><tr><th>School</th><th>Within circle / yr</th><th>To school / yr</th><th>Capture</th></tr></thead><tbody id="schoolRows"></tbody></table></div></div><div id="details"><h2>Explore the map</h2><p>Drag to pan. Scroll, pinch, double-click or use + / − to zoom. School markers appear below a 500-mile scale. Recruit dots appear at 200 miles or less. Enabled distance circles appear at 150 miles or less.</p><p>Counts are annual averages across the selected classes. “To school” counts use displayed commitments among recruits inside that school’s circle.</p></div></div><details id="comparison"><summary>Campus, prospect and state tables</summary><h2 id="title"></h2><h2>Local destinations</h2><div class=note id=caption></div><div id=local></div><p id=reach></p><details><summary>Overlapping recruiting markets</summary><p class=note>Other campuses with the most prospects in common inside the selected radius. Select a name to switch campuses.</p><div id=overlap></div></details>
+<nav class="dashboard-view-switch"><button id=compare>79 campuses</button><button id=players>Prospects</button><button id=states>States</button></nav>
+<div class=line style="margin:12px 0"><input type=search id=search placeholder="Find a campus" aria-label="Filter table"><select style="width:auto" id=scope aria-label="Prospect scope" hidden><option value=local>Inside radius</option><option value=team>At selected program</option><option value=all>All prospects</option></select><button class=dashboard-action id=csv>Download table</button></div>
+<div id=hint class=note></div><div class=tablewrap id=grid></div>
+</details></section></main><script src="snapshot.js"></script><script src="../peer-context.js"></script><script src="../team-logos.js"></script><script src="dashboard.js?v=basketball1"></script><script src="../table-sort.js"></script></body></html>

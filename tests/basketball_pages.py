@@ -17,10 +17,28 @@ def check(folder, server):
         try {
           if(d.documentElement.scrollWidth>width+2) throw Error('overflow '+d.documentElement.scrollWidth)
           if(slug==='cbb-recruiting'){
-            if(d.querySelectorAll('#grid tbody tr').length!==79||!q('#map [data-city]'))throw Error('map')
+            if(d.querySelectorAll('#grid tbody tr').length!==79||!q('canvas#map')||!q('#schoolRows button'))throw Error('map')
+            const change=(id,value)=>{
+              q(id).value=value
+              q(id).dispatchEvent(new f.contentWindow.Event('change',{bubbles:true}))
+            }
+            if(width===390){
+              q('.mobile-map-filters').click()
+              if(q('#map-filter-panel').hidden)throw Error('filter drawer')
+            }
+            change('#school','Maryland')
+            q('#comparison').open=true
             q('#players').click()
             if(d.querySelectorAll('#grid tbody tr').length!==83)throw Error('Maryland sample')
-            q('#zoom').click()
+            q('#plus').click()
+            q('#commitments-view').click()
+            if(q('#commitment-breakdown').hidden||!q('#commitment-bands details'))throw Error('commitments')
+            change('#dest','13')
+            if(!q('#commitment-title').textContent.includes('first rosters'))throw Error('roster')
+            change('#threshold','50')
+            q('#locations-view').click()
+            q('#reset-filters').click()
+            if(q('#dest').value!=='11'||q('#threshold').value!=='100')throw Error('map reset')
             q('#states').click()
             if(!q('#grid tbody tr'))throw Error('state table')
           }else{
@@ -28,7 +46,13 @@ def check(folder, server):
             q('#scope').dispatchEvent(new f.contentWindow.Event('input',{bubbles:true}))
             if(d.querySelectorAll('#body tr').length!==17||!q('#totals').textContent.includes('4.80'))throw Error('forecasts')
             q('.school').click()
-            if(!q('dialog[open]')||!q('#info').textContent.includes('Forecast revisions'))throw Error('coach details')
+            if(q('#detail').hidden||!q('#info').textContent.includes('Forecast revisions'))throw Error('coach details')
+            q('#close').click()
+            q('#cp').value='mar14'
+            q('#cp').dispatchEvent(new f.contentWindow.Event('input',{bubbles:true}))
+            if(!q('#detail').hidden||!q('#body').textContent.includes('57%'))throw Error('checkpoint')
+            q('#reset').click()
+            if(q('#cp').value!=='apr06')throw Error('carousel reset')
           }
         }catch(e){error=e.message}
         results.push({width,slug,error})
