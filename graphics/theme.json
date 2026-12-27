@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "font": "Inter",
+  "fallback_font": "DejaVu Sans",
+  "colors": {
+    "red": "#C8102E", "ink": "#171C21", "charcoal": "#202428",
+    "gold": "#E3AC19", "cream": "#FAF9F6", "slate": "#66717A",
+    "grid": "#DEDEDB", "white": "#FFFFFF", "blue": "#286B91",
+    "green": "#19765D", "burgundy": "#A23B3B", "purple": "#76569C",
+    "positive_fill": "#E8F2EB", "negative_fill": "#F7E9E9"
+  },
+  "formats": {
+    "article": [1200, 800],
+    "social": [1080, 1080],
+    "wide": [1600, 900]
+  },
+  "typography": {
+    "headline": 22, "subtitle": 11.5, "label": 11, "source": 9.5
+  },
+  "line_width": 2.4,
+  "source": "Terrapinalytics",
+  "logo": "TERRAPINALYTICS"
+}
