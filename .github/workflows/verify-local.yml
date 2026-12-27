@@ -10,23 +10,31 @@ jobs:
     steps:
       - name: Verify production page and commitment breakdown
         run: |
-          python - <<'PY'
-          from urllib.request import Request,urlopen
-          import json,time
-          origin="https://terrapinalytics.github.io"
-          url="https://basketball-local.terrapinalytics.workers.dev/local?school=Maryland&year=2026&type=200&radius=50"
-          with urlopen(Request(url,headers={"Origin":origin}),timeout=20) as r:
-              assert r.headers['Access-Control-Allow-Origin']==origin
-              rows=json.load(r)
-              counts=[len(rows),sum(bool(x[1]) for x in rows),sum(x[1]=='Maryland' for x in rows)]
-              print("Live counts",counts,flush=True)
-              assert counts==[13,11,1]
-          for i in range(13):
-              with urlopen(origin+'/assets/cbb-recruiting/index.html?v=6&verify='+str(i),timeout=15) as r:
-                  if 'basketball6' in r.read().decode():break
-              time.sleep(15)
-          else: raise ValueError('Release not visible')
-          script=urlopen(origin+'/assets/cbb-recruiting/dashboard.js?v=basketball6').read().decode()
-          assert 'function localClasses' in script and 'basketball-local.terrapinalytics.workers.dev' in script
-          print('Live dashboard confirmed')
-          PY
+          npm install --no-audit --no-fund --ignore-scripts playwright-core
+          node <<'JS'
+          const {chromium}=require('playwright-core')
+          ;(async()=>{
+            const browser=await chromium.launch({channel:'chrome',args:['--no-sandbox']})
+            try{
+              const page=await browser.newPage({viewport:{width:390,height:820}})
+              page.on('pageerror',e=>console.error(e.message))
+              page.on('response',async r=>{
+                if(r.url().includes('workers.dev')){
+                  console.log('Live status',r.status(),r.headers()['content-type'])
+                  if(r.status()!==200)console.log((await r.text()).slice(0,350))
+                }
+              })
+              await page.goto('https://terrapinalytics.github.io/projects/cbb-recruiting.html',{waitUntil:'domcontentloaded'})
+              const frame=page.frameLocator('iframe.tool-frame')
+              await frame.locator('.mobile-map-filters').click({timeout:12000})
+              await frame.locator('#school').selectOption('Maryland')
+              await frame.locator('.class-list button').first().click({timeout:12000})
+              await frame.locator('#class-2026 .local-pair').first().waitFor({timeout:15000})
+              const local=frame.locator('#class-2026')
+              const counts=[await local.locator('.local-pair').count()-1,await local.getByText('Unreported',{exact:true}).count(),await local.locator('.captured').count()]
+              console.log('Live counts',counts)
+              if(counts.join()!=='13,2,1')throw Error('Mismatch')
+              console.log('Live dashboard confirmed')
+            }finally{await browser.close()}
+          })()
+          JS
