@@ -26,7 +26,7 @@ def check(folder, server):
               q('.mobile-map-filters').click()
               if(q('#map-filter-panel').hidden)throw Error('filter drawer')
             }
-            if(q('#dest,#mix,#first option[value="2015"]')||q('#radius').value!=='50'||q('#bandwidth').value!=='25')throw Error('map controls')
+            if(q('#dest,#mix,#first option[value="2015"]:not([hidden])')||q('#radius').value!=='50'||q('#bandwidth').value!=='25')throw Error('map controls')
             d.documentElement.classList.add('dashboard-embedded')
             const style=d.createElement('style')
             style.textContent='.dashboard-embedded #mapbox canvas {touch-action:pan-y}'
@@ -42,6 +42,12 @@ def check(folder, server):
             q('#commitments-view').click()
             if(q('#commitment-breakdown').hidden||!q('#commitment-bands details'))throw Error('commitments')
             if(!q('#commitment-title').textContent.includes('Maryland commitments'))throw Error('commitment school')
+            change('#threshold','200')
+            if(!q('#sample').textContent.includes('3,272')||!q('#comparison').hidden)throw Error('rating totals')
+            change('#first','2015')
+            change('#last','2015')
+            if(!q('#sample').textContent.includes('197 reported'))throw Error('2015 commitments')
+            q('#locations-view').click()
             change('#threshold','50')
             q('#locations-view').click()
             q('#reset-filters').click()
