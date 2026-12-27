@@ -11,7 +11,7 @@ def check(folder, server):
     for(const width of [390,1280])for(const slug of ['cbb-recruiting','cbb-carousel']){
       const f=document.createElement('iframe')
       f.width=width;f.height=840
-      f.onload=()=>setTimeout(()=>{
+      f.onload=()=>setTimeout(async()=>{
         const d=f.contentDocument,q=s=>d.querySelector(s)
         let error=''
         try {
@@ -22,6 +22,19 @@ def check(folder, server):
               q(id).value=value
               q(id).dispatchEvent(new f.contentWindow.Event('change',{bubbles:true}))
             }
+            change('#school','Maryland')
+            const toggle=q('.class-list button')
+            if(!toggle||toggle.textContent!=='2026'||q('.class-list thead').textContent.includes('Known'))throw Error('local classes')
+            const original=f.contentWindow.fetch
+            f.contentWindow.fetch=async()=>({ok:true,json:async()=>Array.from({length:13},(_,i)=>['Recruit '+i,i===0?'Maryland':i<11?'Other':null,12])})
+            toggle.click()
+            await new Promise(resolve=>setTimeout(resolve,10))
+            const local=q('#class-2026')
+            if(local.hidden||local.querySelectorAll('.local-pair').length!==14||!local.textContent.includes('Unreported')||!local.textContent.includes('Maryland'))throw Error('local details')
+            toggle.click()
+            if(!local.hidden)throw Error('local collapse')
+            f.contentWindow.fetch=original
+            change('#school','')
             change('#threshold','all')
             if(!q('#sample').textContent.includes('11,101 prospects'))throw Error('all classes')
             change('#last','2027')

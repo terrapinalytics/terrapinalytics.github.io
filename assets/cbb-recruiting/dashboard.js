@@ -68,7 +68,7 @@ function readAggregate(){
   }
   if(selected)showSchool(selected);
   else $('details').innerHTML=initialDetails;
-  $('details').insertAdjacentHTML('beforeend','<p>Heat uses quarter-degree grid cells. Campus totals use the original coordinates. Individual profiles are available under 247Sports archive.</p>');
+  $('details').insertAdjacentHTML('beforeend','<p>Heat uses quarter-degree grid cells. Campus totals use the original coordinates. Select a school and expand a class for player commitments.</p>');
   renderSoon();
 }
 function readFilters(event){
@@ -470,6 +470,44 @@ function peerBar(target,peers,key,label,unit){
     ${!sample.length?'<small>No eligible peers in this group</small>':showPeerRank&&stats.rank===null?'<small>Rank requires at least three schools</small>':''}
   </div>`;
 }
+async function requestLocal(filters){
+  const url='https://basketball-local.terrapinalytics.workers.dev/local?'+new URLSearchParams(filters);
+  const response=await fetch(url,{signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('Local detail unavailable');
+  return response.json();
+}
+function localClasses(section,s){
+  const radius=sf.radius,type=sf.type,school=s.name;
+  section.innerHTML='<h3>Local commitments by class</h3>';
+  if(!radius){section.insertAdjacentHTML('beforeend','<p>Select a circle radius to see nearby players.</p>');return;}
+  const rows=classes.map((c,i)=>({year:sf.first+i,counts:c.schools[school][radius]})).reverse();
+  section.insertAdjacentHTML('beforeend','<p class="peer-note">Expand a class to see players within '+radius+' miles. Capture excludes unreported commitments.</p>'+
+    '<div class="tablewrap"><table data-own-sort class="local-pivot class-list"><thead><tr><th>Class</th><th>Nearby</th><th>To school</th></tr></thead><tbody>'+
+    rows.map(({year,counts:[near,known,got]},i)=>'<tr class="local-pivot-group" data-depth="0"><th scope="row">'+
+      (near?'<button type="button" class="row-disclosure" aria-expanded="false" aria-controls="class-'+year+'" data-index="'+i+'">'+year+'</button>':year)+
+      '</th><td>'+near+'</td><td>'+got+'</td></tr><tr id="class-'+year+'" hidden><td colspan="3" aria-live="polite"></td></tr>').join('')+'</tbody></table></div>');
+  section.onclick=async e=>{
+    const btn=e.target.closest('button[data-index]');
+    if(!btn)return;
+    const {year,counts:[near,known,got]}=rows[+btn.dataset.index];
+    const row=btn.closest('tr').nextElementSibling,cell=row.cells[0];
+    row.hidden=!row.hidden;
+    btn.setAttribute('aria-expanded',String(!row.hidden));
+    if(row.hidden||cell.dataset.state)return;
+    cell.dataset.state='loading';
+    cell.textContent='Loading players…';
+    try{
+      const list=await requestLocal({school,year,radius,type});
+      if(list.length!==near||list.filter(r=>r[1]).length!==known||list.filter(r=>r[1]===school).length!==got)throw Error('Coverage mismatch');
+      cell.innerHTML='<div class="local-pair"><strong>Player</strong><strong>Commitment</strong></div>'+
+        list.map(([name,team,mi])=>'<div class="local-pair'+(team===school?' captured':'')+'"><span>'+esc(name)+' <small>'+mi+' mi</small></span><span>'+esc(team||'Unreported')+'</span></div>').join('');
+      cell.dataset.state='ready';
+    }catch{
+      delete cell.dataset.state;
+      cell.textContent='Player details unavailable. Close and reopen this class to retry.';
+    }
+  };
+}
 function showSchool(s){
   const target=schoolStats(s);
   $('details').innerHTML=`<h2>${esc(s.name)}</h2><p>${esc(s.conference)} · ${sf.radius} miles · ${yearsLabel()} · ${esc($('threshold').selectedOptions[0].textContent)}</p>
@@ -512,8 +550,7 @@ function showSchool(s){
   renderPeers();
   if(aggregate){
     const section=$('local-recruit-heading').parentElement;
-    section.innerHTML='<h3>Local commitments by class</h3><div class="tablewrap"><table><thead><tr><th>Class</th><th>Nearby</th><th>Known</th><th>To school</th></tr></thead><tbody>'+
-      classes.map((c,i)=>'<tr><td>'+(sf.first+i)+'</td><td>'+(c.schools[s.name][sf.radius]||['—','—','—']).join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div>';
+    localClasses(section,s);
     return;
   }
   const control=$('local-pivot-order');
@@ -588,9 +625,9 @@ for(let k of ['players','states','compare'])$(k).setAttribute('aria-pressed',tab
 $('scope').hidden=tab!='players'
 $('search').placeholder=tab=='players'?'Player, city or destination':tab=='states'?'State abbreviation':'Campus or conference'
 if(tab=='compare'){
-head=['Campus','Conference','Nearby','Shared','Known','To school','Share %','Located recruits','Median mi']
-rows=metrics.slice()
-$('hint').textContent='Select a campus to move the map. Shared supply divides each recruit among campuses in range. Select any column to sort.'
+head=['Campus','Conference','Nearby','Shared','To school','Share %','Located recruits','Median mi']
+rows=metrics.map(([campus,conference,near,shared,known,...rest])=>[campus,conference,near,shared,...rest])
+$('hint').textContent='Select a campus to move the map. Shared supply divides each recruit among campuses in range. Share excludes unknown destinations.'
 }else if(tab=='players'){
 head=['Prospect','Class','Rank','Listed city','State','Miles','School','Profile status','Source']
 rows=pool.filter(p=>scope=='all'||(scope=='team'?p[11]==team.name:miles>0&&p.ds[idx]<=miles)).map(p=>[p[1],p[0],p[2],p[7],p[8],p.ds.length?Math.round(p.ds[idx]):null,p[11],statusByRow.get(p),p[12]||p[14]])

@@ -12,6 +12,10 @@
 #comparison input{padding:8px}
 #comparison [hidden]{display:none!important}
 #mapbox canvas#map{touch-action:none!important;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.class-list .local-pair{display:grid;grid-template-columns:1.2fr 1fr;gap:.55rem;white-space:normal;text-align:left;overflow-wrap:anywhere;padding:.38rem .25rem;border-bottom:1px solid #e4e8ec}
+.local-pair small{color:#53616e;white-space:nowrap}
+.local-pair.captured{background:#fff2c8;font-weight:650}
+.class-list button.row-disclosure{min-height:32px;min-width:64px}
 </style></head><body data-dashboard="recruiting">
 <header><a href="../../" target="_top" class="brand">TERRAPINALYTICS</a><h1>Basketball recruiting geography</h1><span>2007–2027</span></header>
 <main><button type="button" class="mobile-map-filters" aria-controls="map-filter-panel" aria-expanded="false" hidden>Show map filters</button><aside id="map-filter-panel"><div class="section"><label for="threshold">Recruiting threshold</label><select id="threshold" class="dashboard-field"><optgroup label="CBBD · by rating"><option value="five">5★</option><option value="blue">4★ and above</option><option value="top50">Top 50</option><option value="top100">Top 100</option><option value="200" selected>Top 200</option><option value="all">All recruits</option></optgroup><optgroup label="247Sports archive · profiles"><option value="50">Top 50 profiles</option><option value="100">Top 100 profiles</option></optgroup></select><div class="two"><label>Start class year<select id="first" class="dashboard-field"></select></label><label>End class year<select id="last" class="dashboard-field"></select></label></div></div>
@@ -31,4 +35,4 @@
 <nav class="dashboard-view-switch"><button id=compare>79 campuses</button><button id=players>Prospects</button><button id=states>States</button></nav>
 <div class=line style="margin:12px 0"><input type=search id=search placeholder="Find a campus" aria-label="Filter table"><select style="width:auto" id=scope aria-label="Prospect scope" hidden><option value=local>Inside radius</option><option value=team>At selected program</option><option value=all>All prospects</option></select><button class=dashboard-action id=csv>Download table</button></div>
 <div id=hint class=note></div><div class=tablewrap id=grid></div>
-</details></section></main><script src="coverage.js?v=5"></script><script src="class-five.js"></script><script src="class-blue.js"></script><script src="class-top50.js"></script><script src="class-top100.js"></script><script src="class-200.js"></script><script src="class-all.js"></script><script src="snapshot.js"></script><script src="../peer-context.js"></script><script src="../team-logos.js"></script><script src="dashboard.js?v=basketball5"></script><script src="../table-sort.js"></script></body></html>
+</details></section></main><script src="coverage.js?v=5"></script><script src="class-five.js"></script><script src="class-blue.js"></script><script src="class-top50.js"></script><script src="class-top100.js"></script><script src="class-200.js"></script><script src="class-all.js"></script><script src="snapshot.js"></script><script src="../peer-context.js"></script><script src="../team-logos.js"></script><script src="dashboard.js?v=basketball6"></script><script src="../table-sort.js"></script></body></html>
