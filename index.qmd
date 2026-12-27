@@ -15,60 +15,88 @@ toc: false
 <script type="module" src="assets/home/game-day.js?v=page1"></script>
 ```
 
-::: {.content-band .home-preview}
-::: {.content-container}
 ```{=html}
-<section class="dashboard-carousel" aria-labelledby="carousel-title" aria-roledescription="carousel">
-  <div class="section-heading section-heading-tight">
-    <h2 id="carousel-title">Dashboard previews</h2>
-    <div class="carousel-controls" hidden>
-      <button type="button" class="carousel-rotation" aria-label="Pause automatic scrolling" title="Pause automatic scrolling"><span aria-hidden="true">Ⅱ</span></button>
-      <button type="button" data-step="-1" aria-label="Previous dashboard"><span aria-hidden="true">‹</span></button>
-      <span class="carousel-position" role="status">1 of 8</span>
-      <button type="button" data-step="1" aria-label="Next dashboard"><span aria-hidden="true">›</span></button>
-    </div>
+<div class="landing-hero tp-home">
+  <div class="content-container">
+    <h1 id="explore">College sports dashboards</h1>
+    <nav aria-label="Dashboards" class="tp-groups">
+      <section aria-labelledby="home-football">
+        <h2 id="home-football">Football</h2>
+        <a href="projects/recruiting.html">Recruiting Geography<span aria-hidden="true">→</span></a>
+        <a href="projects/football-success.html">Big Ten Football Success Rates<span aria-hidden="true">→</span></a>
+        <a href="projects/football-officiating.html">Power Four Football Officiating<span aria-hidden="true">→</span></a>
+        <a href="projects/program-rankings.html">FBS Program Rankings<span aria-hidden="true">→</span></a>
+        <a href="projects/coaching.html">2026 Coaching Carousel<span aria-hidden="true">→</span></a>
+      </section>
+      <section aria-labelledby="home-basketball">
+        <h2 id="home-basketball">Basketball</h2>
+        <a href="projects/officiating.html">Basketball Officiating<span aria-hidden="true">→</span></a>
+        <a href="projects/maryland-basketball-live.html">Maryland Basketball Live<span aria-hidden="true">→</span></a>
+        <a href="projects/cbb-program-rankings.html">Men’s Basketball Program Rankings<span aria-hidden="true">→</span></a>
+      </section>
+      <section aria-labelledby="home-college-athletics">
+        <h2 id="home-college-athletics">College athletics</h2>
+        <a href="projects/championships.html">Big Ten Championships<span aria-hidden="true">→</span></a>
+        <a href="projects/student-athletics-costs.html">Student Athletics Costs<span aria-hidden="true">→</span></a>
+        <a href="projects/finance.html">Athletics Financials<span aria-hidden="true">→</span></a>
+        <a href="projects/athletics-spending-index.html">College Athletics Spending Index<span aria-hidden="true">→</span></a>
+      </section>
+    </nav>
   </div>
-  <ul class="carousel-track" aria-label="Dashboard previews">
-    <li><a href="projects/recruiting.html"><img src="assets/home/recruiting.webp" width="1200" height="500" alt=""><strong>Recruiting Geography</strong><span>DMV recruiting heat map and 100-mile campus circles</span></a></li>
-    <li><a href="projects/program-rankings.html"><img src="assets/home/program-rankings.webp?v=20261128" width="1200" height="500" alt="" loading="lazy"><strong>FBS Program Rankings</strong><span>The top-ranked head-coaching jobs</span></a></li>
-    <li><a href="projects/coaching.html"><img src="assets/home/coaching.webp" width="1200" height="500" alt="" loading="lazy"><strong>2026 Coaching Carousel</strong><span>Departure odds and reported buyouts</span></a></li>
-    <li><a href="projects/championships.html"><img src="assets/home/championships.webp?v=20261128" width="1200" height="500" alt="" loading="lazy"><strong>Big Ten Championships</strong><span>Big Ten titles by school</span></a></li>
-    <li><a href="projects/football-success.html"><img src="assets/home/football-success.webp" width="1200" height="500" alt="" loading="lazy"><strong>Big Ten Football Success Rates</strong><span>Maryland’s 2026 offensive success by down</span></a></li>
-    <li><a href="projects/officiating.html"><img src="assets/home/officiating.webp?v=20261128" width="1200" height="500" alt="" loading="lazy"><strong>Basketball Officiating</strong><span>Maryland’s foul mix vs. conference peers</span></a></li>
-    <li><a href="projects/finance.html"><img src="assets/home/finance.webp" width="1200" height="500" alt="" loading="lazy"><strong>Athletics Financials</strong><span>School spending and peer benchmarks</span></a></li>
-    <li><a href="projects/athletics-spending-index.html"><img src="assets/home/athletics-spending-index.webp?v=20261128" width="1200" height="500" alt="" loading="lazy"><strong>College Athletics Spending Index</strong><span>Athletics spending growth, FY2016–FY2025</span></a></li>
-  </ul>
-</section>
-<script src="assets/home/carousel.js" defer></script>
-```
-:::
-:::
-
-::: {.landing-hero}
-::: {.hero-inner}
-::: {.hero-copy}
-# At the intersection of sports, data, and money.
-
-:::
-
-::: {.hero-art}
-<img class="hero-shell" src="assets/shell-network-white.png" alt="Terrapinalytics shell logo" />
-:::
-:::
-:::
-
-::: {.content-band .first-band}
-::: {.content-container}
-<div class="section-heading section-heading-tight">
-<h2 id="explore">Explore</h2>
-<a class="section-link" href="projects/index.html">All dashboards</a>
 </div>
-
-<nav class="home-dashboard-links" id="home-dashboard-links" aria-label="Dashboards" hidden></nav>
-<nav class="home-categories" aria-label="Dashboard categories">
-  <a href="projects/index.html#football">Football</a>
-  <a href="projects/index.html#basketball">Basketball</a>
-  <a href="projects/index.html#college-athletics">College Athletics</a>
-</nav>
-:::
-:::
+<section class="content-container tp-stories" aria-labelledby="stories-heading">
+  <h2 id="stories-heading">Dashboard previews</h2>
+  <div class="tp-grid">
+    <a class="tp-feature" href="projects/recruiting.html">
+      <img src="assets/home/recruiting.webp" width="1200" height="500" alt="">
+      <h3 style="margin-top:.8rem">Recruiting Geography</h3>
+    </a>
+    <a class="tp-feature" href="projects/officiating.html">
+      <img src="assets/home/officiating.webp?v=20261128" width="1200" height="500" alt="">
+      <h3 style="margin-top:.8rem">Basketball Officiating</h3>
+    </a>
+    <a class="tp-feature" href="projects/championships.html">
+      <img src="assets/home/championships.webp?v=20261128" width="1200" height="500" alt="">
+      <h3 style="margin-top:.8rem">Big Ten Championships</h3>
+    </a>
+    <a class="tp-feature" href="projects/football-success.html">
+      <img src="assets/home/football-success.webp" width="1200" height="500" alt="" loading="lazy">
+      <h3 style="margin-top:.8rem">Big Ten Football Success Rates</h3>
+    </a>
+    <a class="tp-feature" href="projects/maryland-basketball-live.html">
+      <div class="tp-type"><h3 style="color:white;margin:0">Maryland Basketball Live</h3></div>
+    </a>
+    <a class="tp-feature" href="projects/student-athletics-costs.html">
+      <div class="tp-type"><h3 style="color:white;margin:0">Student Athletics Costs</h3></div>
+    </a>
+    <a class="tp-feature" href="projects/football-officiating.html">
+      <div class="tp-type"><h3 style="color:white;margin:0">Power Four Football Officiating</h3></div>
+    </a>
+    <a class="tp-feature" href="projects/cbb-program-rankings.html">
+      <div class="tp-type"><h3 style="color:white;margin:0">Men’s Basketball Program Rankings</h3></div>
+    </a>
+    <a class="tp-feature" href="projects/finance.html">
+      <img src="assets/home/finance.webp" width="1200" height="500" alt="" loading="lazy">
+      <h3 style="margin-top:.8rem">Athletics Financials</h3>
+    </a>
+    <a class="tp-feature" href="projects/program-rankings.html">
+      <img src="assets/home/program-rankings.webp?v=20261128" width="1200" height="500" alt="" loading="lazy">
+      <h3 style="margin-top:.8rem">FBS Program Rankings</h3>
+    </a>
+    <a class="tp-feature" href="projects/coaching.html">
+      <img src="assets/home/coaching.webp" width="1200" height="500" alt="" loading="lazy">
+      <h3 style="margin-top:.8rem">2026 Coaching Carousel</h3>
+    </a>
+    <a class="tp-feature" href="projects/athletics-spending-index.html">
+      <img src="assets/home/athletics-spending-index.webp?v=20261128" width="1200" height="500" alt="" loading="lazy">
+      <h3 style="margin-top:.8rem">College Athletics Spending Index</h3>
+    </a>
+  </div>
+  <nav class="tp-more" aria-label="Browse descriptions by category">
+    <a href="projects/index.html">All dashboards</a>
+    <a href="projects/index.html#football">Football</a>
+    <a href="projects/index.html#basketball">Basketball</a>
+    <a href="projects/index.html#college-athletics">College athletics</a>
+  </nav>
+</section>
+```
