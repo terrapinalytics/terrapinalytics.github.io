@@ -8,6 +8,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
 def run(site):
+    import record_checks
+    record_checks.check()
     pages=[site/'index.html',site/'about.html',*(site/'projects').glob('*.html')]
     previews=set()
     for path in pages:

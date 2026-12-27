@@ -28,6 +28,20 @@ def read(url):
         return json.load(response)
 
 
+def validated_records(teams, records):
+    overlay = {}
+    for team in teams:
+        key = re.search(r'/(\d+)\.png$', team['logo'])[1]
+        pair = records.get(key)
+        original = list(map(int, team['record'].split('–')))
+        if pair and all(v >= old for v, old in zip(pair, original)) and sum(pair) <= 45:
+            overlay[team['school']] = '–'.join(map(str, pair))
+    print('Basketball records validated', len(overlay), 'of', len(teams))
+    if len(overlay) != len(teams):
+        return {}
+    return overlay
+
+
 def build(site):
     path = site / 'assets/cbb-carousel/index.html'
     if not path.exists():
@@ -42,16 +56,9 @@ def build(site):
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         print('::warning::Keeping saved basketball records', str(exc)[:150])
         return
-    overlay = {}
-    for team in teams:
-        key = re.search(r'/(\d+)\.png$', team['logo'])[1]
-        pair = records.get(key)
-        original = list(map(int, team['record'].split('–')))
-        if pair and all(v >= old for v, old in zip(pair, original)) and sum(pair) <= 45:
-            overlay[team['school']] = '–'.join(map(str, pair))
-    print('Basketball records validated', len(overlay), 'of', len(teams))
-    if len(overlay) != len(teams):
-        print('::warning::Incomplete standings. Retaining all December 26 records.')
+    overlay = validated_records(teams, records)
+    if not overlay:
+        print("::warning::Incomplete standings. Retaining all December 26 records.")
         return
     marker = 'const standings=null'
     if marker in html:
