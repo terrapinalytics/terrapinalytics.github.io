@@ -5,15 +5,15 @@ toc: false
 ---
 
 ```{=html}
-<p class="data-coverage" id="coverage-cbb-recruiting">2010–2014 and 2016–2026 classes · 1,574 prospects, 1,517 mapped.</p>
+<p class="data-coverage" id="coverage-cbb-recruiting">2010–2026 · Top 200 by rating includes all 17 classes. Top 50 and Top 100 profiles exclude 2015.</p>
 ```
 
 {{< include _dashboard-feedback.qmd >}}
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/cbb-recruiting/index.html?v=2" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/cbb-recruiting/index.html?v=3" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/cbb-recruiting/index.html?v=2" title="Basketball Recruiting Geography" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/cbb-recruiting/index.html?v=3" title="Basketball Recruiting Geography" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
