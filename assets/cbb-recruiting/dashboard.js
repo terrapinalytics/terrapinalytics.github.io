@@ -3,6 +3,11 @@
 const data=D,$=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),R=3958.7613,rad=Math.PI/180;
 const colors={'Maryland':'#E03A3E','NC State':'#CC0000','Penn State':'#041E42','North Carolina':'#4B9CD3','Duke':'#003087','Wake Forest':'#806528','Baylor':'#154734','Virginia':'#232D4B','Virginia Tech':'#630031','West Virginia':'#002855','Rutgers':'#CC0033','Pittsburgh':'#003594','Ohio State':'#BB0000','Michigan':'#00274C','Alabama':'#9E1B32','Georgia':'#BA0C2F','Texas':'#BF5700','USC':'#990000','UCLA':'#2774AE','Notre Dame':'#0C2340','Oregon':'#154733','Clemson':'#F56600','Florida':'#0021A5','Florida State':'#782F40','Miami':'#005030','Tennessee':'#FF8200','LSU':'#461D7C'};
 
+// Correct a transfer on the archived profile before building both the map and comparison tables.
+// https://olemisssports.com/news/2024/11/14/mens-basketball-mens-basketball-adds-pair-for-class-of-2025-signing-day
+const jordan=data.players.find(p=>p[0]===2025&&p[12]?.includes('tylis-jordan-46136511/'));
+if(jordan?.[11]==='Georgia Tech')jordan[11]='Ole Miss';
+
 const players=data.players.map((v,i)=>({status:({C:"Committed",S:"Signed",E:"Enrolled"})[profileStatus[i]]||"Unknown",year:v[0],name:v[1],rank:v[2],rating:v[3],stars:v[4],position:v[5],hs:v[6],city:v[7],state:v[8],lat:v[9],lon:v[10],commit:v[11],url:v[12]||v[14]}));const schools=data.schools;
 function world(lon,lat){lat=Math.max(-84,Math.min(84,lat));return [(lon+180)/360,(1-Math.log(Math.tan(Math.PI/4+lat*rad/2))/Math.PI)/2];}
 function inverse(x,y){return [x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))/rad];}
@@ -11,7 +16,7 @@ function circle(s,miles){return Array.from({length:121},(_,i)=>{let b=i/120*2*Ma
 players.forEach(p=>{if(Number.isFinite(p.lat)&&Number.isFinite(p.lon))p.xy=world(p.lon,p.lat);});schools.forEach(s=>{s.xy=world(s.lon,s.lat);s.color=colors[s.name]||'#344E64';});
 const defaultRegion='dmv',defaultBandwidth=25;
 const schoolFocusMinZoom=5.5;
-const schoolScaleMiles=25, detailScaleMiles=200, circleScaleMiles=150;
+const schoolScaleMiles=200, detailScaleMiles=200, circleScaleMiles=100;
 let commitmentMode=false;
 let localPivotOrder='school';
 let accessPool=[],tableKey=null;
@@ -223,8 +228,8 @@ function drawSchools(scaleMiles){
   }
   $('zoomNote').textContent=(circles
     ? commitmentMode?'Campus circles: 50 mi solid · 250 mi dashed':`Campus circles: ${sf.radius} miles`
-    : show&&$('circles').checked&&(commitmentMode||sf.radius>0)?'Distance circles appear at 150 miles or less'
-    : show?'Campus markers':mode==='off'?'Campus markers hidden':'Zoom to a 25-mile scale for campuses')+' · '+yearsLabel();
+    : show&&$('circles').checked&&(commitmentMode||sf.radius>0)?'Distance circles appear at 100 miles or less'
+    : show?'Campus markers':mode==='off'?'Campus markers hidden':'Zoom to a 200-mile scale for campuses')+' · '+yearsLabel();
 }
 function drawRecruits(scaleMiles){
   const show=!aggregate&&scaleMiles<=detailScaleMiles&&(commitmentMode||$('points').checked);

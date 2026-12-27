@@ -38,6 +38,10 @@ def check(folder, server):
             q('#comparison').open=true
             q('#players').click()
             if(d.querySelectorAll('#grid tbody tr').length!==83)throw Error('Maryland sample')
+            change('#scope','all')
+            q('#search').value='Tylis Jordan'
+            q('#search').dispatchEvent(new f.contentWindow.Event('input'))
+            if(!q('#grid tbody').textContent.includes('Ole Miss'))throw Error('high school signing')
             q('#plus').click()
             q('#commitments-view').click()
             if(q('#commitment-breakdown').hidden||!q('#commitment-bands details'))throw Error('commitments')
