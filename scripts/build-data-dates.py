@@ -150,7 +150,7 @@ if __name__ == "__main__":
 
     site = Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", "_site"))
     stamp_notes(site)
+    import_module("cbb_records").build(site)
     import_module("build-spending-coverage").build(site)
     include_analytics(site)
     import_module("experience").build(site)
-

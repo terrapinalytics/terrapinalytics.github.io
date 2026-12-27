@@ -8,6 +8,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
 def run(site):
+    import record_checks
+    record_checks.check()
     pages=[site/'index.html',site/'about.html',*(site/'projects').glob('*.html')]
     previews=set()
     for path in pages:
@@ -101,3 +103,5 @@ def run(site):
         result=unescape(html.split('<body>')[-1].split('</body>')[0])
         print('Dashboard browser results',result[:450])
         assert not json.loads(result)['bad'],result[:450]
+        from basketball_pages import check
+        check(folder,server)

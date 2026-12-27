@@ -1,0 +1,19 @@
+---
+title: "Basketball Recruiting Geography"
+page-layout: full
+toc: false
+---
+
+```{=html}
+<p class="data-coverage" id="coverage-cbb-recruiting">2010–2026 classes · 1,624 prospects, 1,566 mapped. The optional 2015 class covers the top 50 only.</p>
+```
+
+{{< include _dashboard-feedback.qmd >}}
+
+```{=html}
+<div class="tool-intro">
+<a href="../assets/cbb-recruiting/index.html" target="_blank" rel="noopener">Open full screen</a>
+</div>
+<iframe class="tool-frame" data-fit-content src="../assets/cbb-recruiting/index.html" title="Basketball Recruiting Geography" loading="eager"></iframe>
+<script src="../assets/tool-frame.js" defer></script>
+```
