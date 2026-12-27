@@ -22,6 +22,9 @@ def check():
     def overlay():
         return api['validated_records'](teams, api['collect'](sample))
     assert len(overlay()) == 79
+    entries[0]['stats'].append({'name': 'overall', 'type': 'total', 'displayValue': '17-9'})
+    assert overlay()[teams[0]['school']] == '17–9'
+    entries[0]['stats'].pop()
     entries[0]['stats'][0]['value'] = 0
     assert not overlay()
     entries.pop(0)
