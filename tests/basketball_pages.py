@@ -26,7 +26,8 @@ def check(folder, server):
             if(!q('#sample').textContent.includes('11,101 prospects'))throw Error('all classes')
             change('#last','2027')
             if(!q('#sample').textContent.includes('11,423 prospects'))throw Error('2027')
-            for(const key of ['five','blue','top50','top100','150']){
+            if(q('#threshold option[value="150"]'))throw Error('unexpected Top 150')
+            for(const key of ['five','blue','top50','top100']){
               change('#threshold',key)
               if(!q('#sample').textContent.includes(q('#threshold').selectedOptions[0].textContent))throw Error(key)
             }
