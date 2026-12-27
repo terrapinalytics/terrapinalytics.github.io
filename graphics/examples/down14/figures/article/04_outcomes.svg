@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="480pt" viewBox="0 0 720 480" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Terrapinalytics</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 480 
+L 720 480 
+L 720 0 
+L 0 0 
+z
+" style="fill: #faf9f6"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 51.552 221.589 
+L 201.888 221.589 
+Q 209.664 221.589 209.664 218.028 
+L 209.664 155.117 
+Q 209.664 151.556 201.888 151.556 
+L 51.552 151.556 
+Q 43.776 151.556 43.776 155.117 
+L 43.776 218.028 
+Q 43.776 221.589 51.552 221.589 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #ffffff; stroke: #19765d; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 271.872 180.044 
+L 435.168 180.044 
+Q 442.944 180.044 442.944 176.483 
+L 442.944 134.3445 
+Q 442.944 130.7835 435.168 130.7835 
+L 271.872 130.7835 
+Q 264.096 130.7835 264.096 134.3445 
+L 264.096 176.483 
+Q 264.096 180.044 271.872 180.044 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #ffffff; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 492.192 180.044 
+L 655.488 180.044 
+Q 663.264 180.044 663.264 176.483 
+L 663.264 134.3445 
+Q 663.264 130.7835 655.488 130.7835 
+L 492.192 130.7835 
+Q 484.416 130.7835 484.416 134.3445 
+L 484.416 176.483 
+Q 484.416 180.044 492.192 180.044 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #e8f2eb; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 271.872 242.3615 
+L 435.168 242.3615 
+Q 442.944 242.3615 442.944 238.8005 
+L 442.944 196.662 
+Q 442.944 193.101 435.168 193.101 
+L 271.872 193.101 
+Q 264.096 193.101 264.096 196.662 
+L 264.096 238.8005 
+Q 264.096 242.3615 271.872 242.3615 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #ffffff; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 492.192 242.3615 
+L 655.488 242.3615 
+Q 663.264 242.3615 663.264 238.8005 
+L 663.264 196.662 
+Q 663.264 193.101 655.488 193.101 
+L 492.192 193.101 
+Q 484.416 193.101 484.416 196.662 
+L 484.416 238.8005 
+Q 484.416 242.3615 492.192 242.3615 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #f7e9e9; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 51.552 352.159 
+L 201.888 352.159 
+Q 209.664 352.159 209.664 348.598 
+L 209.664 285.687 
+Q 209.664 282.126 201.888 282.126 
+L 51.552 282.126 
+Q 43.776 282.126 43.776 285.687 
+L 43.776 348.598 
+Q 43.776 352.159 51.552 352.159 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #ffffff; stroke: #a23b3b; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 271.872 310.614 
+L 435.168 310.614 
+Q 442.944 310.614 442.944 307.053 
+L 442.944 264.9145 
+Q 442.944 261.3535 435.168 261.3535 
+L 271.872 261.3535 
+Q 264.096 261.3535 264.096 264.9145 
+L 264.096 307.053 
+Q 264.096 310.614 271.872 310.614 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #ffffff; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 492.192 310.614 
+L 655.488 310.614 
+Q 663.264 310.614 663.264 307.053 
+L 663.264 264.9145 
+Q 663.264 261.3535 655.488 261.3535 
+L 492.192 261.3535 
+Q 484.416 261.3535 484.416 264.9145 
+L 484.416 307.053 
+Q 484.416 310.614 492.192 310.614 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #e8f2eb; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 271.872 372.9315 
+L 435.168 372.9315 
+Q 442.944 372.9315 442.944 369.3705 
+L 442.944 327.232 
+Q 442.944 323.671 435.168 323.671 
+L 271.872 323.671 
+Q 264.096 323.671 264.096 327.232 
+L 264.096 369.3705 
+Q 264.096 372.9315 271.872 372.9315 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #ffffff; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 492.192 372.9315 
+L 655.488 372.9315 
+Q 663.264 372.9315 663.264 369.3705 
+L 663.264 327.232 
+Q 663.264 323.671 655.488 323.671 
+L 492.192 323.671 
+Q 484.416 323.671 484.416 327.232 
+L 484.416 369.3705 
+Q 484.416 372.9315 492.192 372.9315 
+z
+" clip-path="url(#p08f4819ee3)" style="fill: #f7e9e9; stroke: #dededb; stroke-width: 1.2; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="126.72" y="122.6275" transform="rotate(-0 126.72 122.6275)">FIRST TRY</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="353.52" y="122.6275" transform="rotate(-0 353.52 122.6275)">NEXT TOUCHDOWN</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="573.84" y="122.6275" transform="rotate(-0 573.84 122.6275)">GAME RESULT</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Inter'; fill: #19765d" transform="translate(95.697188 183.469)">Converted</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Inter'; fill: #19765d" transform="translate(120.260625 195.95725)">13</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(324.419844 152.568875)">Same team</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(336.060937 164.016437)">3 of 13</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="573.84" y="158.292656" transform="rotate(-0 573.84 158.292656)">2 wins  ·  1 loss</text>
+   </g>
+   <g id="patch_12">
+    <path d="M 212.671758 185.543637 
+Q 236.877665 170.994528 259.789922 157.222976 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 254.885357 157.60408 
+L 259.789922 157.222976 
+L 257.152067 161.37529 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 446.238105 155.41375 
+Q 463.677317 155.41375 479.607182 155.41375 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 475.207182 153.21375 
+L 479.607182 155.41375 
+L 475.207182 157.61375 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(320.907578 214.886375)">Other / none</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(333.750937 226.333937)">10 of 13</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="573.84" y="220.610156" transform="rotate(-0 573.84 220.610156)">0 wins  ·  10 losses</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 212.671758 187.601363 
+Q 236.877665 202.150472 259.789922 215.922024 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 257.152067 211.76971 
+L 259.789922 215.922024 
+L 254.885357 215.54092 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 446.238105 217.73125 
+Q 463.677317 217.73125 479.607182 217.73125 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 475.207182 215.53125 
+L 479.607182 217.73125 
+L 475.207182 219.93125 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Inter'; fill: #a23b3b" transform="translate(109.107188 314.039)">Failed</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'Inter'; fill: #a23b3b" transform="translate(119.035313 326.52725)">28</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(324.419844 283.138875)">Same team</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(335.223047 294.586437)">7 of 28</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="573.84" y="288.862656" transform="rotate(-0 573.84 288.862656)">5 wins  ·  2 losses</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 212.671758 316.113637 
+Q 236.877665 301.564528 259.789922 287.792976 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 254.885357 288.17408 
+L 259.789922 287.792976 
+L 257.152067 291.94529 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 446.238105 285.98375 
+Q 463.677317 285.98375 479.607182 285.98375 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 475.207182 283.78375 
+L 479.607182 285.98375 
+L 475.207182 288.18375 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(320.907578 345.456375)">Other / none</text>
+    <text style="font-size: 11px; font-family: 'Inter'; fill: #171c21" transform="translate(332.744609 356.903937)">21 of 28</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="573.84" y="351.180156" transform="rotate(-0 573.84 351.180156)">0 wins  ·  21 losses</text>
+   </g>
+   <g id="patch_18">
+    <path d="M 212.671758 318.171363 
+Q 236.877665 332.720472 259.789922 346.492024 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 257.152067 342.33971 
+L 259.789922 346.492024 
+L 254.885357 346.11092 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 446.238105 348.30125 
+Q 463.677317 348.30125 479.607182 348.30125 
+" style="fill: none; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+    <path d="M 475.207182 346.10125 
+L 479.607182 348.30125 
+L 475.207182 350.50125 
+z
+" style="fill: #66717a; stroke: #66717a; stroke-width: 1.35; stroke-linecap: round"/>
+   </g>
+  </g>
+  <g id="patch_20">
+   <path d="M 32.4 23.52 
+L 72 23.52 
+L 72 21.12 
+L 32.4 21.12 
+z
+" style="fill: #c8102e; stroke: #c8102e; stroke-linejoin: miter"/>
+  </g>
+  <g id="line2d_1">
+   <path d="M 32.4 445.92 
+L 687.6 445.92 
+" style="fill: none; stroke: #dededb; stroke-linecap: square"/>
+  </g>
+  <g id="text_14">
+   <text style="font-weight: 700; font-size: 22px; font-family: 'Inter'; text-anchor: start; fill: #171c21" x="32.4" y="50.968437" transform="rotate(-0 32.4 50.968437)">What happened after the first two-point try?</text>
+  </g>
+  <g id="text_15">
+   <text style="font-size: 11.5px; font-family: 'Inter'; text-anchor: start; fill: #66717a" x="32.4" y="81.979766" transform="rotate(-0 32.4 81.979766)">FBS: all 41 qualifying attempts in the existing event log, 2021–2026 partial</text>
+  </g>
+  <g id="text_16">
+   <text style="font-size: 9.5px; font-family: 'Inter'; fill: #66717a" transform="translate(32.4 424.014875)">Next touchdown can include overtime. Descriptive results from a selected sample; not evidence of</text>
+   <text style="font-size: 9.5px; font-family: 'Inter'; fill: #66717a" transform="translate(32.4 433.901406)">causation.</text>
+  </g>
+  <g id="text_17">
+   <text style="font-size: 9.5px; font-family: 'Inter'; text-anchor: start; fill: #66717a" x="32.4" y="462.864219" transform="rotate(-0 32.4 462.864219)">Source: Terrapinalytics FBS down-14 event log</text>
+  </g>
+  <g id="text_18">
+   <text style="font-style: italic; font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #171c21" x="593.425" y="462.937187" transform="rotate(-0 593.425 462.937187)">TERRAPIN</text>
+  </g>
+  <g id="text_19">
+   <text style="font-style: italic; font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #c8102e" x="643.742188" y="462.937187" transform="rotate(-0 643.742188 462.937187)">ALYTICS</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p08f4819ee3">
+   <rect x="36" y="106.45" width="648" height="296.75"/>
+  </clipPath>
+ </defs>
+</svg>
