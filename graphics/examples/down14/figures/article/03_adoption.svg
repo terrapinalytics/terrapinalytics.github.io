@@ -45,61 +45,61 @@ L 0 3.5
 " style="stroke: #66717a; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#md6372981bf" x="98" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+       <use xlink:href="#md6372981bf" x="96.336" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="98" y="406.2025" transform="rotate(-0 98 406.2025)">2021</text>
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="96.336" y="406.2025" transform="rotate(-0 96.336 406.2025)">2021</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#md6372981bf" x="202" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+       <use xlink:href="#md6372981bf" x="193.68" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="202" y="406.2025" transform="rotate(-0 202 406.2025)">2022</text>
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="193.68" y="406.2025" transform="rotate(-0 193.68 406.2025)">2022</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#md6372981bf" x="306" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+       <use xlink:href="#md6372981bf" x="291.024" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="306" y="406.2025" transform="rotate(-0 306 406.2025)">2023</text>
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="291.024" y="406.2025" transform="rotate(-0 291.024 406.2025)">2023</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_4">
       <g>
-       <use xlink:href="#md6372981bf" x="410" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+       <use xlink:href="#md6372981bf" x="388.368" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="410" y="406.2025" transform="rotate(-0 410 406.2025)">2024</text>
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="388.368" y="406.2025" transform="rotate(-0 388.368 406.2025)">2024</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_5">
       <g>
-       <use xlink:href="#md6372981bf" x="514" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+       <use xlink:href="#md6372981bf" x="485.712" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="514" y="406.2025" transform="rotate(-0 514 406.2025)">2025</text>
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="485.712" y="406.2025" transform="rotate(-0 485.712 406.2025)">2025</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_6">
       <g>
-       <use xlink:href="#md6372981bf" x="618" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+       <use xlink:href="#md6372981bf" x="583.056" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="618" y="406.2025" transform="rotate(-0 618 406.2025)">2026*</text>
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="583.056" y="406.2025" transform="rotate(-0 583.056 406.2025)">2026*</text>
      </g>
     </g>
    </g>
@@ -219,11 +219,11 @@ L 680.4 143.591304
     </g>
    </g>
    <g id="line2d_21">
-    <path d="M 98 288.02971 
-L 202 253.639614 
-L 306 273.291097 
-L 410 200.731773 
-L 514 172.721739 
+    <path d="M 96.336 288.02971 
+L 193.68 253.639614 
+L 291.024 273.291097 
+L 388.368 200.731773 
+L 485.712 172.721739 
 " clip-path="url(#pa127c1c920)" style="fill: none; stroke: #c8102e; stroke-width: 2.4; stroke-linecap: square"/>
     <defs>
      <path id="me0ac51c7f7" d="M 0 3 
@@ -239,92 +239,87 @@ z
 " style="stroke: #c8102e"/>
     </defs>
     <g clip-path="url(#pa127c1c920)">
-     <use xlink:href="#me0ac51c7f7" x="98" y="288.02971" style="fill: #c8102e; stroke: #c8102e"/>
-     <use xlink:href="#me0ac51c7f7" x="202" y="253.639614" style="fill: #c8102e; stroke: #c8102e"/>
-     <use xlink:href="#me0ac51c7f7" x="306" y="273.291097" style="fill: #c8102e; stroke: #c8102e"/>
-     <use xlink:href="#me0ac51c7f7" x="410" y="200.731773" style="fill: #c8102e; stroke: #c8102e"/>
-     <use xlink:href="#me0ac51c7f7" x="514" y="172.721739" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="96.336" y="288.02971" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="193.68" y="253.639614" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="291.024" y="273.291097" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="388.368" y="200.731773" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="485.712" y="172.721739" style="fill: #c8102e; stroke: #c8102e"/>
     </g>
    </g>
    <g id="line2d_22">
-    <path d="M 514 172.721739 
-L 618 155.382195 
+    <path d="M 485.712 172.721739 
+L 583.056 155.382195 
 " clip-path="url(#pa127c1c920)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #c8102e; stroke-width: 1.8"/>
    </g>
    <g id="line2d_23">
-    <path d="M 98 354.353468 
-L 202 295.965886 
-L 306 332.245549 
-L 410 277.054147 
-L 514 316.167062 
+    <path d="M 96.336 354.353468 
+L 193.68 295.965886 
+L 291.024 332.245549 
+L 388.368 277.054147 
+L 485.712 316.167062 
 " clip-path="url(#pa127c1c920)" style="fill: none; stroke: #171c21; stroke-width: 2.4; stroke-linecap: square"/>
     <defs>
-     <path id="m7a2c38e08e" d="M 0 3 
-C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
-C 2.683901 1.55874 3 0.795609 3 0 
-C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
-C 1.55874 -2.683901 0.795609 -3 0 -3 
-C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
-C -2.683901 -1.55874 -3 -0.795609 -3 0 
-C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
-C -1.55874 2.683901 -0.795609 3 0 3 
+     <path id="m52fb3599be" d="M -3 3 
+L 3 3 
+L 3 -3 
+L -3 -3 
 z
-" style="stroke: #171c21"/>
+" style="stroke: #171c21; stroke-linejoin: miter"/>
     </defs>
     <g clip-path="url(#pa127c1c920)">
-     <use xlink:href="#m7a2c38e08e" x="98" y="354.353468" style="fill: #171c21; stroke: #171c21"/>
-     <use xlink:href="#m7a2c38e08e" x="202" y="295.965886" style="fill: #171c21; stroke: #171c21"/>
-     <use xlink:href="#m7a2c38e08e" x="306" y="332.245549" style="fill: #171c21; stroke: #171c21"/>
-     <use xlink:href="#m7a2c38e08e" x="410" y="277.054147" style="fill: #171c21; stroke: #171c21"/>
-     <use xlink:href="#m7a2c38e08e" x="514" y="316.167062" style="fill: #171c21; stroke: #171c21"/>
+     <use xlink:href="#m52fb3599be" x="96.336" y="354.353468" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="193.68" y="295.965886" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="291.024" y="332.245549" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="388.368" y="277.054147" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="485.712" y="316.167062" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="line2d_24">
-    <path d="M 514 316.167062 
-L 618 375.915513 
+    <path d="M 485.712 316.167062 
+L 583.056 375.915513 
 " clip-path="url(#pa127c1c920)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #171c21; stroke-width: 1.8"/>
    </g>
    <g id="text_15">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="98" y="279.02971" transform="rotate(-0 98 279.02971)">3/12</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="96.336" y="279.02971" transform="rotate(-0 96.336 279.02971)">3/12</text>
    </g>
    <g id="text_16">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="202" y="244.639614" transform="rotate(-0 202 244.639614)">4/12</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="193.68" y="244.639614" transform="rotate(-0 193.68 244.639614)">4/12</text>
    </g>
    <g id="text_17">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="306" y="264.291097" transform="rotate(-0 306 264.291097)">6/21</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="291.024" y="264.291097" transform="rotate(-0 291.024 264.291097)">6/21</text>
    </g>
    <g id="text_18">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="410" y="191.731773" transform="rotate(-0 410 191.731773)">6/13</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="388.368" y="191.731773" transform="rotate(-0 388.368 191.731773)">6/13</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="514" y="163.721739" transform="rotate(-0 514 163.721739)">9/17</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="485.712" y="163.721739" transform="rotate(-0 485.712 163.721739)">9/17</text>
    </g>
    <g id="text_20">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="618" y="146.382195" transform="rotate(-0 618 146.382195)">4/7</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="583.056" y="146.382195" transform="rotate(-0 583.056 146.382195)">4/7</text>
    </g>
    <g id="text_21">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter'; text-anchor: start; fill: #c8102e" x="631.52" y="158.261101" transform="rotate(-0 631.52 158.261101)">NFL</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #c8102e" x="594.73728" y="157.999382" transform="rotate(-0 594.73728 157.999382)">NFL 57%</text>
    </g>
    <g id="text_22">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="98" y="367.353468" transform="rotate(-0 98 367.353468)">5/56</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="96.336" y="367.353468" transform="rotate(-0 96.336 367.353468)">5/56</text>
    </g>
    <g id="text_23">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="202" y="308.965886" transform="rotate(-0 202 308.965886)">9/39</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="193.68" y="308.965886" transform="rotate(-0 193.68 308.965886)">9/39</text>
    </g>
    <g id="text_24">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="306" y="345.245549" transform="rotate(-0 306 345.245549)">7/49</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="291.024" y="345.245549" transform="rotate(-0 291.024 345.245549)">7/49</text>
    </g>
    <g id="text_25">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="410" y="290.054147" transform="rotate(-0 410 290.054147)">13/47</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="388.368" y="290.054147" transform="rotate(-0 388.368 290.054147)">13/47</text>
    </g>
    <g id="text_26">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="514" y="329.167062" transform="rotate(-0 514 329.167062)">6/33</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="485.712" y="329.167062" transform="rotate(-0 485.712 329.167062)">6/33</text>
    </g>
    <g id="text_27">
-    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="618" y="366.915513" transform="rotate(-0 618 366.915513)">1/27</text>
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="583.056" y="366.915513" transform="rotate(-0 583.056 366.915513)">1/27</text>
    </g>
    <g id="text_28">
-    <text style="font-weight: 700; font-size: 11px; font-family: 'Inter'; text-anchor: start; fill: #171c21" x="631.52" y="378.794419" transform="rotate(-0 631.52 378.794419)">FBS</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #171c21" x="594.73728" y="378.5327" transform="rotate(-0 594.73728 378.5327)">FBS 4%</text>
    </g>
    <g id="PathCollection_1">
     <defs>
@@ -341,25 +336,20 @@ z
 " style="stroke: #c8102e; stroke-width: 2"/>
     </defs>
     <g clip-path="url(#pa127c1c920)">
-     <use xlink:href="#mcc66905f99" x="618" y="155.382195" style="fill: #faf9f6; stroke: #c8102e; stroke-width: 2"/>
+     <use xlink:href="#mcc66905f99" x="583.056" y="155.382195" style="fill: #faf9f6; stroke: #c8102e; stroke-width: 2"/>
     </g>
    </g>
    <g id="PathCollection_2">
     <defs>
-     <path id="me3cbf6b0e3" d="M 0 3 
-C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
-C 2.683901 1.55874 3 0.795609 3 0 
-C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
-C 1.55874 -2.683901 0.795609 -3 0 -3 
-C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
-C -2.683901 -1.55874 -3 -0.795609 -3 0 
-C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
-C -1.55874 2.683901 -0.795609 3 0 3 
+     <path id="m4f03c2d87b" d="M -3 3 
+L 3 3 
+L 3 -3 
+L -3 -3 
 z
 " style="stroke: #171c21; stroke-width: 2"/>
     </defs>
     <g clip-path="url(#pa127c1c920)">
-     <use xlink:href="#me3cbf6b0e3" x="618" y="375.915513" style="fill: #faf9f6; stroke: #171c21; stroke-width: 2"/>
+     <use xlink:href="#m4f03c2d87b" x="583.056" y="375.915513" style="fill: #faf9f6; stroke: #171c21; stroke-width: 2"/>
     </g>
    </g>
   </g>
