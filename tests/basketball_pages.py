@@ -26,6 +26,14 @@ def check(folder, server):
               q('.mobile-map-filters').click()
               if(q('#map-filter-panel').hidden)throw Error('filter drawer')
             }
+            if(q('#dest,#mix,#first option[value="2015"]')||q('#radius').value!=='50'||q('#bandwidth').value!=='25')throw Error('map controls')
+            d.documentElement.classList.add('dashboard-embedded')
+            const style=d.createElement('style')
+            style.textContent='.dashboard-embedded #mapbox canvas {touch-action:pan-y}'
+            d.head.append(style)
+            if(f.contentWindow.getComputedStyle(q('#map')).touchAction!=='none')throw Error('map drag')
+            change('#radius','100')
+            change('#bandwidth','15')
             change('#school','Maryland')
             q('#comparison').open=true
             q('#players').click()
@@ -33,12 +41,11 @@ def check(folder, server):
             q('#plus').click()
             q('#commitments-view').click()
             if(q('#commitment-breakdown').hidden||!q('#commitment-bands details'))throw Error('commitments')
-            change('#dest','13')
-            if(!q('#commitment-title').textContent.includes('first rosters'))throw Error('roster')
+            if(!q('#commitment-title').textContent.includes('Maryland commitments'))throw Error('commitment school')
             change('#threshold','50')
             q('#locations-view').click()
             q('#reset-filters').click()
-            if(q('#dest').value!=='11'||q('#threshold').value!=='100')throw Error('map reset')
+            if(q('#radius').value!=='50'||q('#bandwidth').value!=='25'||q('#threshold').value!=='100')throw Error('map reset')
             q('#states').click()
             if(!q('#grid tbody tr'))throw Error('state table')
           }else{
