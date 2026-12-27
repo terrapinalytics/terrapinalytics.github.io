@@ -28,6 +28,10 @@ The first six colors are taken from the existing site CSS; the analytical extens
 - **Accessibility:** alt text or adjoining equivalent summary/table on website; test at narrow mobile widths. Avoid text on curves and labels over marks. Provide shapes/line styles in addition to color.
 - **Formatting:** article 1200×800; social 1080×1080; wide 1600×900. Re-layout rather than crop. SVG is primary for Quarto; PNG is the preview/social export. Keep source data, code, and assumptions linked in the article.
 
+## Diagram construction rules
+
+Use a uniform grid for decision trees and outcome flows. Every box within a row must have the same height and every column the same width. Multi-column boxes span the grid precisely, including its gutters. Route connectors orthogonally from the actual box edges; shared forks use a single horizontal or vertical bus. Never place boxes by ad hoc coordinates or use diagonal connectors crossing other branches. Use the shared `FlowGrid` primitive and validate text fit, region bounds and box non-overlap during generation. For comparative diagrams, align the summary boxes with their entire strategy group.
+
 ## Chart library pilot: Down 14
 
 The figures are generated from checked-in event logs and explicit model assumptions. They are not published on the live site. The 2026 rows in these logs stop during the season, and coverage is not independently confirmed.
@@ -56,7 +60,7 @@ python -m graphics.test_graphics
 ```
 
 - `theme.json` is the only token source. `generate_tokens.py` compiles CSS and palette SVG; `theme.py` reads the same tokens for Matplotlib.
-- Reuse `templates/charts.py` for line, bar, scatter, reference-line, node and arrow primitives. Additional map and interactive chart templates will be developed when needed.
+- Reuse `templates/charts.py` for line, bar, scatter, reference-line, node, arrow and checked flow-grid primitives. Additional map and interactive chart templates will be developed when needed.
 - Article code should read the canonical repository data, validate filters and counts, include dataset period/cutoff, and save to its own figure directory. Never manually edit generated SVG/PNG.
 - The pilot reads `assets/articles/{down14_season_summary,fbs_down14_events,nfl_down14_events}.csv`; checks season-level attempt and conversion totals before rendering. Source URLs remain in the event logs.
 - `--format all` exports article, square and wide figures as SVG and PNG. For local output outside the project use `--out /path`. The article SVGs are committed as review previews; other layouts are built on demand rather than checked in.
