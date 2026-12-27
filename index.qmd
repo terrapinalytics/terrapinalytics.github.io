@@ -22,102 +22,74 @@ toc: false
     <nav aria-label="Dashboards" class="tp-groups">
       <section aria-labelledby="home-football">
         <h2 id="home-football">Football</h2>
-        <a href="projects/recruiting.html">Recruiting geography<span aria-hidden="true">→</span></a>
-        <a href="projects/football-success.html">Big Ten success rates<span aria-hidden="true">→</span></a>
-        <a href="projects/football-officiating.html">Power Four penalties<span aria-hidden="true">→</span></a>
-        <a href="projects/program-rankings.html">FBS program rankings<span aria-hidden="true">→</span></a>
-        <a href="projects/coaching.html">2026 coaching carousel<span aria-hidden="true">→</span></a>
+        <a href="projects/recruiting.html">Recruiting Geography<span aria-hidden="true">→</span></a>
+        <a href="projects/football-success.html">Big Ten Football Success Rates<span aria-hidden="true">→</span></a>
+        <a href="projects/football-officiating.html">Power Four Football Officiating<span aria-hidden="true">→</span></a>
+        <a href="projects/program-rankings.html">FBS Program Rankings<span aria-hidden="true">→</span></a>
+        <a href="projects/coaching.html">2026 Coaching Carousel<span aria-hidden="true">→</span></a>
       </section>
       <section aria-labelledby="home-basketball">
         <h2 id="home-basketball">Basketball</h2>
-        <a href="projects/officiating.html">Foul rates &amp; referees<span aria-hidden="true">→</span></a>
-        <a href="projects/maryland-basketball-live.html">Maryland basketball live<span aria-hidden="true">→</span></a>
-        <a href="projects/cbb-program-rankings.html">Men’s program rankings<span aria-hidden="true">→</span></a>
+        <a href="projects/officiating.html">Basketball Officiating<span aria-hidden="true">→</span></a>
+        <a href="projects/maryland-basketball-live.html">Maryland Basketball Live<span aria-hidden="true">→</span></a>
+        <a href="projects/cbb-program-rankings.html">Men’s Basketball Program Rankings<span aria-hidden="true">→</span></a>
       </section>
       <section aria-labelledby="home-college-athletics">
         <h2 id="home-college-athletics">College athletics</h2>
-        <a href="projects/championships.html">Big Ten championships<span aria-hidden="true">→</span></a>
-        <a href="projects/student-athletics-costs.html">Student fees &amp; tickets<span aria-hidden="true">→</span></a>
-        <a href="projects/finance.html">Athletics financials<span aria-hidden="true">→</span></a>
-        <a href="projects/athletics-spending-index.html">Athletics spending index<span aria-hidden="true">→</span></a>
+        <a href="projects/championships.html">Big Ten Championships<span aria-hidden="true">→</span></a>
+        <a href="projects/student-athletics-costs.html">Student Athletics Costs<span aria-hidden="true">→</span></a>
+        <a href="projects/finance.html">Athletics Financials<span aria-hidden="true">→</span></a>
+        <a href="projects/athletics-spending-index.html">College Athletics Spending Index<span aria-hidden="true">→</span></a>
       </section>
     </nav>
   </div>
 </div>
 <section class="content-container tp-stories" aria-labelledby="stories-heading">
-  <h2 id="stories-heading">Inside the dashboards</h2>
+  <h2 id="stories-heading">Dashboard previews</h2>
   <div class="tp-grid">
     <a class="tp-feature" href="projects/recruiting.html">
       <img src="assets/home/recruiting.webp" width="1200" height="500" alt="">
-      <span>Football / Recruiting geography</span>
-      <h3>Where the Talent Is and Who Benefits</h3>
-      <p>A 100-mile radius around each campus reveals which programs sit closest to elite recruits and where rivals compete for the same prospects.</p>
+      <h3 style="margin-top:.8rem">Recruiting Geography</h3>
     </a>
     <a class="tp-feature" href="projects/officiating.html">
       <img src="assets/home/officiating.webp?v=20261128" width="1200" height="500" alt="">
-      <span>Basketball / Foul rates &amp; referees</span>
-      <h3>Beyond the Foul Count</h3>
-      <p>A season of calls reveals what a box score misses — the players who draw fouls, the teams that draw more fouls than they commit and the crews that call the tightest games.</p>
+      <h3 style="margin-top:.8rem">Basketball Officiating</h3>
     </a>
     <a class="tp-feature" href="projects/championships.html">
       <img src="assets/home/championships.webp?v=20261128" width="1200" height="500" alt="">
-      <span>College athletics / Big Ten championships</span>
-      <h3>A Different Big Ten Record Book</h3>
-      <p>A three-way tie can count as a championship or a third of one. Splitting shared titles reshapes the standings across sports and eras.</p>
+      <h3 style="margin-top:.8rem">Big Ten Championships</h3>
     </a>
     <a class="tp-feature" href="projects/football-success.html">
       <img src="assets/home/football-success.webp" width="1200" height="500" alt="" loading="lazy">
-      <span>Football / Big Ten success rates</span>
-      <h3>The Plays That Keep Drives Alive</h3>
-      <p>Four yards on first down and four on third-and-five tell different stories. Success rates put every Big Ten play in context.</p>
+      <h3 style="margin-top:.8rem">Big Ten Football Success Rates</h3>
     </a>
     <a class="tp-feature" href="projects/maryland-basketball-live.html">
-      <div class="tp-type" aria-hidden="true"><b>Game day</b>Runs · Four Factors · box score</div>
-      <span>Basketball / Maryland basketball live</span>
-      <h3>Anatomy of a Scoring Run</h3>
-      <p>A live look at the shooting, turnovers and second chances behind each swing in a Maryland basketball game.</p>
+      <div class="tp-type"><h3 style="color:white;margin:0">Maryland Basketball Live</h3></div>
     </a>
     <a class="tp-feature" href="projects/student-athletics-costs.html">
-      <div class="tp-type" aria-hidden="true"><b>Student costs</b>Mandatory fees + tickets</div>
-      <span>College athletics / Student fees &amp; tickets</span>
-      <h3>The Student Bill for College Sports</h3>
-      <p>West Virginia charges full-time undergraduates $500 a year for athletics. Across the Power Four, fee histories show where students are paying more in the NIL era.</p>
+      <div class="tp-type"><h3 style="color:white;margin:0">Student Athletics Costs</h3></div>
     </a>
     <a class="tp-feature" href="projects/football-officiating.html">
-      <div class="tp-type" aria-hidden="true"><b>Flags</b>Calls · yards · players</div>
-      <span>Football / Power Four penalties</span>
-      <h3>The Cost of a Flag</h3>
-      <p>A false start costs five yards. A hold can erase a touchdown. Penalty breakdowns show which calls recur by team, unit and player.</p>
+      <div class="tp-type"><h3 style="color:white;margin:0">Power Four Football Officiating</h3></div>
     </a>
     <a class="tp-feature" href="projects/cbb-program-rankings.html">
-      <div class="tp-type" aria-hidden="true"><b>79 programs</b>ACC / Big Ten / Big 12 / Big East / SEC</div>
-      <span>Basketball / Men’s program rankings</span>
-      <h3>The Best Jobs in College Basketball</h3>
-      <p>A ranking of 79 men’s programs weighs decades of tournament results against the money, fan support and recruiting base a coach inherits.</p>
+      <div class="tp-type"><h3 style="color:white;margin:0">Men’s Basketball Program Rankings</h3></div>
     </a>
     <a class="tp-feature" href="projects/finance.html">
       <img src="assets/home/finance.webp" width="1200" height="500" alt="" loading="lazy">
-      <span>College athletics / Athletics financials</span>
-      <h3>The Spending Gap Inside Each Conference</h3>
-      <p>Schools in the same league can operate on very different budgets. Annual financial reports show which programs are closing the gap and which are falling behind.</p>
+      <h3 style="margin-top:.8rem">Athletics Financials</h3>
     </a>
     <a class="tp-feature" href="projects/program-rankings.html">
       <img src="assets/home/program-rankings.webp?v=20261128" width="1200" height="500" alt="" loading="lazy">
-      <span>Football / FBS program rankings</span>
-      <h3>The Built-In Advantages of a Football Job</h3>
-      <p>Across 137 FBS programs, recruiting territory and financial resources help explain the appeal of a job beyond the team’s record.</p>
+      <h3 style="margin-top:.8rem">FBS Program Rankings</h3>
     </a>
     <a class="tp-feature" href="projects/coaching.html">
       <img src="assets/home/coaching.webp" width="1200" height="500" alt="" loading="lazy">
-      <span>Football / 2026 coaching carousel</span>
-      <h3>The Price of a Coaching Change</h3>
-      <p>Reported buyouts put a dollar figure on the decision to fire a coach. Departure forecasts track how the outlook shifts as the season unfolds.</p>
+      <h3 style="margin-top:.8rem">2026 Coaching Carousel</h3>
     </a>
     <a class="tp-feature" href="projects/athletics-spending-index.html">
       <img src="assets/home/athletics-spending-index.webp?v=20261128" width="1200" height="500" alt="" loading="lazy">
-      <span>College athletics / Athletics spending index</span>
-      <h3>The Rising Cost of Competition</h3>
-      <p>An index of athletics spending puts salaries, facilities and individual sports on the same scale to show which costs are climbing fastest.</p>
+      <h3 style="margin-top:.8rem">College Athletics Spending Index</h3>
     </a>
   </div>
   <nav class="tp-more" aria-label="Browse descriptions by category">
