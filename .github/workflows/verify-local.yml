@@ -1,0 +1,32 @@
+name: Verify live basketball class
+on:
+  push:
+    branches: [basketball/verify-local-detail]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify production page and commitment breakdown
+        run: |
+          python - <<'PY'
+          from urllib.request import Request,urlopen
+          import json,time
+          origin="https://terrapinalytics.github.io"
+          url="https://basketball-local.terrapinalytics.workers.dev/local?school=Maryland&year=2026&type=200&radius=50"
+          with urlopen(Request(url,headers={"Origin":origin}),timeout=20) as r:
+              assert r.headers['Access-Control-Allow-Origin']==origin
+              rows=json.load(r)
+              counts=[len(rows),sum(bool(x[1]) for x in rows),sum(x[1]=='Maryland' for x in rows)]
+              print("Live counts",counts,flush=True)
+              assert counts==[13,11,1]
+          for i in range(13):
+              with urlopen(origin+'/assets/cbb-recruiting/index.html?v=6&verify='+str(i),timeout=15) as r:
+                  if 'basketball6' in r.read().decode():break
+              time.sleep(15)
+          else: raise ValueError('Release not visible')
+          script=urlopen(origin+'/assets/cbb-recruiting/dashboard.js?v=basketball6').read().decode()
+          assert 'function localClasses' in script and 'basketball-local.terrapinalytics.workers.dev' in script
+          print('Live dashboard confirmed')
+          PY
