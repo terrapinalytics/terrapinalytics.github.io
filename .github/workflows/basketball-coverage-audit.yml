@@ -10,10 +10,32 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - name: Check archive manifest and 247 class pages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check 247Sports public recruit database with SportsDataverse
         run: |
-          curl -sSL --max-time 20 https://api.github.com/repos/john-b-edwards/cbbd-data/releases?per_page=100 | jq -c 'if type=="array" then [.[]|[.tag_name, (.assets|map(.name)|.[0:2])]] else .message end'
-          for page in "2015-basketball/compositerecruitrankings/" "2023-basketball/compositerecruitrankings/?Page=2"; do
-            curl -sSL --max-time 25 "https://247sports.com/season/$page" -o ranking.html -w "%{http_code} %{size_download}\n"
-            grep -ioE '<title>[^<]*|class="rankings-page__list-item"|Ben Simmons' ranking.html | sort | uniq -c | cut -c1-140
-          done
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund sportsdataverse@4.0.0 impit
+          mkdir review
+          node --input-type=module <<'JS'
+          import sdv from 'sportsdataverse'
+          import fs from 'node:fs'
+          for (const year of [2015,...Array.from({length:17},(_,i)=>2010+i).filter(y=>y!==2015)]) {
+            try {
+              const rows=await sdv.sports247.sports247Recruits({sport_key:2,year,page_size:250,page:1,parsed:true})
+              if (!Array.isArray(rows)||!rows.length) {console.log('Empty',year,Object.keys(rows)); break}
+              if(year===2015)console.log('Columns',Object.keys(rows[0]).join(','))
+              const ranks=rows.map(r=>+r.composite_national_rank).filter(n=>n>0&&n<=200)
+              console.log('Coverage',year,rows.length,new Set(ranks).size)
+              fs.writeFileSync('review/'+year+'.json',JSON.stringify(rows))
+              if(!ranks.length)break
+              await new Promise(r=>setTimeout(r,1100))
+            } catch(err) {console.log('Unavailable',year,err.name,err.message.slice(0,160));break}
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranking-review
+          path: ${{ runner.temp }}/review/
+          retention-days: 1
