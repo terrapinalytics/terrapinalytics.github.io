@@ -10,14 +10,10 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - name: Check the public recruiting archive
+      - name: Check archive manifest and 247 class pages
         run: |
-          curl -fsSL --max-time 60 https://github.com/john-b-edwards/cbbd-data/releases/download/recruiting/recruiting.rds -o recruiting.rds
-          sha256sum recruiting.rds
-          if ! command -v Rscript; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends r-base-core; fi
-          Rscript -e 'd=readRDS("recruiting.rds");print(names(d));print(table(d$recruit_year));write.csv(d[d$recruit_year %in% 2010:2026 & !is.na(d$ranking) & d$ranking<=200,],"top200.csv",row.names=FALSE,na="")'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ranking-review
-          path: top200.csv
-          retention-days: 2
+          curl -sSL --max-time 20 https://api.github.com/repos/john-b-edwards/cbbd-data/releases?per_page=100 | jq -c 'if type=="array" then [.[]|[.tag_name, (.assets|map(.name)|.[0:2])]] else .message end'
+          for page in "2015-basketball/compositerecruitrankings/" "2023-basketball/compositerecruitrankings/?Page=2"; do
+            curl -sSL --max-time 25 "https://247sports.com/season/$page" -o ranking.html -w "%{http_code} %{size_download}\n"
+            grep -ioE '<title>[^<]*|class="rankings-page__list-item"|Ben Simmons' ranking.html | sort | uniq -c | cut -c1-140
+          done
