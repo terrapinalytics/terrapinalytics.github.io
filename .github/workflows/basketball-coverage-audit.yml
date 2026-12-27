@@ -10,32 +10,23 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Check 247Sports public recruit database with SportsDataverse
+      - name: Check toRvik historical recruiting archive
         run: |
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-audit --no-fund sportsdataverse@4.0.0 impit
+          git ls-files | grep -Ei 'recruit|cbbd|247' | head -80
+          git grep -hoE 'secrets\.[A-Za-z0-9_]*(CBB|CFB)[A-Za-z0-9_]*' -- .github/workflows | sort -u || true
           mkdir review
-          node --input-type=module <<'JS'
-          import sdv from 'sportsdataverse'
-          import fs from 'node:fs'
-          for (const year of [2015,...Array.from({length:17},(_,i)=>2010+i).filter(y=>y!==2015)]) {
-            try {
-              const rows=await sdv.sports247.sports247Recruits({sport_key:2,year,page_size:250,page:1,parsed:true})
-              if (!Array.isArray(rows)||!rows.length) {console.log('Empty',year,Object.keys(rows)); break}
-              if(year===2015)console.log('Columns',Object.keys(rows[0]).join(','))
-              const ranks=rows.map(r=>+r.composite_national_rank).filter(n=>n>0&&n<=200)
-              console.log('Coverage',year,rows.length,new Set(ranks).size)
-              fs.writeFileSync('review/'+year+'.json',JSON.stringify(rows))
-              if(!ranks.length)break
-              await new Promise(r=>setTimeout(r,1100))
-            } catch(err) {console.log('Unavailable',year,err.name,err.message.slice(0,160));break}
-          }
-          JS
+          python - <<'PY'
+          import json, urllib.request, pathlib
+          url='https://api.cbbstat.com/players/recruits'
+          try:
+              data=json.load(urllib.request.urlopen(url, timeout=30))
+              print('Structure',type(data),len(data),list(data[0]) if isinstance(data,list) else list(data)[:10])
+              if isinstance(data,list) and len(data)>100:
+                  pathlib.Path("review/recruits.json").write_text(json.dumps(data))
+          except Exception as e: print("Unavailable",str(e)[:140])
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: ranking-review
-          path: ${{ runner.temp }}/review/
+          path: review/
           retention-days: 1
