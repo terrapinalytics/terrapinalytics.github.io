@@ -137,6 +137,14 @@ def main(site):
                 for asset in ("penalties.json", "benchmark.json.gz", *(f"teams/{team}.json" for team, _ in coverage["teams"])):
                     assert (folder / asset).is_file(), f"Missing {year} dashboard asset {asset}"
             continue  # Linked under Football in the Explore menu.
+        if name in ("cbb-carousel.html", "cbb-recruiting.html"):
+            asset = site / "assets" / Path(name).stem
+            assert (asset / "index.html").is_file()
+            assert any(local_file(site, site / "index.html", link) == site / "projects" / name
+                       for link in home.main_links), name
+            if name == "cbb-recruiting.html":
+                assert (asset / "snapshot.js").is_file()
+            continue  # Title cards, like basketball rankings.
         preview = site / "assets" / "home" / Path(name).with_suffix(".webp")
         assert preview in home_images and preview.is_file(), f"Missing homepage screenshot for {name}"
     assert not any((urlsplit(link).hostname or "").endswith(".chatgpt.site") for link in home.links), (
@@ -169,4 +177,3 @@ if __name__ == "__main__":
     main(Path(sys.argv[1]))
     from experience import run
     run(Path(sys.argv[1]))
-

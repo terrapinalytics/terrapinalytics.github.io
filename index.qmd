@@ -31,6 +31,8 @@ toc: false
       <section aria-labelledby="home-basketball">
         <h2 id="home-basketball">Basketball</h2>
         <a href="projects/officiating.html">Basketball Officiating<span aria-hidden="true">→</span></a>
+        <a href="projects/cbb-carousel.html">2027 Basketball Coaching Carousel<span aria-hidden="true">→</span></a>
+        <a href="projects/cbb-recruiting.html">Basketball Recruiting Geography<span aria-hidden="true">→</span></a>
         <a href="projects/maryland-basketball-live.html">Maryland Basketball Live<span aria-hidden="true">→</span></a>
         <a href="projects/cbb-program-rankings.html">Men’s Basketball Program Rankings<span aria-hidden="true">→</span></a>
       </section>
@@ -91,6 +93,8 @@ toc: false
       <img src="assets/home/athletics-spending-index.webp?v=20261128" width="1200" height="500" alt="" loading="lazy">
       <h3 style="margin-top:.8rem">College Athletics Spending Index</h3>
     </a>
+    <a class="tp-feature" href="projects/cbb-carousel.html"><div class="tp-type"><h3 style="color:white;margin:0">2027 Basketball Coaching Carousel</h3></div></a>
+    <a class="tp-feature" href="projects/cbb-recruiting.html"><div class="tp-type"><h3 style="color:white;margin:0">Basketball Recruiting Geography</h3></div></a>
   </div>
   <nav class="tp-more" aria-label="Browse descriptions by category">
     <a href="projects/index.html">All dashboards</a>

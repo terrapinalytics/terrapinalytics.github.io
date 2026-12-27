@@ -18,6 +18,8 @@ toc: false
 ::: {.explore-directory}
 - [Maryland Basketball Live](maryland-basketball-live.qmd) [Follow the score, scoring runs, Four Factors, and player rates against season averages.]{.tool-description}
 - [Men’s Basketball Program Rankings](cbb-program-rankings.qmd) [Compare 79 high-major programs by history, resources, fan support, and talent acquisition.]{.tool-description}
+- [2027 Basketball Coaching Carousel](cbb-carousel.qmd) [Departure estimates, contract terms and revision history for 79 high-major programs.]{.tool-description}
+- [Basketball Recruiting Geography](cbb-recruiting.qmd) [National top-50 and top-100 recruits, overlapping campus markets and local destinations.]{.tool-description}
 - [Basketball Officiating](officiating.qmd) [Compare foul rates per possession and drill into team, player, and referee profiles.]{.tool-description}
 :::
 

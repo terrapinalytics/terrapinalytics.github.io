@@ -5,9 +5,11 @@ import base64, json, re, shutil, subprocess, tempfile
 
 HOST = 'https://terrapinalytics.github.io'
 GROUPS = ['football-success football-officiating recruiting program-rankings coaching',
-          'maryland-basketball-live cbb-program-rankings officiating',
+          'maryland-basketball-live cbb-program-rankings officiating cbb-recruiting cbb-carousel',
           'championships student-athletics-costs finance athletics-spending-index']
-RELATED = {'cbb-program-rankings':['finance','program-rankings'], 'finance':['athletics-spending-index','student-athletics-costs'],
+RELATED = {'cbb-carousel':['cbb-program-rankings','coaching'],
+           'cbb-recruiting':['recruiting','cbb-program-rankings'],
+           'cbb-program-rankings':['finance','program-rankings'], 'finance':['athletics-spending-index','student-athletics-costs'],
            'program-rankings':['recruiting','cbb-program-rankings'], 'championships':['finance','program-rankings']}
 
 def cards(folder, records):
