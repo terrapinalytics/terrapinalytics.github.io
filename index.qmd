@@ -50,74 +50,74 @@ toc: false
     <a class="tp-feature" href="projects/recruiting.html">
       <img src="assets/home/recruiting.webp" width="1200" height="500" alt="">
       <span>Football / Recruiting geography</span>
-      <h3>Who shares Maryland’s backyard?</h3>
-      <p>Draw 100-mile circles around campuses to see which schools compete for the same blue-chip recruits.</p>
+      <h3>Where the Talent Is and Who Benefits</h3>
+      <p>A 100-mile radius around each campus reveals which programs sit closest to elite recruits and where rivals compete for the same prospects.</p>
     </a>
     <a class="tp-feature" href="projects/officiating.html">
       <img src="assets/home/officiating.webp?v=20261128" width="1200" height="500" alt="">
       <span>Basketball / Foul rates &amp; referees</span>
-      <h3>Is it the team or the whistle?</h3>
-      <p>Compare fouls per possession, then look at the same types of calls by player and referee.</p>
+      <h3>Beyond the Foul Count</h3>
+      <p>A season of calls reveals what a box score misses — the players who draw fouls, the teams that draw more fouls than they commit and the crews that call the tightest games.</p>
     </a>
     <a class="tp-feature" href="projects/championships.html">
       <img src="assets/home/championships.webp?v=20261128" width="1200" height="500" alt="">
       <span>College athletics / Big Ten championships</span>
-      <h3>Who leads if shared titles count less?</h3>
-      <p>Split a title among co-champions and compare the standings by sport or era.</p>
+      <h3>A Different Big Ten Record Book</h3>
+      <p>A three-way tie can count as a championship or a third of one. Splitting shared titles reshapes the standings across sports and eras.</p>
     </a>
     <a class="tp-feature" href="projects/football-success.html">
       <img src="assets/home/football-success.webp" width="1200" height="500" alt="" loading="lazy">
       <span>Football / Big Ten success rates</span>
-      <h3>Where do drives break down?</h3>
-      <p>Compare Maryland’s success by down with the Big Ten, then open a drive to inspect each play.</p>
+      <h3>The Plays That Keep Drives Alive</h3>
+      <p>Four yards on first down and four on third-and-five tell different stories. Success rates put every Big Ten play in context.</p>
     </a>
     <a class="tp-feature" href="projects/maryland-basketball-live.html">
       <div class="tp-type" aria-hidden="true"><b>Game day</b>Runs · Four Factors · box score</div>
       <span>Basketball / Maryland basketball live</span>
-      <h3>What changed during that run?</h3>
-      <p>Follow the score and Four Factors as the game unfolds. Check which Terps are playing above their season rates.</p>
+      <h3>Anatomy of a Scoring Run</h3>
+      <p>A live look at the shooting, turnovers and second chances behind each swing in a Maryland basketball game.</p>
     </a>
     <a class="tp-feature" href="projects/student-athletics-costs.html">
       <div class="tp-type" aria-hidden="true"><b>Student costs</b>Mandatory fees + tickets</div>
       <span>College athletics / Student fees &amp; tickets</span>
-      <h3>What does a student pay before buying a ticket?</h3>
-      <p>Compare mandatory athletics fees with ticket prices and track how campus charges have changed.</p>
+      <h3>The Student Bill for College Sports</h3>
+      <p>West Virginia charges full-time undergraduates $500 a year for athletics. Across the Power Four, fee histories show where students are paying more in the NIL era.</p>
     </a>
     <a class="tp-feature" href="projects/football-officiating.html">
       <div class="tp-type" aria-hidden="true"><b>Flags</b>Calls · yards · players</div>
       <span>Football / Power Four penalties</span>
-      <h3>Who gives up yards before the snap?</h3>
-      <p>Separate pre-snap flags from live-ball fouls and trace accepted penalties to teams and players.</p>
+      <h3>The Cost of a Flag</h3>
+      <p>A false start costs five yards. A hold can erase a touchdown. Penalty breakdowns show which calls recur by team, unit and player.</p>
     </a>
     <a class="tp-feature" href="projects/cbb-program-rankings.html">
       <div class="tp-type" aria-hidden="true"><b>79 programs</b>ACC / Big Ten / Big 12 / Big East / SEC</div>
       <span>Basketball / Men’s program rankings</span>
-      <h3>How good is the Maryland job?</h3>
-      <p>Compare 79 programs on long-term performance, money, fan support and recruiting. See how much each counts.</p>
+      <h3>The Best Jobs in College Basketball</h3>
+      <p>A ranking of 79 men’s programs weighs decades of tournament results against the money, fan support and recruiting base a coach inherits.</p>
     </a>
     <a class="tp-feature" href="projects/finance.html">
       <img src="assets/home/finance.webp" width="1200" height="500" alt="" loading="lazy">
       <span>College athletics / Athletics financials</span>
-      <h3>How does Maryland’s budget compare?</h3>
-      <p>Track spending across fiscal years against Big Ten and Power Four benchmarks.</p>
+      <h3>The Spending Gap Inside Each Conference</h3>
+      <p>Schools in the same league can operate on very different budgets. Annual financial reports show which programs are closing the gap and which are falling behind.</p>
     </a>
     <a class="tp-feature" href="projects/program-rankings.html">
       <img src="assets/home/program-rankings.webp?v=20261128" width="1200" height="500" alt="" loading="lazy">
       <span>Football / FBS program rankings</span>
-      <h3>What makes a coaching job attractive?</h3>
-      <p>Compare 137 FBS programs on resources, access to recruits and results on the field.</p>
+      <h3>The Built-In Advantages of a Football Job</h3>
+      <p>Across 137 FBS programs, recruiting territory and financial resources help explain the appeal of a job beyond the team’s record.</p>
     </a>
     <a class="tp-feature" href="projects/coaching.html">
       <img src="assets/home/coaching.webp" width="1200" height="500" alt="" loading="lazy">
       <span>Football / 2026 coaching carousel</span>
-      <h3>How expensive is a coaching change?</h3>
-      <p>Check how departure estimates have shifted alongside reported buyouts and confirmed openings.</p>
+      <h3>The Price of a Coaching Change</h3>
+      <p>Reported buyouts put a dollar figure on the decision to fire a coach. Departure forecasts track how the outlook shifts as the season unfolds.</p>
     </a>
     <a class="tp-feature" href="projects/athletics-spending-index.html">
       <img src="assets/home/athletics-spending-index.webp?v=20261128" width="1200" height="500" alt="" loading="lazy">
       <span>College athletics / Athletics spending index</span>
-      <h3>Which costs are growing fastest?</h3>
-      <p>Compare growth in coaching pay, facilities and sports budgets over the same stretch of years.</p>
+      <h3>The Rising Cost of Competition</h3>
+      <p>An index of athletics spending puts salaries, facilities and individual sports on the same scale to show which costs are climbing fastest.</p>
     </a>
   </div>
   <nav class="tp-more" aria-label="Browse descriptions by category">
