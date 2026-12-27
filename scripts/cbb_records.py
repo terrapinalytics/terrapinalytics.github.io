@@ -28,14 +28,6 @@ def collect(fetch):
                         break
                 if all(isinstance(n, (int, float)) and 0 <= n <= 50 and int(n) == n for n in pair):
                     records[str(row['team']['id'])] = list(map(int, pair))
-        if fetch is read:
-            print('Standings group', group, 'leagues', len(leagues), 'records', len(records))
-            if group == 2:
-                sample = next((r for l in leagues for r in l.get('standings', {}).get('entries', [])), None)
-                if sample:
-                    print('Standings fields', [(s.get('name'), s.get('type'), s.get('displayValue')) for s in sample['stats']][:24])
-                else:
-                    print('Standings keys', list(payload.keys()))
         if len(records) >= 300:
             break
     return records
@@ -74,7 +66,10 @@ def build(site):
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         print('::warning::Keeping saved basketball records', str(exc)[:150])
         return
-    print('Standings sample Maryland', records.get('120'))
+    for team in teams:
+        key = re.search(r'/(\d+)\.png$', team['logo'])[1]
+        if team['record'] != '–'.join(map(str, records.get(key, []))):
+            print('Record difference', team['school'], team['record'], records.get(key))
     overlay = validated_records(teams, records)
     if not overlay:
         print("::warning::Incomplete standings. Retaining all December 26 records.")
