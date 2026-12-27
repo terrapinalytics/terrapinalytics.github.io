@@ -3,7 +3,15 @@
 const data=D,$=id=>document.getElementById(id),canvas=$('map'),ctx=canvas.getContext('2d'),R=3958.7613,rad=Math.PI/180;
 const colors={'Maryland':'#E03A3E','NC State':'#CC0000','Penn State':'#041E42','North Carolina':'#4B9CD3','Duke':'#003087','Wake Forest':'#806528','Baylor':'#154734','Virginia':'#232D4B','Virginia Tech':'#630031','West Virginia':'#002855','Rutgers':'#CC0033','Pittsburgh':'#003594','Ohio State':'#BB0000','Michigan':'#00274C','Alabama':'#9E1B32','Georgia':'#BA0C2F','Texas':'#BF5700','USC':'#990000','UCLA':'#2774AE','Notre Dame':'#0C2340','Oregon':'#154733','Clemson':'#F56600','Florida':'#0021A5','Florida State':'#782F40','Miami':'#005030','Tennessee':'#FF8200','LSU':'#461D7C'};
 
-const players=data.players.map((v,i)=>({status:({C:"Committed",S:"Signed",E:"Enrolled"})[profileStatus[i]]||"Unknown",year:v[0],name:v[1],rank:v[2],rating:v[3],stars:v[4],position:v[5],hs:v[6],city:v[7],state:v[8],lat:v[9],lon:v[10],commit:v[11],url:v[12]||v[14]}));const schools=data.schools;
+// Correct a transfer on the archived profile before building both the map and comparison tables.
+// https://olemisssports.com/news/2024/11/14/mens-basketball-mens-basketball-adds-pair-for-class-of-2025-signing-day
+const jordan=data.players.find(p=>p[0]===2025&&p[12]?.includes('tylis-jordan-46136511/'));
+if(jordan?.[11]==='Georgia Tech')jordan[11]='Ole Miss';
+
+// Professional destinations are not college commitments. Keep their status for display.
+const proRows=new Set(data.players.filter(v=>['Professional','Westchester Knicks'].includes(v[11])));
+for(const row of proRows)row[11]=null;
+const players=data.players.map((v,i)=>({status:proRows.has(v)?'Professional':({C:"Committed",S:"Signed",E:"Enrolled"})[profileStatus[i]]||"Unknown",year:v[0],name:v[1],rank:v[2],rating:v[3],stars:v[4],position:v[5],hs:v[6],city:v[7],state:v[8],lat:v[9],lon:v[10],commit:v[11],url:v[12]||v[14]}));const schools=data.schools;
 function world(lon,lat){lat=Math.max(-84,Math.min(84,lat));return [(lon+180)/360,(1-Math.log(Math.tan(Math.PI/4+lat*rad/2))/Math.PI)/2];}
 function inverse(x,y){return [x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))/rad];}
 function distance(a,b){const v=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;return 2*R*Math.asin(Math.sqrt(Math.min(1,v)));}
@@ -11,15 +19,15 @@ function circle(s,miles){return Array.from({length:121},(_,i)=>{let b=i/120*2*Ma
 players.forEach(p=>{if(Number.isFinite(p.lat)&&Number.isFinite(p.lon))p.xy=world(p.lon,p.lat);});schools.forEach(s=>{s.xy=world(s.lon,s.lat);s.color=colors[s.name]||'#344E64';});
 const defaultRegion='dmv',defaultBandwidth=25;
 const schoolFocusMinZoom=5.5;
-const schoolScaleMiles=25, detailScaleMiles=200, circleScaleMiles=150;
+const schoolScaleMiles=200, detailScaleMiles=200, circleScaleMiles=100;
 let commitmentMode=false;
 let localPivotOrder='school';
 let accessPool=[],tableKey=null;
 let peerGroup='conference',showPeerAverage=true,showPeerRank=true;
 let W=1000,H=600,z=3.5,cx=world(-97,38)[0],cy=world(-97,38)[1],filtered=[],mapped=[],years=17,lockedPeak=null,currentPeak=1,hits=[],statCache=null,selected=null,lastTouches=new Map(),drag=null,renderQueued=false;
-let sf={type:'100',first:2010,last:2026,bandwidth:defaultBandwidth,radius:50,school:'',inside:false};
+let sf={type:'200',first:2007,last:2026,bandwidth:defaultBandwidth,radius:50,school:'',inside:false};
 const statePolys=data.states.features.flatMap(f=>{const g=f.geometry;return (g.type==='Polygon'?[g.coordinates[0]]:g.coordinates.map(p=>p[0])).map(r=>({name:f.properties.name,ring:r.map(p=>world(p[0],p[1]))}));});
-for(let y=2010;y<=2026;y++){for(const id of ['first','last']){const o=document.createElement('option');o.value=y;o.textContent=y;$(id).append(o);}}$('last').value=2026;
+for(let y=2007;y<=2027;y++){for(const id of ['first','last']){const o=document.createElement('option');o.value=y;o.textContent=y;$(id).append(o);}}$('last').value=2026;
 const schoolOptions = DashboardOptions.markup(schools.map(s => [s.name, s.name, s.conference || 'Independent']));
 for (const id of ['school', 'commitment-school']) $(id).insertAdjacentHTML('beforeend', schoolOptions);
 const presets={us:[-97,38,3.5],nc:[-79.5,35.5,6],texas:[-99,31.5,4.7],southeast:[-84,32.7,4.9],california:[-119.5,36.5,4.7],hawaii:[-157,20.8,6],alaska:[-153,64,3.5]};
@@ -39,14 +47,19 @@ function aggregateStats(s,radius){
   return {school:s,n,known,captured,per:n/years,capture:known?100*captured/known:null};
 }
 function readAggregate(){
+  const ratingClasses=ratingPools[sf.type];
   classes=Object.keys(ratingClasses).filter(y=>+y>=sf.first&&+y<=sf.last).map(y=>ratingClasses[y]);
   years=classes.length;
+  for(const c of classes){
+    if(!c.schools)c.schools=Object.fromEntries(c.stats.map(([count,cells,r50,r100,r150,r250,r500],i)=>
+      [schools[i].name,{count,cells,50:r50,100:r100,150:r150,250:r250,500:r500}]));
+  }
   const sources=classes.map(c=>commitmentMode?c.schools[selected.name]:c);
-  mapTotal=sources.reduce((total,c)=>total+(c.count??200),0);
+  mapTotal=sources.reduce((total,c)=>total+(c.count),0);
   mapped=sources.flatMap(c=>c.cells.map(([lat,lon,count])=>({lat,lon,count,xy:world(lon,lat)})));
   mapLocated=mapped.reduce((n,p)=>n+p.count,0);
   const known=classes.reduce((n,c)=>n+c.known,0);
-  $('sample').textContent=fmt(200*years)+' prospects · '+fmt(known)+' reported commitments · Top 200 by rating · Aggregate heat map';
+  $('sample').textContent=fmt(classes.reduce((n,c)=>n+c.count,0))+' prospects · '+fmt(known)+' reported commitments · '+$('threshold').selectedOptions[0].textContent+(sf.last===2027?' · 2027 incomplete':'');
   if(commitmentMode){
     $('commitment-title').textContent=selected.name+' commitments';
     $('commitment-method').textContent=yearsLabel()+' · '+mapTotal+' reported · '+mapLocated+' mapped';
@@ -55,15 +68,21 @@ function readAggregate(){
   }
   if(selected)showSchool(selected);
   else $('details').innerHTML=initialDetails;
-  $('details').insertAdjacentHTML('beforeend','<p>Heat uses quarter-degree grid cells. Campus totals use the original coordinates. Individual profiles are available in Top 50 and Top 100.</p>');
+  $('details').insertAdjacentHTML('beforeend','<p>Heat uses quarter-degree grid cells. Campus totals use the original coordinates. Individual profiles are available under 247Sports archive.</p>');
   renderSoon();
 }
 function readFilters(event){
-  aggregate=$('threshold').value==='200';
+  aggregate=Object.hasOwn(ratingPools,$('threshold').value);
   for(const id of ['first','last']){
-    const option=$(id).querySelector('[value="2015"]');
-    option.hidden=option.disabled=!aggregate;
-    if(!aggregate&&$(id).value==='2015')$(id).value=id==='first'?'2016':'2014';
+    const field=$(id);
+    for(const option of field.options){
+      const y=+option.value;
+      option.hidden=option.disabled=!aggregate&&(y<2010||y===2015||y>2026);
+    }
+    if(field.selectedOptions[0]?.disabled){
+      const y=+field.value;
+      field.value=y<2010?'2010':y>2026?'2026':id==='first'?'2016':'2014';
+    }
   }
   if(aggregate)$('inside').checked=false;
   $('comparison').hidden=$('download').hidden=aggregate;
@@ -223,8 +242,8 @@ function drawSchools(scaleMiles){
   }
   $('zoomNote').textContent=(circles
     ? commitmentMode?'Campus circles: 50 mi solid · 250 mi dashed':`Campus circles: ${sf.radius} miles`
-    : show&&$('circles').checked&&(commitmentMode||sf.radius>0)?'Distance circles appear at 150 miles or less'
-    : show?'Campus markers':mode==='off'?'Campus markers hidden':'Zoom to a 25-mile scale for campuses')+' · '+yearsLabel();
+    : show&&$('circles').checked&&(commitmentMode||sf.radius>0)?'Distance circles appear at 100 miles or less'
+    : show?'Campus markers':mode==='off'?'Campus markers hidden':'Zoom to a 200-mile scale for campuses')+' · '+yearsLabel();
 }
 function drawRecruits(scaleMiles){
   const show=!aggregate&&scaleMiles<=detailScaleMiles&&(commitmentMode||$('points').checked);
@@ -524,12 +543,12 @@ function saveHash(){const p=new URLSearchParams({t:sf.type,a:sf.first,b:sf.last,
 $('reset-filters').onclick=()=>{
   $('search').value='';
   $('scope').value='local';
-  $('compare').click();
+  if(!aggregate)$('compare').click();
   commitmentMode=false;
   localPivotOrder='school';
   peerGroup='conference';
   showPeerAverage=showPeerRank=true;
-  for(const [id,value] of Object.entries({threshold:'100',first:'2010',last:'2026',bandwidth:String(defaultBandwidth),radius:'50',school:'',scale:'auto',schoolMode:'auto',region:defaultRegion})) $(id).value=value;
+  for(const [id,value] of Object.entries({threshold:'200',first:'2007',last:'2026',bandwidth:String(defaultBandwidth),radius:'50',school:'',scale:'auto',schoolMode:'auto',region:defaultRegion})) $(id).value=value;
   $('inside').checked=false;$('points').checked=true;$('circles').checked=true;
   readFilters();goPreset(defaultRegion);
 };
