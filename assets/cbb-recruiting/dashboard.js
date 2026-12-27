@@ -8,7 +8,10 @@ const colors={'Maryland':'#E03A3E','NC State':'#CC0000','Penn State':'#041E42','
 const jordan=data.players.find(p=>p[0]===2025&&p[12]?.includes('tylis-jordan-46136511/'));
 if(jordan?.[11]==='Georgia Tech')jordan[11]='Ole Miss';
 
-const players=data.players.map((v,i)=>({status:({C:"Committed",S:"Signed",E:"Enrolled"})[profileStatus[i]]||"Unknown",year:v[0],name:v[1],rank:v[2],rating:v[3],stars:v[4],position:v[5],hs:v[6],city:v[7],state:v[8],lat:v[9],lon:v[10],commit:v[11],url:v[12]||v[14]}));const schools=data.schools;
+// Professional destinations are not college commitments. Keep their status for display.
+const proRows=new Set(data.players.filter(v=>['Professional','Westchester Knicks'].includes(v[11])));
+for(const row of proRows)row[11]=null;
+const players=data.players.map((v,i)=>({status:proRows.has(v)?'Professional':({C:"Committed",S:"Signed",E:"Enrolled"})[profileStatus[i]]||"Unknown",year:v[0],name:v[1],rank:v[2],rating:v[3],stars:v[4],position:v[5],hs:v[6],city:v[7],state:v[8],lat:v[9],lon:v[10],commit:v[11],url:v[12]||v[14]}));const schools=data.schools;
 function world(lon,lat){lat=Math.max(-84,Math.min(84,lat));return [(lon+180)/360,(1-Math.log(Math.tan(Math.PI/4+lat*rad/2))/Math.PI)/2];}
 function inverse(x,y){return [x*360-180,Math.atan(Math.sinh(Math.PI*(1-2*y)))/rad];}
 function distance(a,b){const v=Math.sin((a.lat-b.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((a.lon-b.lon)*rad/2)**2;return 2*R*Math.asin(Math.sqrt(Math.min(1,v)));}

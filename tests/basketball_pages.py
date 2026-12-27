@@ -38,6 +38,7 @@ def check(folder, server):
             q('#comparison').open=true
             q('#players').click()
             if(d.querySelectorAll('#grid tbody tr').length!==83)throw Error('Maryland sample')
+            if(!q('#sample').textContent.includes('1192 profile schools'))throw Error('college denominator')
             change('#scope','all')
             q('#search').value='Tylis Jordan'
             q('#search').dispatchEvent(new f.contentWindow.Event('input'))
