@@ -17,11 +17,21 @@ def check(folder, server):
         try {
           if(d.documentElement.scrollWidth>width+2) throw Error('overflow '+d.documentElement.scrollWidth)
           if(slug==='cbb-recruiting'){
-            if(d.querySelectorAll('#grid tbody tr').length!==79||!q('canvas#map')||!q('#schoolRows button'))throw Error('map')
+            if(q('#threshold').value!=='200'||!q('#sample').textContent.includes('4,000 prospects')||!q('canvas#map')||!q('#schoolRows button'))throw Error('map')
             const change=(id,value)=>{
               q(id).value=value
               q(id).dispatchEvent(new f.contentWindow.Event('change',{bubbles:true}))
             }
+            change('#threshold','all')
+            if(!q('#sample').textContent.includes('11,101 prospects'))throw Error('all classes')
+            change('#last','2027')
+            if(!q('#sample').textContent.includes('11,423 prospects'))throw Error('2027')
+            for(const key of ['five','blue','top50','top100','150']){
+              change('#threshold',key)
+              if(!q('#sample').textContent.includes(q('#threshold').selectedOptions[0].textContent))throw Error(key)
+            }
+            change('#threshold','100')
+            if(d.querySelectorAll('#grid tbody tr').length!==79)throw Error('profile table')
             if(width===390){
               q('.mobile-map-filters').click()
               if(q('#map-filter-panel').hidden)throw Error('filter drawer')
@@ -56,7 +66,8 @@ def check(folder, server):
             change('#threshold','50')
             q('#locations-view').click()
             q('#reset-filters').click()
-            if(q('#radius').value!=='50'||q('#bandwidth').value!=='25'||q('#threshold').value!=='100')throw Error('map reset')
+            if(q('#radius').value!=='50'||q('#bandwidth').value!=='25'||q('#threshold').value!=='200')throw Error('map reset')
+            change('#threshold','100')
             q('#states').click()
             if(!q('#grid tbody tr'))throw Error('state table')
           }else{

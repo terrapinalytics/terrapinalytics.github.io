@@ -25,9 +25,9 @@ let localPivotOrder='school';
 let accessPool=[],tableKey=null;
 let peerGroup='conference',showPeerAverage=true,showPeerRank=true;
 let W=1000,H=600,z=3.5,cx=world(-97,38)[0],cy=world(-97,38)[1],filtered=[],mapped=[],years=17,lockedPeak=null,currentPeak=1,hits=[],statCache=null,selected=null,lastTouches=new Map(),drag=null,renderQueued=false;
-let sf={type:'100',first:2010,last:2026,bandwidth:defaultBandwidth,radius:50,school:'',inside:false};
+let sf={type:'200',first:2007,last:2026,bandwidth:defaultBandwidth,radius:50,school:'',inside:false};
 const statePolys=data.states.features.flatMap(f=>{const g=f.geometry;return (g.type==='Polygon'?[g.coordinates[0]]:g.coordinates.map(p=>p[0])).map(r=>({name:f.properties.name,ring:r.map(p=>world(p[0],p[1]))}));});
-for(let y=2010;y<=2026;y++){for(const id of ['first','last']){const o=document.createElement('option');o.value=y;o.textContent=y;$(id).append(o);}}$('last').value=2026;
+for(let y=2007;y<=2027;y++){for(const id of ['first','last']){const o=document.createElement('option');o.value=y;o.textContent=y;$(id).append(o);}}$('last').value=2026;
 const schoolOptions = DashboardOptions.markup(schools.map(s => [s.name, s.name, s.conference || 'Independent']));
 for (const id of ['school', 'commitment-school']) $(id).insertAdjacentHTML('beforeend', schoolOptions);
 const presets={us:[-97,38,3.5],nc:[-79.5,35.5,6],texas:[-99,31.5,4.7],southeast:[-84,32.7,4.9],california:[-119.5,36.5,4.7],hawaii:[-157,20.8,6],alaska:[-153,64,3.5]};
@@ -47,14 +47,19 @@ function aggregateStats(s,radius){
   return {school:s,n,known,captured,per:n/years,capture:known?100*captured/known:null};
 }
 function readAggregate(){
+  const ratingClasses=ratingPools[sf.type];
   classes=Object.keys(ratingClasses).filter(y=>+y>=sf.first&&+y<=sf.last).map(y=>ratingClasses[y]);
   years=classes.length;
+  for(const c of classes){
+    if(!c.schools)c.schools=Object.fromEntries(c.stats.map(([count,cells,r50,r100,r150,r250,r500],i)=>
+      [schools[i].name,{count,cells,50:r50,100:r100,150:r150,250:r250,500:r500}]));
+  }
   const sources=classes.map(c=>commitmentMode?c.schools[selected.name]:c);
-  mapTotal=sources.reduce((total,c)=>total+(c.count??200),0);
+  mapTotal=sources.reduce((total,c)=>total+(c.count),0);
   mapped=sources.flatMap(c=>c.cells.map(([lat,lon,count])=>({lat,lon,count,xy:world(lon,lat)})));
   mapLocated=mapped.reduce((n,p)=>n+p.count,0);
   const known=classes.reduce((n,c)=>n+c.known,0);
-  $('sample').textContent=fmt(200*years)+' prospects · '+fmt(known)+' reported commitments · Top 200 by rating · Aggregate heat map';
+  $('sample').textContent=fmt(classes.reduce((n,c)=>n+c.count,0))+' prospects · '+fmt(known)+' reported commitments · '+$('threshold').selectedOptions[0].textContent+(sf.last===2027?' · 2027 incomplete':'');
   if(commitmentMode){
     $('commitment-title').textContent=selected.name+' commitments';
     $('commitment-method').textContent=yearsLabel()+' · '+mapTotal+' reported · '+mapLocated+' mapped';
@@ -63,15 +68,21 @@ function readAggregate(){
   }
   if(selected)showSchool(selected);
   else $('details').innerHTML=initialDetails;
-  $('details').insertAdjacentHTML('beforeend','<p>Heat uses quarter-degree grid cells. Campus totals use the original coordinates. Individual profiles are available in Top 50 and Top 100.</p>');
+  $('details').insertAdjacentHTML('beforeend','<p>Heat uses quarter-degree grid cells. Campus totals use the original coordinates. Individual profiles are available under 247Sports archive.</p>');
   renderSoon();
 }
 function readFilters(event){
-  aggregate=$('threshold').value==='200';
+  aggregate=Object.hasOwn(ratingPools,$('threshold').value);
   for(const id of ['first','last']){
-    const option=$(id).querySelector('[value="2015"]');
-    option.hidden=option.disabled=!aggregate;
-    if(!aggregate&&$(id).value==='2015')$(id).value=id==='first'?'2016':'2014';
+    const field=$(id);
+    for(const option of field.options){
+      const y=+option.value;
+      option.hidden=option.disabled=!aggregate&&(y<2010||y===2015||y>2026);
+    }
+    if(field.selectedOptions[0]?.disabled){
+      const y=+field.value;
+      field.value=y<2010?'2010':y>2026?'2026':id==='first'?'2016':'2014';
+    }
   }
   if(aggregate)$('inside').checked=false;
   $('comparison').hidden=$('download').hidden=aggregate;
@@ -532,12 +543,12 @@ function saveHash(){const p=new URLSearchParams({t:sf.type,a:sf.first,b:sf.last,
 $('reset-filters').onclick=()=>{
   $('search').value='';
   $('scope').value='local';
-  $('compare').click();
+  if(!aggregate)$('compare').click();
   commitmentMode=false;
   localPivotOrder='school';
   peerGroup='conference';
   showPeerAverage=showPeerRank=true;
-  for(const [id,value] of Object.entries({threshold:'100',first:'2010',last:'2026',bandwidth:String(defaultBandwidth),radius:'50',school:'',scale:'auto',schoolMode:'auto',region:defaultRegion})) $(id).value=value;
+  for(const [id,value] of Object.entries({threshold:'200',first:'2007',last:'2026',bandwidth:String(defaultBandwidth),radius:'50',school:'',scale:'auto',schoolMode:'auto',region:defaultRegion})) $(id).value=value;
   $('inside').checked=false;$('points').checked=true;$('circles').checked=true;
   readFilters();goPreset(defaultRegion);
 };
