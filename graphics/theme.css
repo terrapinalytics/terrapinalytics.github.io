@@ -1,0 +1,19 @@
+/* Generated from theme.json; do not edit directly. */
+:root {
+  --ta-red: #C8102E;
+  --ta-ink: #171C21;
+  --ta-charcoal: #202428;
+  --ta-gold: #E3AC19;
+  --ta-cream: #FAF9F6;
+  --ta-slate: #66717A;
+  --ta-grid: #DEDEDB;
+  --ta-white: #FFFFFF;
+  --ta-blue: #286B91;
+  --ta-green: #19765D;
+  --ta-burgundy: #A23B3B;
+  --ta-purple: #76569C;
+  --ta-positive-fill: #E8F2EB;
+  --ta-negative-fill: #F7E9E9;
+  --ta-font: Inter, system-ui, sans-serif;
+  --ta-line-width: 2.4px;
+}
