@@ -1,0 +1,23 @@
+name: Basketball ranking coverage audit
+on:
+  push:
+    branches: [basketball/ranking-coverage-audit]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the public recruiting archive
+        run: |
+          curl -fsSL --max-time 60 https://github.com/john-b-edwards/cbbd-data/releases/download/recruiting/recruiting.rds -o recruiting.rds
+          sha256sum recruiting.rds
+          if ! command -v Rscript; then sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends r-base-core; fi
+          Rscript -e 'd=readRDS("recruiting.rds");print(names(d));print(table(d$recruit_year));write.csv(d[d$recruit_year %in% 2010:2026 & !is.na(d$ranking) & d$ranking<=200,],"top200.csv",row.names=FALSE,na="")'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranking-review
+          path: top200.csv
+          retention-days: 2
