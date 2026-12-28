@@ -1,0 +1,50 @@
+name: Bright Data one-request pilot
+on:
+  workflow_dispatch:
+    inputs:
+      free_remaining:
+        description: Verified live free-credit balance (integer)
+        type: string
+        required: true
+      observed_at:
+        description: UTC balance observation timestamp (ISO 8601, e.g. 2026-12-28T14:00:00+00:00)
+        type: string
+        required: true
+      billing_verified:
+        description: Confirm eligible free account, no funded overages or auto-recharge, no other concurrent usage
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: bright-data-pilot
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/main' && inputs.billing_verified
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p test_acquisition_fallback.py
+      - run: python -m pip install 'mcp==1.28.0'
+      - name: One approved Fetch API request
+        env:
+          BRIGHT_DATA_API_TOKEN: ${{ secrets.BRIGHT_DATA_API_TOKEN }}
+          FREE_REMAINING: ${{ inputs.free_remaining }}
+          OBSERVED_AT: ${{ inputs.observed_at }}
+        run: |
+          python scripts/acquisition_fallback.py --source example --mode bright --approve-bright --bright-free-remaining "$FREE_REMAINING" --bright-observed-at "$OBSERVED_AT" --report .source-report/bright.json
+      - name: Preserve validation metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bright-data-pilot
+          path: .source-report/bright.json
+          if-no-files-found: warn
+          retention-days: 7
