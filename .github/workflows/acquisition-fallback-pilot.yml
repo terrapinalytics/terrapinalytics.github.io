@@ -1,0 +1,57 @@
+name: Acquisition fallback pilot
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Approved public source
+        type: choice
+        options: [example, cpi-overview]
+        default: example
+      mode:
+        description: Local smoke test or direct-first pilot
+        type: choice
+        options: [local, auto]
+        default: local
+permissions:
+  contents: read
+concurrency:
+  group: acquisition-fallback-pilot
+  cancel-in-progress: false
+jobs:
+  local-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      FIRECRAWL_CLOUD: 'off'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline provider tests
+        run: python -m unittest discover -s scripts -p test_acquisition_fallback.py
+      - uses: actions/cache@v4
+        id: local
+        with:
+          path: ~/.cargo/bin/firecrawl-local
+          key: firecrawl-local-${{ runner.os }}-${{ runner.arch }}-0.1.1-v1
+      - name: Install pinned Firecrawl Local
+        if: steps.local.outputs.cache-hit != 'true'
+        run: cargo install firecrawl-local --version 0.1.1 --locked
+      - name: Verify binary and acquire one public source
+        env:
+          PILOT_SOURCE: ${{ inputs.source }}
+          PILOT_MODE: ${{ inputs.mode }}
+        run: |
+          firecrawl-local --version
+          python scripts/acquisition_fallback.py --source "$PILOT_SOURCE" --mode "$PILOT_MODE" --report .source-report/fallback.json
+      - name: Preserve validation metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acquisition-fallback-pilot
+          path: .source-report/fallback.json
+          if-no-files-found: warn
+          retention-days: 7
