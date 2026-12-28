@@ -56,10 +56,10 @@ def validate(text, markers):
     if not isinstance(text, str) or len(text.encode()) > LIMIT:
         raise Unavailable("invalid response size")
     compact = " ".join(text.split())
+    if any(x in compact.casefold() for x in ("verify you are human", "access denied", "captcha challenge", "too many requests")):
+        raise Refused("access restriction")
     if not compact or any(m.casefold() not in compact.casefold() for m in markers):
         raise Unavailable("source marker missing")
-    if any(x in compact.casefold() for x in ("verify you are human", "access denied", "captcha challenge")):
-        raise Refused("access restriction")
     return compact
 
 def direct(url):
@@ -103,7 +103,9 @@ def local(url):
         data = obj.get("data", obj)
         if not isinstance(data, dict):
             raise Unavailable("unexpected local result")
-        if data.get("blocked") or obj.get("blocked") or obj.get("code") == "BLOCKED_TARGET":
+        metadata = data.get("metadata") or {}
+        if (data.get("blocked") or obj.get("blocked") or obj.get("code") == "BLOCKED_TARGET"
+                or metadata.get("statusCode") in (401, 403, 429, 451)):
             raise Refused("local source restricted")
         if "firecrawl-cloud" in (obj.get("source"), data.get("source")):
             raise Refused("unexpected cloud result")
@@ -117,6 +119,7 @@ def bright_allowed(remaining, observed_at, now, approved):
         return False
     if observed_at is None or observed_at.tzinfo is None:
         return False
+    observed_at = observed_at.astimezone(dt.timezone.utc)
     age = now - observed_at
     return 0 <= age.total_seconds() <= 900 and observed_at.strftime("%Y-%m") == now.strftime("%Y-%m")
 
