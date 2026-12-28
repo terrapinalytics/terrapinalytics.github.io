@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const labels={kenpom_25yr:'25-year adjusted efficiency',kenpom_10yr:'10-year adjusted efficiency',deep_tournament_success:'Deep tournament runs',tournament_bid_rate:'Tournament bid rate',revenue:'Basketball revenue',roster_budget:'Roster budget estimate',historical_attendance:'Historical attendance',arena_utilization:'Arena utilization',top100_recruiting:'Top-100 high school',top50_premium:'Top-50 premium',geographic_market:'Recruiting market',portal:'Top-100 transfers',salary:'Head coach compensation'};
 const groupLabels={performance:'Performance',resources:'Resources',fans:'Fan support',talent:'Talent acquisition'};
-const {groups,rankAll}=CBBModel;
+const {groups,rankAll,tierEnds,tierLabel}=CBBModel;
 let data,weights,rows,view='rankings',salaryOn=false,selected=['Maryland','Michigan State','Illinois','Indiana'],extra=new Set(),school='Maryland';
 const fmt=(v,d=1)=>v==null?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const money=v=>v==null?'—':'$'+fmt(v/1e6,2)+'M';
@@ -16,6 +16,8 @@ const schoolLink=s=>'<button class="school-link" data-school="'+esc(s)+'">'+logo
 function groupTotal(k){return groups[k].reduce((n,m)=>n+(m==='salary'&&!salaryOn?0:weights[m]),0)}
 function effectiveTotal(){return Object.keys(groups).reduce((n,k)=>n+groupTotal(k),0)}
 function rankText(a){return !salaryOn ? '#'+a.rank : range(a.best,a.worst)}
+function tierText(a){return a.tierBest===a.tierWorst?'Tier '+a.tierBest:'Tiers '+a.tierBest+'–'+a.tierWorst}
+function tierBadge(a){return '<span class="job-tier '+(a.tierBest===a.tierWorst?'t'+a.tierBest:'tier-range')+'">'+tierText(a)+'</span>'}
 function bar(v,avg=50){
  if(v==null)return '<span class="neutral">—</span>';
  return '<div class="bar-wrap"><div class="bar-value"><strong>'+fmt(v)+'</strong></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(0,Math.min(100,v))+'%;--bar:'+(v>=75?'#38835e':v>=50?'#788e9b':v>=25?'#b88a50':'#b05949')+'"></div><i class="bar-marker" style="left:'+avg+'%"></i></div></div>';
@@ -43,23 +45,24 @@ function refresh(){
  const a=rows.find(a=>a.school==='Maryland');
  $('md-rank').textContent=rankText(a)+(salaryOn?'':' / 79');
  $('md-score').textContent=scoreCell(a);
+ $('md-tier').textContent=tierText(a);
  $('md-rank-note').textContent=salaryOn?'Conditional rank interval · 79 programs':(JSON.stringify(weights)===JSON.stringify(data.weights)?'Baseline weighting sensitivity: '+range(a.benchmark.weightLow,a.benchmark.weightHigh):'Custom active weights');
  $('salary-note').textContent=salaryOn?'All 79 schools remain in the comparison. Six have fewer than seven seasons of pay evidence; their missing salary contributions are bounded from 0 to 100, not imputed. Rank intervals also include modeled arena capacity bounds.':'Coach pay excluded uniformly. The remaining 90 default points are normalized to 100. Arena utilization and portal ratings remain provisional.';
  renderView();
 }
 function renderRankings(){
- let list=rows.filter(a=>(!$('conference').value||a.conference===$('conference').value)&&a.school.toLowerCase().includes($('search').value.trim().toLowerCase()));
+ let list=rows.filter(a=>(!$('tier').value||a.tierBest<=Number($('tier').value)&&a.tierWorst>=Number($('tier').value))&&(!$('conference').value||a.conference===$('conference').value)&&a.school.toLowerCase().includes($('search').value.trim().toLowerCase()));
  let sort=$('sort').value;
  list.sort((a,b)=>sort==='name'?byName(a,b):sort==='overall'?(salaryOn?a.best-b.best||a.worst-b.worst:a.rank-b.rank)||byName(a,b):((b.groups[sort]?.low??-1)-(a.groups[sort]?.low??-1))||byName(a,b));
- let keys=[...extra],heads='<th>Rank'+(salaryOn?' range':'')+'</th><th class="school">School</th><th>Overall'+(salaryOn?' range':'')+'</th>'+Object.values(groupLabels).map(n=>'<th>'+n+'</th>').join('')+keys.map(k=>'<th>'+esc(labels[k])+'</th>').join('')+'<th>Pay years</th>';
- let body=list.map(a=>'<tr class="'+(a.school==='Maryland'?'md':'')+'"><td class="rank">'+rankText(a)+'</td><td class="school">'+schoolLink(a.school)+'<span class="conf"> '+esc(a.conference)+'</span></td><td class="score">'+scoreCell(a)+'</td>'+Object.keys(groups).map(k=>'<td>'+groupCell(a,k)+'</td>').join('')+keys.map(k=>'<td>'+bar(a.metrics[k],average(x=>x.metrics[k]))+'</td>').join('')+'<td class="'+(a.salaryYears<7?'warn':'')+'">'+a.salaryYears+'/10</td></tr>').join('');
- $('ranking-table').innerHTML='<thead><tr>'+heads+'</tr></thead><tbody>'+(body||'<tr><td class="empty" colspan="'+(8+keys.length)+'">No matching schools</td></tr>')+'</tbody>';
- $('table-footer').textContent=list.length+' of '+rows.length+' schools · ranks retain the full P4+1 cohort.'+(salaryOn?' Interval sorting uses the best possible rank first; category sorts use the lower bound.':'');
+ let keys=[...extra],heads='<th>Rank'+(salaryOn?' range':'')+'</th><th class="school">School</th><th>Job tier</th><th>Overall'+(salaryOn?' range':'')+'</th>'+Object.values(groupLabels).map(n=>'<th>'+n+'</th>').join('')+keys.map(k=>'<th>'+esc(labels[k])+'</th>').join('')+'<th>Pay years</th>';
+ let body=list.map(a=>'<tr class="'+(a.school==='Maryland'?'md':'')+'"><td class="rank">'+rankText(a)+'</td><td class="school">'+schoolLink(a.school)+'<span class="conf"> '+esc(a.conference)+'</span></td><td>'+tierBadge(a)+'</td><td class="score">'+scoreCell(a)+'</td>'+Object.keys(groups).map(k=>'<td>'+groupCell(a,k)+'</td>').join('')+keys.map(k=>'<td>'+bar(a.metrics[k],average(x=>x.metrics[k]))+'</td>').join('')+'<td class="'+(a.salaryYears<7?'warn':'')+'">'+a.salaryYears+'/10</td></tr>').join('');
+ $('ranking-table').innerHTML='<thead><tr>'+heads+'</tr></thead><tbody>'+(body||'<tr><td class="empty" colspan="'+(9+keys.length)+'">No matching schools</td></tr>')+'</tbody>';
+ $('table-footer').textContent=list.length+' of '+rows.length+' schools · ranks retain the full P4+1 cohort.'+(salaryOn?' Tier filtering includes any overlapping possible tier. Interval sorting uses the best possible rank first; category sorts use the lower bound.':'');
 }
 function renderCompare(){
  let list=selected.filter(Boolean).map(s=>rows.find(a=>a.school===s)).filter(Boolean);
  let tr=(label,fn,cls='')=>'<tr class="'+cls+'"><td>'+esc(label)+'</td>'+list.map(a=>'<td>'+fn(a)+'</td>').join('')+'</tr>';
- let content=tr('Overall rank',a=>rankText(a),'group-row')+tr('Overall score',scoreCell,'group-row');
+ let content=tr('Overall rank',a=>rankText(a),'group-row')+tr('Job tier',tierBadge,'group-row')+tr('Overall score',scoreCell,'group-row');
  for(let [g,keys] of Object.entries(groups)){
   content+=tr(groupLabels[g],a=>groupCell(a,g),'group-row');
   for(let k of keys)content+=tr(labels[k]+(k==='salary'&&!salaryOn?' (diagnostic)':''),a=>bar(a.metrics[k],average(x=>x.metrics[k])));
@@ -70,7 +73,7 @@ function renderCompare(){
 function renderEvidence(){
  let a=rows.find(a=>a.school===school),kind=$('evidence-kind').value;
  let card=(label,v)=>'<div><span>'+esc(label)+'</span><strong>'+esc(v)+'</strong></div>';
- $('evidence-summary').innerHTML='<div class="evidence-card">'+card('Overall rank',rankText(a))+card('Revenue years in model',a.summary.revenueYears+'/5')+card('Attendance years in model',a.summary.attendanceYears+'/8')+card('Pay years available',a.salaryYears+'/10')+'</div>';
+ $('evidence-summary').innerHTML='<div class="evidence-card">'+card('Overall rank',rankText(a))+card('Job tier',tierText(a))+card('Revenue years in model',a.summary.revenueYears+'/5')+card('Attendance years in model',a.summary.attendanceYears+'/8')+card('Pay years available',a.salaryYears+'/10')+'</div>';
  let headers,format,note;
  if(kind==='history'){
   headers=['Season end / FY','NCAA bid','Sweet 16','Final Four','Champion','Revenue (2025 $)','Expense (2025 $)','Home attendance/game','EADA source','NCAA source'];
@@ -101,6 +104,7 @@ async function init(){
  weights={...data.weights};
  $('coverage').textContent='79 P4+1 programs · research as of '+new Date(data.asOf+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})+' · completed seasons through '+data.seasonEnd;
  const opts=data.schools.slice().sort(byName).map(a=>'<option value="'+esc(a.school)+'">'+esc(a.school)+'</option>').join('');
+ $('tier').insertAdjacentHTML('beforeend',tierEnds.map((_,i)=>'<option value="'+(i+1)+'">'+tierLabel(i+1)+'</option>').join(''));
  $('conference').insertAdjacentHTML('beforeend',[...new Set(data.schools.map(a=>a.conference))].sort().map(c=>'<option>'+esc(c)+'</option>').join(''));
  $('evidence-school').innerHTML=opts;$('evidence-school').value=school;
  $('compare-selects').innerHTML=selected.map((s,i)=>'<label>School '+(i+1)+'<select data-compare="'+i+'">'+(i>1?'<option value="">None</option>':'')+opts+'</select></label>').join('');
@@ -111,7 +115,7 @@ async function init(){
  $('salary').addEventListener('change',e=>{salaryOn=e.target.checked;if(effectiveTotal()<=0){weights={...data.weights}}renderWeights();refresh()});
  $('reset').addEventListener('click',()=>{weights={...data.weights};salaryOn=false;$('salary').checked=false;renderWeights();refresh()});
  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
- $('search').addEventListener('input',renderRankings);$('conference').addEventListener('change',renderRankings);$('sort').addEventListener('change',renderRankings);
+ $('search').addEventListener('input',renderRankings);$('conference').addEventListener('change',renderRankings);$('sort').addEventListener('change',renderRankings);$('tier').addEventListener('change',renderRankings);
  $('evidence-school').addEventListener('change',e=>{school=e.target.value;renderEvidence()});$('evidence-kind').addEventListener('change',renderEvidence);
  $('app').addEventListener('click',e=>{let b=e.target.closest('button[data-school]');if(b){school=b.dataset.school;$('evidence-school').value=school;switchView('evidence')}});
  const observed=data.schools.reduce((n,s)=>n+s.salaryYears,0);

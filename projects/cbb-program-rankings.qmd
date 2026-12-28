@@ -12,15 +12,15 @@ toc: false
 
 ```{=html}
 <div class="tool-intro">
-<a href="../assets/cbb-rankings/index.html?v=20261219" target="_blank" rel="noopener">Open full screen</a>
+<a href="../assets/cbb-rankings/index.html?v=20261227-tiers" target="_blank" rel="noopener">Open full screen</a>
 </div>
-<iframe class="tool-frame" data-fit-content src="../assets/cbb-rankings/index.html?v=20261219" title="Men's basketball program rankings and school evidence" loading="eager"></iframe>
+<iframe class="tool-frame" data-fit-content src="../assets/cbb-rankings/index.html?v=20261227-tiers" title="Men's basketball program rankings and school evidence" loading="eager"></iframe>
 <script src="../assets/tool-frame.js" defer></script>
 ```
 
 ## How to read the rankings
 
-This research index compares the 79 current ACC, Big Ten, Big 12, Big East and SEC men's basketball programs. It scores long-run program strength and coaching job desirability rather than predicting a coach's success. Historical comparisons use the fixed current cohort, including years before realignment.
+This research index compares the 79 current ACC, Big Ten, Big 12, Big East and SEC men's basketball programs. It scores long-run program strength and coaching job desirability rather than predicting a coach's success. Historical comparisons use the fixed current cohort, including years before realignment. Job tiers use the same rank cutoffs as the first six football tiers, with a seventh tier for the remaining schools: 1–11, 12–19, 20–29, 30–44, 45–58, 59–68, and 69–79. These are rank bands, not estimated breaks in program quality. The coaching carousel uses the default published rankings; custom weights update tiers only in the rankings dashboard.
 
 | Category | Proposed weight | Components |
 |---|---:|---|

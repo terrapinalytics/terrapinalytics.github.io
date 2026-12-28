@@ -2,6 +2,13 @@
 (function(root){
 'use strict';
 const groups={performance:['kenpom_25yr','kenpom_10yr','deep_tournament_success','tournament_bid_rate'],resources:['revenue','roster_budget','salary'],fans:['historical_attendance','arena_utilization'],talent:['top100_recruiting','top50_premium','geographic_market','portal']};
+// Match the first six FBS job-tier rank boundaries; the 79-school cohort ends in Tier 7.
+const tierEnds=Object.freeze([11,19,29,44,58,68,79]);
+function jobTier(rank){
+ if(!Number.isInteger(rank)||rank<1||rank>tierEnds[tierEnds.length-1])return null;
+ return tierEnds.findIndex(end=>rank<=end)+1;
+}
+function tierLabel(t){return 'Tier '+t+' ('+(t===1?1:tierEnds[t-2]+1)+'–'+tierEnds[t-1]+')'}
 function score(s,weights,salaryOn=false,arenaBounds=false,n=79){
  const w={...weights,salary:salaryOn?(weights.salary??0):0}; const total=Object.values(w).reduce((a,b)=>a+b,0);
  if(!(total>0))return {point:null,low:null,high:null};
@@ -25,6 +32,9 @@ function rankAll(schools,weights,salaryOn=false){
   a.best=1+rows.filter(b=>b.school!==a.school&&b.low>a.high+eps).length;
   a.worst=1+rows.filter(b=>b.school!==a.school&&b.high>a.low+eps).length;
   a.rank=salaryOn?null:1+rows.filter(b=>b.point>a.point+eps).length;
+  a.tier=jobTier(a.rank);
+  a.tierBest=salaryOn?jobTier(a.best):a.tier;
+  a.tierWorst=salaryOn?jobTier(a.worst):a.tier;
   a.groups={};
   for(const [k,keys] of Object.entries(groups)){
    const ww=Object.fromEntries(keys.map(key=>[key,weights[key]]));
@@ -33,6 +43,6 @@ function rankAll(schools,weights,salaryOn=false){
  }
  return rows;
 }
-const api={groups,score,rankAll};
+const api={groups,score,rankAll,jobTier,tierEnds,tierLabel};
 if(typeof module!=='undefined')module.exports=api;else root.CBBModel=api;
 })(typeof window!=='undefined'?window:globalThis);

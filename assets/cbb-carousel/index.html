@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../dashboard-mobile.css">
 <link rel="stylesheet" href="../dashboard-controls.css?v=rollout">
 <script src="../team-logos.js"></script>
+<script src="../cbb-rankings/model.js?v=2"></script>
 <script defer src="../dashboard-mobile.js"></script>
 <style>
 #info,.notes,.hist{overflow-wrap:anywhere}
@@ -34,6 +35,7 @@ details{margin:.9rem 0}
 <label>Openings<select id=scope><option value=tracked>All tracked situations</option><option>Forecast</option><option>Watch only</option><option>Paused</option><option>Interim</option><option value=all>All 79 programs</option></select></label>
 <label>Minimum odds<select id=min><option value="">All odds</option><option value=5>5% or higher</option><option value=10>10% or higher</option><option value=20>20% or higher</option><option value=30>30% or higher</option><option value=50>50% or higher</option></select></label>
 <label>Conference<select id=conf><option value="">All conferences</option></select></label>
+<label>Job tier<select id=tier><option value="">All tiers</option></select></label>
 <label>Find a program<input type=search id=q placeholder="School or coach"></label>
 </div>
 <div class="tools">
@@ -51,7 +53,7 @@ details{margin:.9rem 0}
 <div class=notes><span><b>Oregon</b> · Dana Altman retired Oct 7. Tony Stubblefield is interim pending a national search after the season.</span><a href="https://goducks.com/news/2026/10/7/dana-altman-announces-retirement-as-oregon-mens-basketball-coach" target="_blank" rel="noopener">Announcement ↗</a></div>
 
 <details><summary>Expected departures for filtered programs</summary><div id="totals"></div></details>
-<details><summary>How to read the forecasts</summary><p>These are subjective cumulative estimates of a public departure announcement or acknowledged search by 11:59 p.m. Eastern on the chosen date. A retirement or internal succession counts. A quiet contract expiration alone does not. Oregon’s transition predates the forecast.</p><p>Unrated cases have no assigned probability. Program rank comes from the saved 79-school basketball snapshot. Buyouts show selected school dismissal estimates at the stated dates, before any applicable mitigation. Contract dates differ. Open the school for the full caveats.</p></details>
+<details><summary>How to read the forecasts</summary><p>These are subjective cumulative estimates of a public departure announcement or acknowledged search by 11:59 p.m. Eastern on the chosen date. A retirement or internal succession counts. A quiet contract expiration alone does not. Oregon’s transition predates the forecast.</p><p>Unrated cases have no assigned probability. Program rank and job tier come from the saved default 79-school basketball snapshot. Tier boundaries match the first six football rank cutoffs: 1–11, 12–19, 20–29, 30–44, 45–58, 59–68 and 69–79. Buyouts show selected school dismissal estimates at the stated dates, before any applicable mitigation. Contract dates differ. Open the school for the full caveats.</p></details>
 <details id="timing"><summary>Timing audit · 59 departures across five seasons</summary>
 <p>Across all 17 forecasts, the expected count by <a href="https://www.ncaa.com/news/basketball-men/article/2026-08-12/2027-selection-sunday-date-schedule-tv-times-march-madness" target="_blank" rel="noopener">Selection Sunday</a> rose from 1.80 to 3.35. The April 6 estimate stays at 4.80. These totals exclude unrated programs.</p>
 <h3>When schools announced changes</h3>
@@ -81,8 +83,10 @@ const [data,reports]=[[{"as_of": "2026-12-26", "school": "Washington", "coach": 
 const $=id=>document.getElementById(id),e=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const link=(url,label)=>/^https?:\/\//.test(url)?'<a target="_blank" rel="noopener" href="'+e(url)+'">'+e(label)+'</a>':e(label)
 const costs={Oklahoma:[3.26,'Mar 2027'],Washington:[10.2,'After year 3'],Kentucky:[17.6,'Before Apr 1',13.5],Rutgers:[16.4,'After 2026–27'],'Virginia Tech':[2,'Through Mar 15',1],'South Carolina':[9.26,'Apr 1, 2027'],Missouri:[8.8,'Mar 16, 2027'],Maryland:[22,'Dec 23, 2026']}
-const cols={school:'Program',odds:'Departure odds',coach:'Coach',rank:'Program rank',cost:'Buyout estimate',change:'Revision'}
+const cols={school:'Program',odds:'Departure odds',coach:'Coach',rank:'Program rank',tier:'Job tier',cost:'Buyout estimate',change:'Revision'}
 let sort='odds',dir=-1,shown=[]
+for(const r of data)r.tier=CBBModel.jobTier(r.rank)
+for(let i=1;i<=CBBModel.tierEnds.length;i++)$('tier').add(new Option(CBBModel.tierLabel(i),i))
 for(let c of [...new Set(data.map(x=>x.conference))].sort())$('conf').add(new Option(c,c))
 const pct=x=>x==null||x===''?'—':x+'%',delta=x=>x==null?'—':(x>0?'+':'')+x+' pp'
 const standings=null
@@ -147,19 +151,19 @@ for(let r of data){
 r.odds=r[key]?+r[key]:null;r.change=r.odds!=null&&r['prior_'+key]?r.odds-Number(r['prior_'+key]):null
 let c=costs[r.school];r.cost=c?(a&&c[2]||c[0]):null;r.period=c?(a&&c[2]?'Apr 6, 2027':c[1]):''
 }
-shown=data.filter(r=>(scope==='all'||(scope==='tracked'?r.status!=='Untracked':scope===r.status))&&(!$('conf').value||r.conference===$('conf').value)&&(!$('min').value||r.odds>=+$('min').value)&&(r.school+' '+r.coach).toLowerCase().includes(q))
+shown=data.filter(r=>(scope==='all'||(scope==='tracked'?r.status!=='Untracked':scope===r.status))&&(!$('conf').value||r.conference===$('conf').value)&&(!$('tier').value||r.tier===Number($('tier').value))&&(!$('min').value||r.odds>=+$('min').value)&&(r.school+' '+r.coach).toLowerCase().includes(q))
 shown.sort((x,y)=>{let u=x[sort],v=y[sort];return (u==null||v==null?(u==null)-(v==null):dir*(typeof u==='string'?u.localeCompare(v):u-v))||x.school.localeCompare(y.school)})
 $('head').innerHTML=Object.entries(cols).map(([k,v])=>'<th '+(sort===k?'aria-sort="'+(dir===1?'ascending':'descending')+'"':'')+'><button data-key="'+k+'">'+v+'</button></th>').join('')
 summarize();$('count').textContent=shown.length+' programs · '+shown.filter(x=>x.odds!=null).length+' forecasts · Departure by '+(a?'Apr 6':'Mar 14')+', 2027'
 $('download').disabled=!shown.length;$('empty').hidden=!!shown.length
 $('body').innerHTML=shown.map((r,i)=>{
 let o=r.odds
-return '<tr><td><button aria-controls="detail" class=school data-i="'+i+'">'+TeamLogos.label(r.school)+'</button><div class=status>'+r.status+'</div></td><td class=bar-cell>'+(o==null?'—':'<div class=bar-line><div class=bar-track><div class=bar-fill style="width:'+o+'%;background:'+(o>=30?'#d47136':o>=10?'#c7a63e':'#4a8876')+'"></div></div><strong>'+pct(o)+'</strong></div>')+'</td><td>'+e(r.coach)+'</td><td><span class="tier t1">#'+r.rank+'</span></td><td class=number>'+(r.cost?'~$'+r.cost+'M <span class=sub>'+r.period+'</span>':'—')+'</td><td class="number delta '+(r.change>0?'rise':r.change<0?'fall':'')+'">'+delta(r.change)+'</td></tr>'
+return '<tr><td><button aria-controls="detail" class=school data-i="'+i+'">'+TeamLogos.label(r.school)+'</button><div class=status>'+r.status+'</div></td><td class=bar-cell>'+(o==null?'—':'<div class=bar-line><div class=bar-track><div class=bar-fill style="width:'+o+'%;background:'+(o>=30?'#d47136':o>=10?'#c7a63e':'#4a8876')+'"></div></div><strong>'+pct(o)+'</strong></div>')+'</td><td>'+e(r.coach)+'</td><td>#'+r.rank+'</td><td><span class="tier t'+r.tier+'">Tier '+r.tier+'</span></td><td class=number>'+(r.cost?'~$'+r.cost+'M <span class=sub>'+r.period+'</span>':'—')+'</td><td class="number delta '+(r.change>0?'rise':r.change<0?'fall':'')+'">'+delta(r.change)+'</td></tr>'
 }).join('')
 }
-$('head').onclick=ev=>{let k=ev.target.dataset.key;if(!k)return;dir=k===sort?-dir:['school','rank','coach'].includes(k)?1:-1;sort=k;render();$('head').querySelector('[aria-sort] button').focus()}
+$('head').onclick=ev=>{let k=ev.target.dataset.key;if(!k)return;dir=k===sort?-dir:['school','rank','tier','coach'].includes(k)?1:-1;sort=k;render();$('head').querySelector('[aria-sort] button').focus()}
 $('ranking-filters').oninput=ev=>{if(ev.target.id==='cp'){sort='odds';dir=-1}render()}
-const filters=['cp','scope','min','conf','q']
+const filters=['cp','scope','min','conf','tier','q']
 $('share-view').onclick=async()=>{
   const url=new URL(location.href)
   for(const key of filters)url.searchParams.set(key,$(key).value)
@@ -181,7 +185,7 @@ let b=ev.target.closest('button');if(!b)return
 let r=shown[b.dataset.i],list=reports.filter(x=>x.schools.split(';').includes(r.school)).sort((a,b)=>b.date.localeCompare(a.date))
 $('title').textContent=r.school+' · '+r.coach
 let urls=[...new Set((r.sources||'').split('|').map(x=>x.trim()).filter(u=>/^https?:/.test(u)&&!list.some(x=>x.url===u)))]
-$('info').innerHTML='<p>'+link(r.official,r.coach)+' · '+link(r.results,r.record)+' · '+e(r.conference)+' · Program rank #'+r.rank+'</p><p>'+r.status+' · '+e(r.departure_type||'Outside the watchlist')+'</p>'+
+$('info').innerHTML='<p>'+link(r.official,r.coach)+' · '+link(r.results,r.record)+' · '+e(r.conference)+' · Program rank #'+r.rank+' · Tier '+r.tier+'</p><p>'+r.status+' · '+e(r.departure_type||'Outside the watchlist')+'</p>'+
 (r.status==='Forecast'?'<div class="metric-grid">'+['mar14','apr06'].map((k,i)=>'<div class=metric>'+(i?'April 6':'March 14')+' <strong>'+pct(r[k+'_pct'])+'</strong> · Prior '+pct(r['prior_'+k+'_pct'])+'</div>').join('')+'<div class=metric>March 15–April 6<strong>'+pct(r.window_pct)+'</strong></div><div class=metric>Buyout estimate<strong>'+(r.cost?'~$'+r.cost+'M':'—')+'</strong>'+e(r.period)+'</div></div><p>'+e(r.timing_basis)+'</p>':'')+
 historyView(r)+link('../../projects/cbb-program-rankings.html','Basketball program rankings')+(r.assessment?'<h3>Assessment</h3><p>'+e(r.assessment)+'</p><h3>What could change</h3><p>'+e(r.next_signal)+'</p><h3>Contract and dismissal cost</h3><p>'+e(r.dismissal_cost_reported)+'</p><p>Confidence · '+e(r.confidence)+'</p>':'<p>No departure estimate assigned.</p>')+
 (urls.length?'<h3>Supporting links</h3>'+urls.map(u=>link(u,new URL(u).hostname.replace('www.',''))).join(' · '):'')+
