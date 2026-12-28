@@ -19,6 +19,11 @@ class AcquisitionTests(unittest.TestCase):
                 a.acquire("example", bright_fetch=backup)
             local.assert_not_called()
             backup.assert_not_called()
+    def test_challenge_without_marker_stops_chain(self):
+        with patch.object(a,"direct",return_value="Access denied"), patch.object(a,"local") as local:
+            with self.assertRaises(a.Refused):
+                a.acquire("example")
+            local.assert_not_called()
     def test_bright_off_and_opt_in(self):
         with patch.object(a,"direct",return_value="bad"), patch.object(a,"local",return_value="bad"):
             with self.assertRaises(a.Unavailable):
