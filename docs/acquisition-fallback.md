@@ -34,15 +34,15 @@ https://brightdata.com/pricing. Never enable auto-recharge or add funds for
 this pilot. Use BRIGHT_DATA_API_TOKEN only as a secret/environment variable,
 never on the command line, in logs or in artifacts.
 
-The Python adapter is implemented but intentionally not wired to an automatic
-job. Before each individual trial, verify live account eligibility, no funded
+The Python adapter is implemented and exposed in a separate manual Bright Data
+one-request pilot workflow on main only. It is not wired to an automatic job. Before each individual trial, verify live account eligibility, no funded
 overage/auto-recharge, remaining free credits and the date/time. Reserve at
 least 1,000 credits and require the balance observation to be less than 15
 minutes old, in the current UTC month. Pass --approve-bright,
 --bright-free-remaining and --bright-observed-at (ISO 8601 UTC timestamp).
 One invocation can attempt at most one fetch; never retry until actual
-consumption is reconciled. Optional Python dependency: mcp (install in an
-isolated environment after reviewing and pinning the current SDK release).
+consumption is reconciled. The manual workflow pins the optional Python SDK to mcp==1.28.0. It uses
+only the example.com smoke-test source and the saved GitHub Actions secret.
 For a dedicated smoke test use --source example --mode bright; for a
 direct/local-first fallback use --mode auto. No live trial has yet been
 performed. The manual balance gate is not a durable account-wide cap and does
