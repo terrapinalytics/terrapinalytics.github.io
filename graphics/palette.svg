@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 270" role="img" aria-labelledby="title"><title id="title">Terrapinalytics color palette</title>
+<rect width="1000" height="270" fill="#faf9f6"/>
+<rect x="20" y="18" width="180" height="68" rx="4" fill="#C8102E" stroke="#dededb"/>
+<text x="20" y="106" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Red</text>
+<text x="20" y="125" font-family="monospace" font-size="14" fill="#66717a">#C8102E</text>
+<rect x="214" y="18" width="180" height="68" rx="4" fill="#171C21" stroke="#dededb"/>
+<text x="214" y="106" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Ink</text>
+<text x="214" y="125" font-family="monospace" font-size="14" fill="#66717a">#171C21</text>
+<rect x="408" y="18" width="180" height="68" rx="4" fill="#E3AC19" stroke="#dededb"/>
+<text x="408" y="106" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Gold</text>
+<text x="408" y="125" font-family="monospace" font-size="14" fill="#66717a">#E3AC19</text>
+<rect x="602" y="18" width="180" height="68" rx="4" fill="#FAF9F6" stroke="#dededb"/>
+<text x="602" y="106" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Cream</text>
+<text x="602" y="125" font-family="monospace" font-size="14" fill="#66717a">#FAF9F6</text>
+<rect x="796" y="18" width="180" height="68" rx="4" fill="#66717A" stroke="#dededb"/>
+<text x="796" y="106" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Slate</text>
+<text x="796" y="125" font-family="monospace" font-size="14" fill="#66717a">#66717A</text>
+<rect x="20" y="143" width="180" height="68" rx="4" fill="#DEDEDB" stroke="#dededb"/>
+<text x="20" y="231" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Grid</text>
+<text x="20" y="250" font-family="monospace" font-size="14" fill="#66717a">#DEDEDB</text>
+<rect x="214" y="143" width="180" height="68" rx="4" fill="#286B91" stroke="#dededb"/>
+<text x="214" y="231" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Blue</text>
+<text x="214" y="250" font-family="monospace" font-size="14" fill="#66717a">#286B91</text>
+<rect x="408" y="143" width="180" height="68" rx="4" fill="#19765D" stroke="#dededb"/>
+<text x="408" y="231" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Green</text>
+<text x="408" y="250" font-family="monospace" font-size="14" fill="#66717a">#19765D</text>
+<rect x="602" y="143" width="180" height="68" rx="4" fill="#A23B3B" stroke="#dededb"/>
+<text x="602" y="231" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Burgundy</text>
+<text x="602" y="250" font-family="monospace" font-size="14" fill="#66717a">#A23B3B</text>
+<rect x="796" y="143" width="180" height="68" rx="4" fill="#76569C" stroke="#dededb"/>
+<text x="796" y="231" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#171c21">Purple</text>
+<text x="796" y="250" font-family="monospace" font-size="14" fill="#66717a">#76569C</text>
+</svg>

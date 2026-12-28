@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="480pt" viewBox="0 0 720 480" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Terrapinalytics</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 480 
+L 720 480 
+L 720 0 
+L 0 0 
+z
+" style="fill: #faf9f6"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 72 391.2 
+L 680.4 391.2 
+L 680.4 106.45 
+L 72 106.45 
+z
+" style="fill: #faf9f6"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="md6372981bf" d="M 0 0 
+L 0 3.5 
+" style="stroke: #66717a; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#md6372981bf" x="96.336" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="96.336" y="406.2025" transform="rotate(-0 96.336 406.2025)">2021</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#md6372981bf" x="193.68" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="193.68" y="406.2025" transform="rotate(-0 193.68 406.2025)">2022</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#md6372981bf" x="291.024" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="291.024" y="406.2025" transform="rotate(-0 291.024 406.2025)">2023</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#md6372981bf" x="388.368" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="388.368" y="406.2025" transform="rotate(-0 388.368 406.2025)">2024</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#md6372981bf" x="485.712" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="485.712" y="406.2025" transform="rotate(-0 485.712 406.2025)">2025</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#md6372981bf" x="583.056" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #66717a" x="583.056" y="406.2025" transform="rotate(-0 583.056 406.2025)">2026*</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <path d="M 72 391.2 
+L 680.4 391.2 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #dededb; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <defs>
+       <path id="m55dfd9318d" d="M 0 0 
+L -3.5 0 
+" style="stroke: #66717a; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m55dfd9318d" x="72" y="391.2" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: end; fill: #66717a" x="65" y="395.20125" transform="rotate(-0 65 395.20125)">0%</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <path d="M 72 349.931884 
+L 680.4 349.931884 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #dededb; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m55dfd9318d" x="72" y="349.931884" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: end; fill: #66717a" x="65" y="353.933134" transform="rotate(-0 65 353.933134)">10%</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_11">
+      <path d="M 72 308.663768 
+L 680.4 308.663768 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #dededb; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m55dfd9318d" x="72" y="308.663768" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: end; fill: #66717a" x="65" y="312.665018" transform="rotate(-0 65 312.665018)">20%</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_13">
+      <path d="M 72 267.395652 
+L 680.4 267.395652 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #dededb; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m55dfd9318d" x="72" y="267.395652" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: end; fill: #66717a" x="65" y="271.396902" transform="rotate(-0 65 271.396902)">30%</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_15">
+      <path d="M 72 226.127536 
+L 680.4 226.127536 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #dededb; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m55dfd9318d" x="72" y="226.127536" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: end; fill: #66717a" x="65" y="230.128786" transform="rotate(-0 65 230.128786)">40%</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_17">
+      <path d="M 72 184.85942 
+L 680.4 184.85942 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #dededb; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18">
+      <g>
+       <use xlink:href="#m55dfd9318d" x="72" y="184.85942" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: end; fill: #66717a" x="65" y="188.86067" transform="rotate(-0 65 188.86067)">50%</text>
+     </g>
+    </g>
+    <g id="ytick_7">
+     <g id="line2d_19">
+      <path d="M 72 143.591304 
+L 680.4 143.591304 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #dededb; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20">
+      <g>
+       <use xlink:href="#m55dfd9318d" x="72" y="143.591304" style="fill: #66717a; stroke: #66717a; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_13">
+      <text style="font-size: 11px; font-family: 'Inter'; text-anchor: end; fill: #66717a" x="65" y="147.592554" transform="rotate(-0 65 147.592554)">60%</text>
+     </g>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 11px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="33.780156" y="248.825" transform="rotate(-90 33.780156 248.825)">Share of qualifying touchdowns</text>
+    </g>
+   </g>
+   <g id="line2d_21">
+    <path d="M 96.336 288.02971 
+L 193.68 253.639614 
+L 291.024 273.291097 
+L 388.368 200.731773 
+L 485.712 172.721739 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #c8102e; stroke-width: 2.4; stroke-linecap: square"/>
+    <defs>
+     <path id="me0ac51c7f7" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #c8102e"/>
+    </defs>
+    <g clip-path="url(#pa127c1c920)">
+     <use xlink:href="#me0ac51c7f7" x="96.336" y="288.02971" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="193.68" y="253.639614" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="291.024" y="273.291097" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="388.368" y="200.731773" style="fill: #c8102e; stroke: #c8102e"/>
+     <use xlink:href="#me0ac51c7f7" x="485.712" y="172.721739" style="fill: #c8102e; stroke: #c8102e"/>
+    </g>
+   </g>
+   <g id="line2d_22">
+    <path d="M 485.712 172.721739 
+L 583.056 155.382195 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #c8102e; stroke-width: 1.8"/>
+   </g>
+   <g id="line2d_23">
+    <path d="M 96.336 354.353468 
+L 193.68 295.965886 
+L 291.024 332.245549 
+L 388.368 277.054147 
+L 485.712 316.167062 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke: #171c21; stroke-width: 2.4; stroke-linecap: square"/>
+    <defs>
+     <path id="m52fb3599be" d="M -3 3 
+L 3 3 
+L 3 -3 
+L -3 -3 
+z
+" style="stroke: #171c21; stroke-linejoin: miter"/>
+    </defs>
+    <g clip-path="url(#pa127c1c920)">
+     <use xlink:href="#m52fb3599be" x="96.336" y="354.353468" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="193.68" y="295.965886" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="291.024" y="332.245549" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="388.368" y="277.054147" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+     <use xlink:href="#m52fb3599be" x="485.712" y="316.167062" style="fill: #171c21; stroke: #171c21; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="line2d_24">
+    <path d="M 485.712 316.167062 
+L 583.056 375.915513 
+" clip-path="url(#pa127c1c920)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #171c21; stroke-width: 1.8"/>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="96.336" y="279.02971" transform="rotate(-0 96.336 279.02971)">3/12</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="193.68" y="244.639614" transform="rotate(-0 193.68 244.639614)">4/12</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="291.024" y="264.291097" transform="rotate(-0 291.024 264.291097)">6/21</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="388.368" y="191.731773" transform="rotate(-0 388.368 191.731773)">6/13</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="485.712" y="163.721739" transform="rotate(-0 485.712 163.721739)">9/17</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #c8102e" x="583.056" y="146.382195" transform="rotate(-0 583.056 146.382195)">4/7</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #c8102e" x="594.73728" y="157.999382" transform="rotate(-0 594.73728 157.999382)">NFL 57%</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="96.336" y="367.353468" transform="rotate(-0 96.336 367.353468)">5/56</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="193.68" y="308.965886" transform="rotate(-0 193.68 308.965886)">9/39</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="291.024" y="345.245549" transform="rotate(-0 291.024 345.245549)">7/49</text>
+   </g>
+   <g id="text_25">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="388.368" y="290.054147" transform="rotate(-0 388.368 290.054147)">13/47</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="485.712" y="329.167062" transform="rotate(-0 485.712 329.167062)">6/33</text>
+   </g>
+   <g id="text_27">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'Inter'; text-anchor: middle; fill: #171c21" x="583.056" y="366.915513" transform="rotate(-0 583.056 366.915513)">1/27</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #171c21" x="594.73728" y="378.5327" transform="rotate(-0 594.73728 378.5327)">FBS 4%</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="mcc66905f99" d="M 0 3 
+C 0.795609 3 1.55874 2.683901 2.12132 2.12132 
+C 2.683901 1.55874 3 0.795609 3 0 
+C 3 -0.795609 2.683901 -1.55874 2.12132 -2.12132 
+C 1.55874 -2.683901 0.795609 -3 0 -3 
+C -0.795609 -3 -1.55874 -2.683901 -2.12132 -2.12132 
+C -2.683901 -1.55874 -3 -0.795609 -3 0 
+C -3 0.795609 -2.683901 1.55874 -2.12132 2.12132 
+C -1.55874 2.683901 -0.795609 3 0 3 
+z
+" style="stroke: #c8102e; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#pa127c1c920)">
+     <use xlink:href="#mcc66905f99" x="583.056" y="155.382195" style="fill: #faf9f6; stroke: #c8102e; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m4f03c2d87b" d="M -3 3 
+L 3 3 
+L 3 -3 
+L -3 -3 
+z
+" style="stroke: #171c21; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#pa127c1c920)">
+     <use xlink:href="#m4f03c2d87b" x="583.056" y="375.915513" style="fill: #faf9f6; stroke: #171c21; stroke-width: 2"/>
+    </g>
+   </g>
+  </g>
+  <g id="patch_3">
+   <path d="M 32.4 23.52 
+L 72 23.52 
+L 72 21.12 
+L 32.4 21.12 
+z
+" style="fill: #c8102e; stroke: #c8102e; stroke-linejoin: miter"/>
+  </g>
+  <g id="line2d_25">
+   <path d="M 32.4 445.92 
+L 687.6 445.92 
+" style="fill: none; stroke: #dededb; stroke-linecap: square"/>
+  </g>
+  <g id="text_29">
+   <text style="font-weight: 700; font-size: 22px; font-family: 'Inter'; text-anchor: start; fill: #171c21" x="32.4" y="50.837812" transform="rotate(-0 32.4 50.837812)">NFL teams go for two more often than FBS teams</text>
+  </g>
+  <g id="text_30">
+   <text style="font-size: 11.5px; font-family: 'Inter'; text-anchor: start; fill: #66717a" x="32.4" y="81.979766" transform="rotate(-0 32.4 81.979766)">Share of fourth-quarter touchdowns scored down 14 followed by a two-point try</text>
+  </g>
+  <g id="text_31">
+   <text style="font-size: 9.5px; font-family: 'Inter'; fill: #66717a" transform="translate(32.4 423.903547)">2026 partial; latest included NFL event 2026-11-01, FBS 2026-10-24. These dates do not prove full</text>
+   <text style="font-size: 9.5px; font-family: 'Inter'; fill: #66717a" transform="translate(32.4 433.790078)">coverage.</text>
+  </g>
+  <g id="text_32">
+   <text style="font-size: 9.5px; font-family: 'Inter'; text-anchor: start; fill: #66717a" x="32.4" y="462.864219" transform="rotate(-0 32.4 462.864219)">Source: Terrapinalytics down-14 event logs</text>
+  </g>
+  <g id="text_33">
+   <text style="font-style: italic; font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #171c21" x="593.425" y="462.937187" transform="rotate(-0 593.425 462.937187)">TERRAPIN</text>
+  </g>
+  <g id="text_34">
+   <text style="font-style: italic; font-weight: 700; font-size: 10px; font-family: 'Inter'; text-anchor: start; fill: #c8102e" x="643.742188" y="462.937187" transform="rotate(-0 643.742188 462.937187)">ALYTICS</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pa127c1c920">
+   <rect x="72" y="106.45" width="608.4" height="284.75"/>
+  </clipPath>
+ </defs>
+</svg>
