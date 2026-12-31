@@ -118,10 +118,10 @@
     {
       "year": 2027,
       "label": "2026–27",
-      "games": 2301,
-      "clean": 2237,
-      "crew": 2262,
-      "playerGames": 2288
+      "games": 2343,
+      "clean": 2258,
+      "crew": 2304,
+      "playerGames": 2310
     }
   ],
   "types": [
@@ -133,7 +133,7 @@
     "technical",
     "unknown"
   ],
-  "typesThrough": "2026-12-29",
+  "typesThrough": "2026-12-30",
   "crewThrough": "2026-12-30",
-  "playersThrough": "2026-12-29"
+  "playersThrough": "2026-12-30"
 }
